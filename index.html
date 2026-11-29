@@ -17645,6 +17645,13 @@ async function loadOrders() {
         has_pd_memo:    false,
         has_memo:       false,
       };
+    }).map(r => {
+      // 納入先で製品ボタンが変わるOT番号は、製品名の頭に記号を付ける（例: 大口向け OT-081496-1 → (E03)HCN-6800 Z軸後側(左側)）
+      const side = cmDestRuleSide(r);
+      if (side && side.prefix && r.pd_product_name && !r.pd_product_name.replace(/\s/g, '').startsWith(side.prefix)) {
+        return { ...r, pd_product_name: side.prefix + r.pd_product_name };
+      }
+      return r;
     });
 
     // メモがある受注IDを取得（order_memos + productdate_memos両方）
@@ -18071,7 +18078,26 @@ const CLIENT_PRODUCT_FILTERS = [
     { label: 'E04(LGM)', ots: ['OT-081670-3', 'OT-083584-3', 'OT-081672-2', 'OT-081671-3'] },
   ] },
 ];
-var cmProductOts = null;      // 選択中の製品ボタンのOT番号（Set）。null＝すべて
+// 同じOT番号でも、受注の納入先によって入る製品ボタンが変わるもの
+//   OT-081496-1（HCN-6800 Z軸後側(左側)）: 納入先が大口製作所 → E03（製品名の頭に (E03) を付ける）／それ以外 → 273(LGM)
+const CLIENT_PRODUCT_DEST_RULES = [
+  { ot: 'OT-081496-1', dest: /大口/, yes: { label: 'E03', prefix: '(E03)' }, no: { label: '273(LGM)' } },
+];
+function cmDestRule(r) {
+  const ot = String(r?.pd_ot_number || '').trim();
+  return CLIENT_PRODUCT_DEST_RULES.find(x => x.ot === ot) || null;
+}
+function cmDestRuleSide(r) {
+  const rule = cmDestRule(r);
+  return rule ? (rule.dest.test(String(r.delivery_destination || '')) ? rule.yes : rule.no) : null;
+}
+// 受注 r がその製品ボタン it に当たるか
+function cmOrderInProduct(r, it) {
+  const side = cmDestRuleSide(r);
+  if (side) return side.label === it.label;
+  return it.ots.includes(String(r.pd_ot_number || '').trim());
+}
+var cmProductOts = null;      // 選択中の製品ボタン（{label, ots}）。null＝すべて
 var cmProductLabel = '';
 function clientProductFilters(client) {
   return (CLIENT_PRODUCT_FILTERS.find(c => String(client || '').includes(c.kw)) || {}).items || [];
@@ -18084,10 +18110,10 @@ function renderClientHead() {
   const items = clientProductFilters(client);
   // 件数（その会社の受注のうち、各ボタンのOT番号に当たるもの）
   const mine = (typeof allOrders !== 'undefined' ? allOrders : []).filter(r => String(r.pd_client || '').includes(client));
-  const cnt = ots => { const set = new Set(ots); return mine.filter(r => set.has(String(r.pd_ot_number || '').trim())).length; };
+  const cnt = it => mine.filter(r => cmOrderInProduct(r, it)).length;
   const btns = items.length
     ? `<div class="cm-prod-btns"><button type="button" class="cm-prod-btn${!cmProductLabel ? ' active' : ''}" onclick="setClientProductFilter('')">すべて<span class="cm-prod-cnt">${mine.length}</span></button>`
-      + items.map(it => `<button type="button" class="cm-prod-btn${cmProductLabel === it.label ? ' active' : ''}" onclick="setClientProductFilter(${e(JSON.stringify(it.label))})" title="${e(it.ots.join('、'))}">${e(it.label)}<span class="cm-prod-cnt">${cnt(it.ots)}</span></button>`).join('')
+      + items.map(it => `<button type="button" class="cm-prod-btn${cmProductLabel === it.label ? ' active' : ''}" onclick="setClientProductFilter(${e(JSON.stringify(it.label))})" title="${e(it.ots.join('、'))}">${e(it.label)}<span class="cm-prod-cnt">${cnt(it)}</span></button>`).join('')
       + `</div>`
     : '';
   head.innerHTML = `<span class="cm-client-name">${clientLogoHtml(client, 'dm-client-logo')}${e(client)}</span>`
@@ -18097,7 +18123,7 @@ function renderClientHead() {
 function setClientProductFilter(label) {
   const it = clientProductFilters(clientMenuSelected).find(x => x.label === label);
   cmProductLabel = it ? it.label : '';
-  cmProductOts = it ? new Set(it.ots) : null;
+  cmProductOts = it || null;
   renderClientHead();
   filterOrders();
 }
@@ -18225,16 +18251,38 @@ function cmVisibleChildren() {
   const _t = new Date();
   const todayStr = `${_t.getFullYear()}-${String(_t.getMonth() + 1).padStart(2, '0')}-${String(_t.getDate()).padStart(2, '0')}`;
   const isPast = c => !!c.delivery && String(c.delivery).slice(0, 10) < todayStr;
+  // 並びのまとまり: 0=出荷日がまだ来ていない → 1=出荷日未定 → 2=出荷日が過ぎた
+  const part = c => !c.delivery ? 1 : (isPast(c) ? 2 : 0);
+  const om = cmOrderMap();
+  const sealN = c => { const n = parseInt(String(c.sealno || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? Infinity : n; };
   list.sort((a, b) => {
-    const pa = isPast(a), pb = isPast(b);
-    if (pa !== pb) return pa ? 1 : -1;
+    const pa = part(a), pb = part(b);
+    if (pa !== pb) return pa - pb;
+    // 出荷日未定のものは ①シールNoの若い順 ②注文日の古い順（ドラッグの並び順より優先）
+    if (pa === 1) {
+      const na = sealN(a), nb = sealN(b);
+      if (na !== nb) return na === Infinity ? 1 : nb === Infinity ? -1 : na - nb;
+      const oa = String((om.get(a.order_id) || {}).orderdate || '9999-99-99'), ob = String((om.get(b.order_id) || {}).orderdate || '9999-99-99');
+      if (oa !== ob) return oa < ob ? -1 : 1;
+      return 0;
+    }
     const sa = num(a.cm_sort), sb = num(b.cm_sort);
     if (sa != null || sb != null) { if (sa == null) return 1; if (sb == null) return -1; if (sa !== sb) return sa - sb; }
     const da = a.delivery || '9999-99-99', db = b.delivery || '9999-99-99';
     if (da !== db) return da < db ? -1 : 1;
     return String(a.sealno || '').localeCompare(String(b.sealno || ''), 'ja', { numeric: true });
   });
-  return list;
+  // 同じグループの行は必ずひとかたまりにする（グループの最初の行の位置に寄せる）
+  //   並び順（cm_sort）は表示中の行だけで振るので、別の絞り込みで並べた行と番号がぶつかって混ざることがあるため
+  const out = [], done = new Set();
+  for (const c of list) {
+    if (done.has(c.id)) continue;
+    if (c.cm_group) {
+      const mates = list.filter(x => x.cm_group === c.cm_group && part(x) === part(c));
+      mates.forEach(x => { out.push(x); done.add(x.id); });
+    } else { out.push(c); done.add(c.id); }
+  }
+  return out;
 }
 
 function renderCmChildList() {
@@ -18604,7 +18652,7 @@ function filterOrders() {
       if (!normClient(r.pd_client).includes(normClient(clientFilterValue))) return false;
     }
     // 各社メニューの製品ボタン（例 マザック「E03」）で選んだOT番号だけにする
-    if (cmProductOts && !cmProductOts.has(String(r.pd_ot_number || '').trim())) return false;
+    if (cmProductOts && !cmOrderInProduct(r, cmProductOts)) return false;
     if (unregisteredFilterActive) {
       if (r.pd_client) return false; // pd_clientが空＝productdate未登録の受注のみ表示
     }
@@ -23545,8 +23593,11 @@ async function execPrintInspection(dateMode) {
       // Supabaseの検査表ファイル（印刷サーバーがダウンロードして印刷する）
       ...(item.file_url ? { file_url: item.file_url, file_name: item.file_name || '' } : {}),
       // 社内番号（F6）: 指定がなければOT番号を入れる（どの画面から印刷しても社内番号が入るように）
-      //   枝番（OT-104902-1 の「-1」）は付けない → OT-104902
-      ...((item.shanai_no || item.ot_number) ? { shanai_no: String(item.shanai_no || item.ot_number).trim().replace(/^(OT-\d+)-\d+$/i, '$1') } : {}),
+      //   枝番（OT-104902-1 の「-1」）はマザックのときだけ外す（OT-104902）。マザック以外は枝番も入れる
+      ...((item.shanai_no || item.ot_number) ? { shanai_no: (() => {
+        const v = String(item.shanai_no || item.ot_number).trim();
+        return isMazakInspectItem(item) ? v.replace(/^(OT-\d+)-\d+$/i, '$1') : v;
+      })() } : {}),
       date_mode: dateMode,  // 検査日：'year'=西暦のみ ／ 'none'=入れない
       // マザックだけ西暦を固定（印刷サーバーは year があればその年を書き込む）
       ...(dateMode === 'year' && isMazakInspectItem(item) ? { year: MAZAK_INSPECT_YEAR } : {})
