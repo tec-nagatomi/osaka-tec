@@ -23155,6 +23155,7 @@ async function shpResolveSealOts(seals) {
   const need = [...new Set(seals.filter(s => /^\d{4,}$/.test(s) && !_shp.sealOt.has(s)))];
   if (!need.length) return;
   need.forEach(s => _shp.sealOt.set(s, ''));
+  if (!_shp.sealDno) _shp.sealDno = new Map();   // sealno → その子データの受注の図番（出荷表の図番と合っているかの確認用）
   try {
     const hit = await shipFetchIn(`${SUPABASE_URL}/rest/v1/orders_child?select=id,order_id,sealno`, 'sealno', need.map(s => `"${s}"`));
     const orderIds = [...new Set(hit.map(c => c.order_id).filter(v => v != null))];
@@ -23183,6 +23184,7 @@ async function shpResolveSealOts(seals) {
         ot = pdc[childSlotIndex(c, sibs) % pdc.length]?.ot_number || ot;
       }
       _shp.sealOt.set(String(c.sealno), ot);
+      _shp.sealDno.set(String(c.sealno), String(o.drawingno || ''));
     }
   } catch (e) { console.warn('[出荷表] 子データからOT番号を取得できませんでした', e); }
 }
@@ -23191,11 +23193,20 @@ function shpAllSeals() { return _shp ? _shp.rows.flatMap(r => shpExpandSeals(r.s
 // 1行分の印刷ジョブ（OT番号とシールNoの組み合わせ）
 function shpJobsForRow(r, names) {
   const ots = shpExpandOts(r.ot), seals = shpExpandSeals(r.seal), qty = Math.max(1, parseInt(r.qty) || 1);
+  // シール番号のない行は印刷しない
+  r._noSeal = !seals.length && !String(r.seal || '').trim();
+  if (r._noSeal) return { jobs: [], missing: [], guessed: [] };
   const pairs = [];
   // シールNoがすべて子データで見つかれば、シールNoごとに子データのOT番号の検査表へ入れる（1シール＝1枚）
   //   例) 354665〜672：354665→OT-102818-3、354666→OT-102819-2、354667→OT-102818-3 …
   const sealOts = (_shp && _shp.sealOt) ? seals.map(s => _shp.sealOt.get(s) || '') : [];
-  const fromChild = seals.length > 0 && sealOts.every(Boolean);
+  // シールNoの子データが別の図番の受注のものなら、そのシールNoは信用しない（出荷表の読み違い・書き違い）
+  //   例) BJ-32338582-060（図番 H1090-0042-43-9）の行に 354635（別の受注 H1090-0045-20-3 のシール）が書かれていた
+  //       → 子データのOT番号（OT-104474-3）ではなく、出荷表の行のOT番号（OT-103927-9）で印刷する
+  const normD = v => String(v || '').replace(/[\s\-ー－‐]/g, '').toUpperCase();
+  const sealDnos = (_shp && _shp.sealDno) ? seals.map(s => _shp.sealDno.get(s) || '') : [];
+  r._sealMismatch = r.dno ? seals.filter((s, i) => sealDnos[i] && normD(sealDnos[i]) !== normD(r.dno)) : [];
+  const fromChild = seals.length > 0 && sealOts.every(Boolean) && !r._sealMismatch.length;
   r._fromChild = fromChild;
   r._otDiff = fromChild && ots.length ? [...new Set(sealOts.filter(o => !ots.includes(o)))] : [];
   if (fromChild) {
@@ -23221,7 +23232,7 @@ async function shpOpenReview(fileName, rows) {
   if (!names || Date.now() - _cdmInsCache.at > 60 * 1000) {
     try { names = [...(await listInspectionFiles()).keys()]; _cdmInsCache = { at: Date.now(), names }; } catch (e) { names = names || []; }
   }
-  _shp = { fileName, rows: rows.map(r => ({ ...r, on: true })), names, sealOt: new Map() };
+  _shp = { fileName, rows: rows.map(r => ({ ...r, on: true })), names, sealOt: new Map(), sealDno: new Map() };
   shpProgress('子データ（シールNo）を照合中…', 99);
   await shpResolveSealOts(shpAllSeals());
   shpProgressDone();
@@ -23264,7 +23275,9 @@ function shpRender() {
       : '';
     const gs = (guessed.length ? `<div class="shp-warn">要確認: ${guessed.map(e).join(', ')}</div>` : '')
       + (r._fromChild ? `<div class="shp-src">子データのOT番号で振り分け</div>` : (shpExpandSeals(r.seal).length ? `<div class="shp-warn">子データに無いシールNoあり（出荷表のOT番号で印刷）</div>` : ''))
-      + (r._otDiff && r._otDiff.length ? `<div class="shp-warn">出荷表に無いOT番号: ${r._otDiff.map(e).join(', ')}</div>` : '');
+      + (r._otDiff && r._otDiff.length ? `<div class="shp-warn">出荷表に無いOT番号: ${r._otDiff.map(e).join(', ')}</div>` : '')
+      + (r._noSeal ? `<div class="shp-warn">シール番号がないため印刷しません</div>` : '')
+      + (r._sealMismatch && r._sealMismatch.length ? `<div class="shp-warn">シールNo ${r._sealMismatch.map(e).join(', ')} は別の図番（${r._sealMismatch.map(x => e(_shp.sealDno.get(x) || '')).join(', ')}）の子データです。出荷表のOT番号で印刷します</div>` : '');
     return head + `<tr class="${r.on ? '' : 'off'}">
       <td class="c"><input type="checkbox" ${r.on ? 'checked' : ''} onchange="_shp.rows[${i}].on=this.checked;shpRender()"></td>
       <td class="mono">${e(r.order) || '<span class="muted">—</span>'}</td>
