@@ -23557,8 +23557,35 @@ function isMazakInspectItem(item) {
   return !!hit && re.test(`${hit.client || ''} ${hit.pd_client || ''}`);
 }
 
+// マザックのLGM（寧夏小巨人机床有限公司）向けの注文分は検査表を印刷しない
+//   受注は order_id → シールNo → 受注番号 の順で引き、その受注の納入先で判定する
+function inspectOrderOf(item) {
+  if (!item || typeof allOrders === 'undefined' || !Array.isArray(allOrders)) return null;
+  if (item.order_id != null) { const o = allOrders.find(x => x.id === item.order_id); if (o) return o; }
+  const seal = String(item.sealno || '').trim();
+  if (/^\d{4,}$/.test(seal)) {
+    const o = allOrders.find(x => (x.seal_text || '').split(' ').includes(seal));
+    if (o) return o;
+  }
+  if (item.orderno) { const o = allOrders.find(x => x.orderno === item.orderno && (!item.drawingno || x.drawingno === item.drawingno)); if (o) return o; }
+  return null;
+}
+function isMazakLgmInspectItem(item) {
+  const o = inspectOrderOf(item);
+  if (!o) return false;
+  const isMazak = /マザック|MAZAK/i.test(`${o.pd_client || ''}`) || isMazakInspectItem(item);
+  return isMazak && /LGM|寧夏|小巨人/i.test(String(o.delivery_destination || ''));
+}
+
 function showInspectDialog(label, count, items, totalCount, unchecked, keepOrder) {
   window._inspectKeepOrder = !!keepOrder;   // true=並べ替えずに渡された順で印刷（出荷表からの印刷）
+  // マザックLGM向けは印刷しない（対象から外して件数も減らす）
+  const lgmSkip = (items || []).filter(isMazakLgmInspectItem);
+  if (lgmSkip.length) {
+    items = items.filter(it => !lgmSkip.includes(it));
+    count = Math.max(0, count - lgmSkip.length);
+    console.log('[検査表] マザックLGM向けは印刷しません', lgmSkip.map(it => `${it.ot_number} ${it.sealno || ''}`));
+  }
   const existing = document.getElementById('inspect-dialog-overlay');
   if (existing) existing.remove();
 
@@ -23578,7 +23605,7 @@ function showInspectDialog(label, count, items, totalCount, unchecked, keepOrder
       <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:8px;">検査表印刷</div>
       <div style="font-size:13px;color:#6b7280;margin-bottom:20px;">
         ${noItems
-          ? `<span style="color:#d97706;">印刷対象のデータがありません</span>`
+          ? `<span style="color:#d97706;">印刷対象のデータがありません</span>${lgmSkip.length ? `<div style="margin-top:6px;font-size:11px;color:#6b7280;">（マザックLGM向け ${lgmSkip.length}枚は印刷しません）</div>` : ''}`
           : `<strong style="color:#111827;">${label}</strong> の検査表<br>
              <span style="font-size:22px;font-weight:800;color:#059669;display:block;margin:10px 0;">${total}件中 ${count} 枚</span>
              を印刷します。
@@ -23593,6 +23620,7 @@ function showInspectDialog(label, count, items, totalCount, unchecked, keepOrder
                })()}）は入れますか？
                <div style="font-size:11px;font-weight:500;color:#0369a1;margin-top:3px;">月・日は入れません</div>
              </div>
+             ${lgmSkip.length ? `<div style="margin-top:8px;font-size:11px;color:#6b7280;">※マザックLGM向け ${lgmSkip.length}枚は印刷しません</div>` : ''}
              ${unchecked ? `<br><span style="font-size:11px;color:#d97706;">※検査表ファイルの一覧を取得できず、有無は未確認です（無いものは自動スキップされます）</span>` : (total !== count ? `<br><span style="font-size:11px;color:#9ca3af;">※${total-count}件は検査表ファイルなし</span>` : '')}`
         }
       </div>
