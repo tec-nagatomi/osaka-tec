@@ -14549,6 +14549,19 @@ function extractYuasaRows(full, rawItems) {
         // gi+1に単位・単価があればそこから、なければgi+2から
         const dataGrp = (gi1 && gi1.items.some(t => /^(式|ケ|個|本|枚|セット|台|組)/.test(t.text))) ? gi1 : gi2;
         if (dataGrp) parseDataGrp(dataGrp);
+      } else if (/^([A-Z0-9][A-Z0-9\-]{5,})\s+(\S.*)$/i.test(nameText)
+                 && /[A-Z]/i.test(nameText.split(/\s+/)[0]) && /\d/.test(nameText.split(/\s+/)[0])) {
+        // パターンC: "TA01WG0004A ｽﾗｲﾄﾞｶﾊﾞｰ"（先頭が英数字の型式コード＋品名。下の行は「WW軸 右側」などの補足）
+        //   → 先頭の型式コードを客先図番にする（下の行の「WW軸」を図番にしない）
+        const pC = nameText.match(/^([A-Z0-9][A-Z0-9\-]{5,})\s+(\S.*)$/i);
+        drawingno = pC[1].toUpperCase();
+        // 品名の補足（例: WW軸 右側）は原番に入れる
+        const subGrp = [gi1, gi2, gi3].find(g => g && g.items.some(t => t.x >= 100 && t.x < 330 && !/^OT-/i.test(t.text.trim()) && !/^\d+$/.test(t.text.trim())));
+        const sub = subGrp ? subGrp.items.filter(t => t.x >= 100 && t.x < 330).sort((a, b) => a.x - b.x).map(t => t.text.trim()).join(' ') : '';
+        originalno = (pC[2].trim() + (sub ? ' ' + sub : '')).trim();
+        // 数量・単位・単価・納期: 単位（ケ・式…）のある行
+        const dataGrp = [gi1, gi2, gi3].find(g => g && g.items.some(t => /^(式|ケ|個|本|枚|セット|台|組)/.test(t.text.trim())));
+        if (dataGrp) parseDataGrp(dataGrp);
       } else {
         // パターンB: 品名のみ "WIPER X TELESCO SUPPLY"
         // 構造: gi(大阪ﾃｯｸ+品名) → gi+1(数量のみ or 数量+単位+単価+納期) → gi+2(単位+単価+納期 or 図番) → gi+3(図番)
