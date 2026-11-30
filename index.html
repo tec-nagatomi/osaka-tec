@@ -22277,7 +22277,7 @@ function cdmJobsFromTd(td) {
   const jobs = [];
   // シールNoの無いもの（ワイパー等のパーツ）は検査表を印刷しない
   items.filter(i => i.ot_number && i.ot_number !== '-' && String(i.sealno || '').trim()).forEach(i => {
-    findInspectionFiles(i.ot_number, names).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) }));
+    findInspectionFiles(i.ot_number, names, i.drawingno).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) }));
   });
   return jobs;
 }
@@ -22343,10 +22343,30 @@ function inspectionKey(t) {
     //   「OT-081376-2 2/3」「OT-081376-2 (2_3)」「OT-081590-5(2/3)」「OT-081590-5（2/3）」→ 末尾を「(2_3)」に統一
     .replace(/\s*[(（]?\s*(\d+)\s*_\s*(\d+)\s*[)）]?$/, '($1_$2)');
 }
-function findInspectionFiles(ot, names) {
+// 客先図番付きの検査表ファイル名：「OT番号_客先図番.xlsx」（分割なら「OT番号_客先図番(1_2).xlsx」）
+//   同じOT番号で客先図番が違う製品（例: OT-081809-4 の Z右 Z33QR006622 / Z左 Z33QR006612）で、検査表の中身が違うとき用
+const inspectionDnoKey = d => String(d || '').replace(/\s+/g, '').toUpperCase();
+// ファイル名がOT番号 k の「客先図番付き」なら、その客先図番を返す（違えば null）
+function inspectionFileDno(fileName, k) {
+  const b = inspectionKey(fileName);
+  if (!b.startsWith(k + '_')) return null;
+  const rest = b.slice(k.length + 1).replace(/\s*\(.*$/, '').replace(/\s.*$/, '');
+  return /^[A-Z][A-Z0-9\-]{4,}$/.test(rest) ? rest : null;
+}
+// OT番号の検査表ファイルを探す。客先図番 dno を渡すと「OT番号_客先図番」のファイルを優先し、
+// 無ければOT番号だけのファイルを使う（別の客先図番用のファイルは使わない）
+function findInspectionFiles(ot, names, dno) {
   const k = inspectionKey(ot);
   if (!k) return [];
-  return names.filter(n => { const b = inspectionKey(n); return b === k || b.startsWith(k + '(') || b.startsWith(k + ' '); });
+  const generic = names.filter(n => { const b = inspectionKey(n); return b === k || b.startsWith(k + '(') || (b.startsWith(k + ' ') && inspectionFileDno(n, k) == null); });
+  const withDno = names.filter(n => inspectionFileDno(n, k) != null);
+  const d = inspectionDnoKey(dno);
+  if (d) {
+    const own = withDno.filter(n => inspectionFileDno(n, k) === d);
+    if (own.length) return own;
+    return generic;
+  }
+  return generic.length ? generic : withDno;
 }
 async function cdmFillInspectionButtons(root) {
   // 開くたびに最新の検査表ファイル一覧を取得する（複製・名前変更・登録した直後でもすぐ反映されるように）
@@ -22693,7 +22713,13 @@ function inspectionMatchProducts(fileName, idx) {
   const cands = [b];
   for (let i = 0; i < b.length; i++) if (b[i] === '(' || b[i] === ' ') cands.push(b.slice(0, i));
   const out = [];
-  cands.forEach(k => (idx.get(k) || []).forEach(r => { if (!out.includes(r)) out.push(r); }));
+  for (let i = 0; i < b.length; i++) if (b[i] === '_') cands.push(b.slice(0, i));
+  cands.forEach(k => (idx.get(k) || []).forEach(r => {
+    // 「OT番号_客先図番」のファイルは、その客先図番の製品だけに結びつける
+    const fd = inspectionFileDno(fileName, k);
+    if (fd != null && inspectionDnoKey(r.dno) !== fd) return;
+    if (!out.includes(r)) out.push(r);
+  }));
   return out;
 }
 
@@ -23136,11 +23162,11 @@ function shpExpandSeals(seal) {
   return r;
 }
 // 検査表ファイルを探す（見つからなければ末尾の余分な文字やカッコを外して探し、近い名前も候補にする）
-function shpFindFiles(ot, names) {
-  let hits = findInspectionFiles(ot, names);
+function shpFindFiles(ot, names, dno) {
+  let hits = findInspectionFiles(ot, names, dno);
   if (hits.length) return { hits, used: ot, guess: false };
   const tries = [ot.replace(/\(.*?\)$/, ''), ot.replace(/[^\d)]$/, ''), ot.replace(/\d$/, '')].filter(t => t && t !== ot && /^OT-\d+/.test(t));
-  for (const t of tries) { hits = findInspectionFiles(t, names); if (hits.length) return { hits, used: t, guess: true }; }
+  for (const t of tries) { hits = findInspectionFiles(t, names, dno); if (hits.length) return { hits, used: t, guess: true }; }
   const k = inspectionKey(ot);
   const near = names.filter(n => { const b = inspectionKey(n); return Math.abs(b.length - k.length) <= 1 && ocrEditDistance(b, k) === 1; });
   if (near.length === 1) return { hits: near, used: inspectionKey(near[0]), guess: true };
@@ -23219,7 +23245,7 @@ function shpJobsForRow(r, names) {
   }
   const jobs = [], missing = [], guessed = [];
   pairs.forEach(p => {
-    const f = shpFindFiles(p.ot, names);
+    const f = shpFindFiles(p.ot, names, r.dno);
     if (!f.hits.length) { if (!missing.includes(p.ot)) missing.push(p.ot); return; }
     if (f.guess && !guessed.includes(`${p.ot}→${f.used}`)) guessed.push(`${p.ot}→${f.used}`);
     f.hits.forEach(n => jobs.push({ ot_number: f.used, shanai_no: f.used, drawingno: r.dno || '', sealno: p.seal, file_name: n, file_url: inspectionPublicUrl(n) }));
@@ -23484,7 +23510,7 @@ async function printInspectionSheets(dateKey) {
   catch (e) { console.warn('[検査表] ファイル一覧の取得に失敗', e); names = _cdmInsCache.names; }
   if (names) {
     const jobs = [];
-    items.forEach(i => findInspectionFiles(i.ot_number, names).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) })));
+    items.forEach(i => findInspectionFiles(i.ot_number, names, i.drawingno).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) })));
     showInspectDialog(label, jobs.length, jobs, totalCount);
     return;
   }
