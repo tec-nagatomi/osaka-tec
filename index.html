@@ -3080,7 +3080,7 @@
             </div>
             <div class="preview-scroll">
               <table class="preview-table">
-                <thead><tr><th>受注日</th><th>受注番号</th><th>図番</th><th>数量</th><th>単位</th><th>単価</th><th>原番</th><th>希望納期</th><th>納入先</th><th>シール数</th></tr></thead>
+                <thead><tr><th>注文日</th><th>受注番号</th><th>図番</th><th>数量</th><th>単位</th><th>単価</th><th>原番</th><th>希望納期</th><th>納入先</th><th>シール数</th></tr></thead>
                 <tbody id="preview-body"></tbody>
               </table>
             </div>
@@ -3110,7 +3110,7 @@
               <button id="cal-base-shipping" onclick="setCalBase('shipping')"
                 style="padding:3px 10px;font-size:11px;font-weight:600;border:none;background:#1d4ed8;color:#fff;cursor:pointer;">出荷日</button>
               <button id="cal-base-order" onclick="setCalBase('order')"
-                style="padding:3px 10px;font-size:11px;font-weight:600;border:none;background:#f9fafb;color:#6b7280;cursor:pointer;">受注日</button>
+                style="padding:3px 10px;font-size:11px;font-weight:600;border:none;background:#f9fafb;color:#6b7280;cursor:pointer;" title="システムに取り込んだ日で表示">取込日</button>
             </div>
             <button class="cal-inspect-btn" onclick="printInspectionSheets(null)" title="この月の検査表を全て印刷">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;vertical-align:middle;margin-right:3px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>検査表
@@ -3170,9 +3170,9 @@
               <span class="ord-tilde">〜</span>
               <input type="date" id="filter-shipping-to" class="ord-ctl ord-date" onchange="applyListFilters()">
             </div>
-            <!-- 受注日フィルター -->
+            <!-- 取込日フィルター（id は filter-order-* のまま） -->
             <div class="ord-range">
-              <span class="ord-lbl">受注日</span>
+              <span class="ord-lbl">取込日</span>
               <input type="date" id="filter-order-from" class="ord-ctl ord-date" onchange="applyListFilters()">
               <span class="ord-tilde">〜</span>
               <input type="date" id="filter-order-to" class="ord-ctl ord-date" onchange="applyListFilters()">
@@ -15983,7 +15983,7 @@ async function saveToSupabase() {
 }
 
 const ORD_DIFF_FIELDS = [
-  { label: '受注日',   key: 'orderdate' },
+  { label: '注文日',   key: 'orderdate' },
   { label: '図番',     key: 'drawingno' },
   { label: '数量',     key: 'quantity' },
   { label: '単位',     key: 'unit' },
@@ -17385,7 +17385,17 @@ function stopRealtime() {
 window.addEventListener('beforeunload', () => { stopRealtime(); });
 
 // ---- Orders List ----
-let allOrders = [], filteredOrders = [], sortKey = 'orderdate', sortAsc = false;
+// 取込日（この受注をシステムに取り込んだ日＝orders.created_at の日本時間の日付 YYYY-MM-DD）
+//   受注管理の一覧・絞り込み・並び替え・カレンダー・Excel出力などの「受注日」は、注文書の日付ではなくこの取込日で表示・集計する
+//   （注文書の日付 orders.orderdate はデータとしてそのまま残し、編集画面では「注文日」として扱う）
+function orderImportDate(r) {
+  if (!r || !r.created_at) return '';
+  const d = new Date(r.created_at);
+  if (isNaN(d)) return '';
+  const j = new Date(d.getTime() + 9 * 3600 * 1000);   // 日本時間
+  return j.toISOString().slice(0, 10);
+}
+let allOrders = [], filteredOrders = [], sortKey = 'import_date', sortAsc = false;
 let currentPage = 1;
 const PAGE_SIZE = 200;
 
@@ -17630,7 +17640,7 @@ async function loadOrders() {
   try {
     // ordersとproductdateを並行取得（両方ページネーション対応）
     const [rawOrders, pdList] = await Promise.all([
-      fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?select=*&order=orderdate.desc,id.desc`),
+      fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc,id.desc`),
       fetchAllRows(`${SUPABASE_URL}/rest/v1/productdate?select=designid,customer_drawing_no,client,product_name,ot_number,delivery_destination,product_category,second_category,part_number,part_number_url,parts`)
     ]);
 
@@ -17735,6 +17745,7 @@ async function loadOrders() {
         has_memo:       orderMemoSet.has(r.id) || pdMemoDrawingSet.has(r.drawingno),
         has_child:          hasChildSet.has(r.id),
         has_unset_delivery: unsetSet.has(r.id),
+        import_date:        orderImportDate(r),   // 取込日（受注日として表示・集計に使う）
         seal_text:          (sealMap.get(r.id) || []).join(' ').toLowerCase(),   // シールNoで検索するため
       }));
     } catch(e) { console.warn('[loadOrders] メモ取得失敗', e); }
@@ -17828,7 +17839,7 @@ function updateOrdActiveChips() {
   if (typeof clientFilterValue !== 'undefined' && clientFilterValue) chips.push({ label: '販売先: ' + clientFilterValue, clear: "document.getElementById('filter-client-select').value='';setClientFilter('')", f: 1 });
   const range = (a, b) => (a || '…') + ' 〜 ' + (b || '…');
   if (v('filter-shipping-from') || v('filter-shipping-to')) chips.push({ label: '出荷日: ' + range(v('filter-shipping-from'), v('filter-shipping-to')), clear: "document.getElementById('filter-shipping-from').value='';document.getElementById('filter-shipping-to').value='';applyListFilters()", f: 1 });
-  if (v('filter-order-from') || v('filter-order-to')) chips.push({ label: '受注日: ' + range(v('filter-order-from'), v('filter-order-to')), clear: "document.getElementById('filter-order-from').value='';document.getElementById('filter-order-to').value='';applyListFilters()", f: 1 });
+  if (v('filter-order-from') || v('filter-order-to')) chips.push({ label: '取込日: ' + range(v('filter-order-from'), v('filter-order-to')), clear: "document.getElementById('filter-order-from').value='';document.getElementById('filter-order-to').value='';applyListFilters()", f: 1 });
   if (typeof deliveryStatusFilter !== 'undefined' && deliveryStatusFilter) chips.push({ label: deliveryStatusFilter === 'unset' ? '未納期' : '納期確定', clear: "setDeliveryStatusFilter('')", f: 1 });
   if (typeof categoryFilter !== 'undefined' && categoryFilter) chips.push({ label: categoryFilter, clear: "setCategoryFilter('')", f: 1 });
   if (typeof unregisteredFilterActive !== 'undefined' && unregisteredFilterActive) chips.push({ label: '製品マスタ未登録のみ', clear: 'toggleUnregisteredFilter()', f: 1 });
@@ -18676,10 +18687,10 @@ function filterOrders() {
       if (shipFrom && sd < shipFrom) return false;
       if (shipTo   && sd > shipTo)   return false;
     }
-    // 受注日フィルター（未設定(null/空)はフィルター指定時に除外）
+    // 取込日フィルター（取込日で絞り込む）
     if (orderFrom || orderTo) {
-      const od = r.orderdate || '';
-      if (!od) return false;                       // 受注日未設定は範囲指定時に除外
+      const od = r.import_date || orderImportDate(r);
+      if (!od) return false;
       if (orderFrom && od < orderFrom) return false;
       if (orderTo   && od > orderTo)   return false;
     }
@@ -18733,7 +18744,8 @@ function exportOrdersCSV() {
   // カラム定義（ヘッダー名: フィールド名）
   const columns = [
     { header: '受注番号(P番号)', field: 'productno' },
-    { header: '受注日',         field: 'orderdate' },
+    { header: '取込日',         field: 'import_date' },
+    { header: '注文日(注文書)', field: 'orderdate' },
     { header: '発注番号',       field: 'orderno' },
     { header: '図番',           field: 'drawingno' },
     { header: '数量',           field: 'quantity' },
@@ -19199,7 +19211,7 @@ async function importEditableExcel(ev) {
 // 未設定（null）なら下の ORD_COLS の順・すべて表示＝これまでどおりの表示。
 // 列を増やすときは ORD_COLS に足すだけでよい（保存済みの設定には末尾に「表示」で自動追加される）。
 const ORD_COLS = [
-  { key: 'orderdate',    label: '受注日',   sort: 'orderdate',           td: r => `<td>${r.orderdate || '-'}</td>` },
+  { key: 'orderdate',    label: '取込日',   sort: 'import_date',         td: r => `<td title="${r.orderdate ? '注文日（注文書）: ' + r.orderdate : ''}">${r.import_date || orderImportDate(r) || '-'}</td>` },
   { key: 'client',       label: '販売先',   sort: 'pd_client',           td: r => `<td><span style="display:inline-flex;align-items:center;gap:6px;"><span class="row-logo-box">${clientLogoHtml(r.pd_client, 'row-logo')}</span><span>${r.pd_client || '-'}</span></span></td>` },
   { key: 'product_name', label: '製品名',   sort: 'pd_product_name',     td: r => `<td>${r.pd_product_name || '-'}</td>` },
   { key: 'category',     label: '品目区分', sort: 'pd_product_category', td: r => `<td>${categoryBadgeHtml(r.pd_product_category)}${secondCategoryBadgeHtml(r.pd_second_category, r.pd_part_number, r.pd_part_number_url, r.pd_parts)}</td>` },
@@ -19212,7 +19224,7 @@ const ORD_COLS = [
   { key: 'deliverydate', label: '希望納期', sort: 'deliverydate',        td: r => `<td>${r.deliverydate || '-'}</td>` },
   { key: 'shippingdate', label: '出荷日',   sort: 'shippingdate',        td: r => `<td>${r.shippingdate || '-'}</td>` },
   { key: 'destination',  label: '出荷場所',                              td: r => `<td>${r.pd_delivery_destination || r.delivery_destination || '-'}</td>` },
-  { key: 'imported',     label: '取込',     sort: 'created_at', thClass: 'ob-imp-th', title: 'この受注をシステムに取り込んだ日時（受注日とは別）', td: r => `<td>${importedAtHtml(r)}</td>` },
+  { key: 'imported',     label: '取込',     sort: 'created_at', thClass: 'ob-imp-th', title: 'この受注をシステムに取り込んだ日時（時刻つき）', td: r => `<td>${importedAtHtml(r)}</td>` },
 ];
 let _ordColsPref = null;          // { order:[], hidden:[] }（null＝初期状態）
 let _ordColsLoadedFor = null;     // どのユーザーの設定を読み込んだか
@@ -19671,7 +19683,8 @@ function renderDetailModal(p, children) {
         ${f('図番', dash(p.drawingno), 'mono')}
         ${f('製番', dash(p.productno), 'mono violet')}
         ${f('原番', dash(p.originalno), 'mono')}
-        ${f('受注日', dash(p.orderdate))}
+        ${f('取込日', dash(orderImportDate(p)))}
+        ${f('注文日', dash(p.orderdate))}
         ${f('数量', p.quantity != null ? `<b>${esc(p.quantity)}</b>${p.unit ? ' <small>' + esc(p.unit) + '</small>' : ''}` : dash(null), 'big')}
         ${f('単価', p.price != null ? '¥' + Number(p.price).toLocaleString() : dash(null), 'num')}
         ${f('希望納期', p.deliverydate ? esc(p.deliverydate) + (near ? ' <span class="dm-warn-tag">間近</span>' : '') : dash(null), near ? 'warn' : '')}
@@ -19799,7 +19812,7 @@ function renderEditContent(p, children) {
     + '<div class="edit-field"><label>受注番号</label><input class="edit-input" id="edit-orderno" value="' + String(p.orderno || '').replace(/"/g, '&quot;') + '"></div>'
     + '<div class="edit-field"><label>図番</label><input class="edit-input" id="edit-drawingno" value="' + (p.drawingno || '') + '"></div>'
     + '<div class="edit-field"><label>原番</label><input class="edit-input" id="edit-originalno" value="' + (p.originalno || '') + '"></div>'
-    + '<div class="edit-field"><label>受注日</label><input class="edit-input" id="edit-orderdate" type="date" value="' + (p.orderdate || '') + '"></div>'
+    + '<div class="edit-field"><label>注文日（注文書）</label><input class="edit-input" id="edit-orderdate" type="date" value="' + (p.orderdate || '') + '"></div>'
     + '<div class="edit-field"><label>数量</label><input class="edit-input" id="edit-quantity" type="number" min="0" value="' + (p.quantity || '') + '"></div>'
     + '<div class="edit-field"><label>単価</label><input class="edit-input" id="edit-price" type="number" min="0" value="' + (p.price || '') + '"></div>'
     + '<div class="edit-field"><label>希望納期</label><input class="edit-input" id="edit-deliverydate" type="date" value="' + (p.deliverydate || '') + '"></div>'
@@ -20058,11 +20071,11 @@ function renderWorkOrder(p, pd, children) {
     <div class="work-order" id="work-order-print-area">
       <div class="work-order-title">作 業 指 示 書</div>
 
-      <!-- 受注日 ↔ 製番 対角線レイアウト -->
+      <!-- 取込日 ↔ 製番 対角線レイアウト -->
       <table class="work-order-table" style="margin-bottom:8px;">
         <tr>
-          <td class="label">受注日</td>
-          <td class="value nw">${p.orderdate || '-'}</td>
+          <td class="label">取込日</td>
+          <td class="value nw">${orderImportDate(p) || '-'}</td>
           <td class="label" style="width:52px;">製　番</td>
           <td class="value nw">${productNo}</td>
         </tr>
@@ -21348,7 +21361,7 @@ function confirmCancelOrder() {
       <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;margin-bottom:18px;text-align:left;font-size:11px;line-height:1.8;">
         <div><span style="color:#9ca3af;">受注番号：</span><strong>${p.orderno || '-'}</strong></div>
         <div><span style="color:#9ca3af;">図　　番：</span><strong>${p.drawingno || '-'}</strong></div>
-        <div><span style="color:#9ca3af;">受　注　日：</span>${p.orderdate || '-'}</div>
+        <div><span style="color:#9ca3af;">取　込　日：</span>${orderImportDate(p) || '-'}</div>
         <div><span style="color:#9ca3af;">希望納期：</span>${p.deliverydate || '-'}</div>
       </div>
       <div style="display:flex;gap:10px;justify-content:center;">
@@ -21507,7 +21520,7 @@ async function submitManualOrder() {
   const orderdate  = document.getElementById('mof-orderdate').value;
 
   if (!drawingno) { errEl.textContent = '図番は必須です'; errEl.style.display = 'block'; return; }
-  if (!orderdate) { errEl.textContent = '受注日は必須です'; errEl.style.display = 'block'; return; }
+  if (!orderdate) { errEl.textContent = '注文日は必須です'; errEl.style.display = 'block'; return; }
 
   const val = id => document.getElementById(id).value.trim() || null;
   const numVal = id => { const v = document.getElementById(id).value.trim(); return v ? Number(v) : null; };
@@ -21736,7 +21749,7 @@ async function showOrderChangelog(orderno, orderId) {
 
   const current = _detailOrder;
   const fields = [
-    { label: '受注日',   key: 'orderdate' },
+    { label: '注文日',   key: 'orderdate' },
     { label: '数量',     key: 'quantity' },
     { label: '単価',     key: 'price',     fmt: function(v){ return v != null ? '¥' + Number(v).toLocaleString() : '-'; } },
     { label: '希望納期', key: 'deliverydate' },
@@ -22002,7 +22015,7 @@ async function loadCalendarEvents() {
     if (allOrders.length) {
       allOrders.forEach(o => orderMap.set(o.id, o));
     } else {
-      const ol = await fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?select=id,drawingno,orderno`);
+      const ol = await fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?select=id,drawingno,orderno,orderdate,created_at`);
       ol.forEach(o => orderMap.set(o.id, o));
     }
 
@@ -22061,10 +22074,10 @@ async function loadCalendarEvents() {
         calEvents[dateKey].push({ label, shortLabel, drawingno: order?.drawingno || '', orderno: order?.orderno || '', sealno: c.sealno, order_id: c.order_id, client, ot, cat, childOts, kids: kid ? [kid] : [] });
       }
     } else {
-      // 受注日基準: orders.orderdate
+      // 取込日基準: orders.created_at（日本時間の日付）
       for (const [orderId, order] of orderMap) {
-        if (!order.orderdate) continue;
-        const dateKey = order.orderdate.substring(0, 10);
+        const dateKey = order.import_date || orderImportDate(order);
+        if (!dateKey) continue;
         const pd = pdMap.get(order.drawingno);
         const label = pd?.product_name || order.drawingno || '(不明)';
         const shortLabel = label.length > 8 ? label.slice(0, 8) + '…' : label;
@@ -22221,7 +22234,7 @@ function openCalDayModal(dateKey, events) {
         <div class="cdm-title">
           <span class="cdm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
           <span class="cdm-date">${+m}月${+d}日（${dow}）</span>
-          <span class="cdm-sub">${(typeof calBaseMode !== 'undefined' && calBaseMode === 'order') ? '受注日' : '出荷日'}　${events.length}件 ／ 受注 ${orderCount}件 ／ 販売先 ${groups.length}社</span>
+          <span class="cdm-sub">${(typeof calBaseMode !== 'undefined' && calBaseMode === 'order') ? '取込日' : '出荷日'}　${events.length}件 ／ 受注 ${orderCount}件 ／ 販売先 ${groups.length}社</span>
         </div>
         <div class="cdm-actions">
           <button class="detail-modal-close" onclick="closeCalDayModal()" title="閉じる（Esc）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -23508,8 +23521,8 @@ async function printInspectionSheets(dateKey) {
   }
 
   const label = dateKey
-    ? `${dateKey}（${calBaseMode === 'shipping' ? '出荷日' : '受注日'}）`
-    : `${calYear}年${calMonth+1}月（${calBaseMode === 'shipping' ? '出荷日' : '受注日'}）`;
+    ? `${dateKey}（${calBaseMode === 'shipping' ? '出荷日' : '取込日'}）`
+    : `${calYear}年${calMonth+1}月（${calBaseMode === 'shipping' ? '出荷日' : '取込日'}）`;
   const totalCount = items.length;
 
   if (!totalCount) {
@@ -25939,7 +25952,7 @@ async function saveRoute() {
         </div>
 
         <div>
-          <label style="font-size:11px;font-weight:700;color:#374151;display:block;margin-bottom:4px;">受注日 <span style="color:#dc2626;">*</span></label>
+          <label style="font-size:11px;font-weight:700;color:#374151;display:block;margin-bottom:4px;">注文日 <span style="color:#dc2626;">*</span></label>
           <input id="mof-orderdate" type="date"
             style="width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:12px;box-sizing:border-box;outline:none;">
         </div>
