@@ -1443,6 +1443,11 @@
   .delivery-seg-btn.seg-unset.active { background:linear-gradient(180deg,#d1d5db 0%,#9ca3af 45%,#6b7280 100%); color:#fff; box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),inset 0 -2px 3px rgba(0,0,0,0.15); }
   .delivery-seg-btn.seg-confirmed.active { background:linear-gradient(180deg,#86efac 0%,#22c55e 45%,#16a34a 100%); color:#fff; box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),inset 0 -2px 3px rgba(0,0,0,0.15); }
   .delivery-seg-btn.seg-all.active { background:#1d4ed8; color:#fff; }
+  .cdm-ins-skip { display:inline-block; font-size:10.5px; font-weight:700; color:#94a3b8; background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:6px; padding:3px 8px; white-space:nowrap; }
+  .delivery-seg-btn.seg-part { display:inline-flex; align-items:center; gap:5px; }
+  .delivery-seg-btn.seg-part .pt-n { font-size:10px; font-weight:800; padding:0 6px; border-radius:999px; background:#fff1e6; color:#c2410c; line-height:16px; }
+  .delivery-seg-btn.seg-part.active { background:linear-gradient(180deg,#fdba74 0%,#f97316 45%,#ea580c 100%); color:#fff; box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),inset 0 -2px 3px rgba(0,0,0,0.15); }
+  .delivery-seg-btn.seg-part.active .pt-n { background:rgba(255,255,255,.25); color:#fff; }
   .delivery-seg-btn.seg-cover.active { background:linear-gradient(180deg,#7dd3fc 0%,#0284c7 45%,#0369a1 100%); color:#fff; box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),inset 0 -2px 3px rgba(0,0,0,0.15); }
   .delivery-seg-btn.seg-maintenance.active { background:linear-gradient(180deg,#c4b5fd 0%,#7c3aed 45%,#6d28d9 100%); color:#fff; box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),inset 0 -2px 3px rgba(0,0,0,0.15); }
   /* Calendar */
@@ -2885,10 +2890,10 @@
           <thead>
             <tr>
               <th>ログインID</th><th>氏名</th><th>所属</th><th>所属工場</th>
-              <th class="ua-th-c">フル<br>アクセス</th><th class="ua-th-c">受注<br>管理</th><th class="ua-th-c">出荷<br>管理</th><th class="ua-th-c">進捗<br>管理</th><th class="ua-th-c">在庫<br>管理</th><th class="ua-th-c">製品<br>登録/変更</th><th class="ua-th-c">発注<br>管理</th><th class="ua-th-c">外注<br>管理</th><th class="ua-th-c">依頼一覧<br>発注履歴</th><th></th>
+              <th class="ua-th-c">フル<br>アクセス</th><th class="ua-th-c">ダッシュ<br>ボード</th><th class="ua-th-c">受注<br>管理</th><th class="ua-th-c">出荷<br>管理</th><th class="ua-th-c">進捗<br>管理</th><th class="ua-th-c">在庫<br>管理</th><th class="ua-th-c">製品<br>登録/変更</th><th class="ua-th-c">発注<br>管理</th><th class="ua-th-c">外注<br>管理</th><th class="ua-th-c">依頼一覧<br>発注履歴</th><th></th>
             </tr>
           </thead>
-          <tbody id="ua-tbody"><tr><td colspan="14" style="text-align:center;color:#9ca3af;">読込中…</td></tr></tbody>
+          <tbody id="ua-tbody"><tr><td colspan="15" style="text-align:center;color:#9ca3af;">読込中…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -2900,6 +2905,10 @@
   <div class="nav-item active" data-page="top" onclick="showPage('top',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     TOP
+  </div>
+  <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+    ダッシュボード
   </div>
   <div class="nav-item" data-page="orders" onclick="showPage('orders',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
@@ -3019,6 +3028,102 @@
 </div>
 
 <!-- ==================== ORDERS PAGE ==================== -->
+<!-- ==================== DASHBOARD PAGE ==================== -->
+<style>
+  #page-dashboard { --db-ink:#0f172a; --db-sub:#64748b; --db-line:#e2e8f0; --db-sky:#0ea5e9; --db-sky2:#7dd3fc; --db-navy:#1e3a8a; --db-amber:#f59e0b; --db-red:#ef4444; --db-green:#10b981; }
+  #page-dashboard .db-wrap { max-width:1480px; margin:0 auto; padding:20px 24px 40px; }
+  #page-dashboard .db-head { display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  #page-dashboard .db-title { font-size:22px; font-weight:800; color:var(--db-ink); letter-spacing:.02em; display:flex; align-items:center; gap:10px; }
+  #page-dashboard .db-title svg { width:26px; height:26px; color:var(--db-sky); }
+  #page-dashboard .db-updated { font-size:11px; color:var(--db-sub); margin-left:4px; }
+  #page-dashboard .db-tools { margin-left:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #page-dashboard .db-seg { display:inline-flex; background:#f1f5f9; border-radius:9px; padding:3px; gap:2px; }
+  #page-dashboard .db-seg button { border:none; background:transparent; padding:5px 12px; border-radius:7px; font-size:12px; font-weight:700; color:#475569; cursor:pointer; }
+  #page-dashboard .db-seg button.on { background:#fff; color:var(--db-navy); box-shadow:0 1px 3px rgba(15,23,42,.12); }
+  #page-dashboard .db-seg-lbl { font-size:11px; color:var(--db-sub); font-weight:700; margin-right:2px; }
+  #page-dashboard .db-btn { border:1px solid var(--db-line); background:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; color:#334155; cursor:pointer; }
+  #page-dashboard .db-btn:hover { border-color:var(--db-sky); color:var(--db-sky); }
+  #page-dashboard .db-kpis { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+  @media (max-width:1300px) { #page-dashboard .db-kpis { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  #page-dashboard .db-kpi { background:#fff; border:1px solid var(--db-line); border-radius:14px; padding:14px 16px 13px; position:relative; overflow:hidden; }
+  #page-dashboard .db-kpi::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--k-c, var(--db-sky)); }
+  #page-dashboard .db-kpi-lbl { font-size:11.5px; color:var(--db-sub); font-weight:700; display:flex; align-items:center; gap:6px; }
+  #page-dashboard .db-kpi-val { font-size:25px; font-weight:800; color:var(--db-ink); margin-top:6px; letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #page-dashboard .db-kpi-val small { font-size:13px; font-weight:700; color:#475569; margin-left:2px; }
+  #page-dashboard .db-kpi-sub { font-size:11.5px; color:var(--db-sub); margin-top:4px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  #page-dashboard .db-delta { font-weight:800; padding:1px 7px; border-radius:999px; font-size:11px; }
+  #page-dashboard .db-delta.up { background:#dcfce7; color:#047857; }
+  #page-dashboard .db-delta.down { background:#fee2e2; color:#b91c1c; }
+  #page-dashboard .db-delta.flat { background:#f1f5f9; color:#475569; }
+  #page-dashboard .db-grid { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:16px; }
+  #page-dashboard .db-card { background:#fff; border:1px solid var(--db-line); border-radius:14px; padding:16px 18px; min-width:0; }
+  #page-dashboard .db-card h3 { margin:0 0 2px; font-size:14px; font-weight:800; color:var(--db-ink); display:flex; align-items:center; gap:8px; }
+  #page-dashboard .db-card .db-note { font-size:11px; color:var(--db-sub); margin-bottom:10px; }
+  #page-dashboard .c8 { grid-column:span 8; } #page-dashboard .c7 { grid-column:span 7; } #page-dashboard .c6 { grid-column:span 6; }
+  #page-dashboard .c5 { grid-column:span 5; } #page-dashboard .c4 { grid-column:span 4; } #page-dashboard .c12 { grid-column:span 12; }
+  @media (max-width:1100px) { #page-dashboard .db-grid > * { grid-column:span 12 !important; } }
+  #page-dashboard .db-legend { display:flex; gap:14px; font-size:11.5px; color:#475569; margin:4px 0 6px; flex-wrap:wrap; }
+  #page-dashboard .db-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  #page-dashboard svg.db-chart { width:100%; height:auto; display:block; }
+  #page-dashboard svg.db-chart text { font-family:inherit; }
+  #page-dashboard .db-bar:hover { opacity:.8; }
+  #page-dashboard .db-hbar { display:grid; grid-template-columns:150px 1fr 92px; align-items:center; gap:10px; padding:6px 0; border-bottom:1px dashed #f1f5f9; font-size:12px; }
+  #page-dashboard .db-hbar:last-child { border-bottom:none; }
+  #page-dashboard .db-hbar-name { display:flex; align-items:center; gap:6px; min-width:0; font-weight:700; color:#1e293b; }
+  #page-dashboard .db-hbar-name span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #page-dashboard .db-hbar-name img { max-height:14px; max-width:54px; flex:none; }
+  #page-dashboard .db-hbar-track { height:12px; background:#f1f5f9; border-radius:999px; overflow:hidden; }
+  #page-dashboard .db-hbar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--db-sky), var(--db-navy)); }
+  #page-dashboard .db-hbar-val { text-align:right; font-weight:800; color:var(--db-ink); font-variant-numeric:tabular-nums; }
+  #page-dashboard .db-hbar-val small { display:block; font-weight:600; color:var(--db-sub); font-size:10.5px; }
+  #page-dashboard .db-donut-wrap { display:flex; align-items:center; gap:18px; }
+  #page-dashboard .db-donut-wrap svg { width:170px; flex:none; }
+  #page-dashboard .db-dlist { flex:1; font-size:12px; }
+  #page-dashboard .db-dlist div { display:flex; align-items:center; gap:8px; padding:4px 0; }
+  #page-dashboard .db-dlist i { width:10px; height:10px; border-radius:3px; flex:none; }
+  #page-dashboard .db-dlist b { margin-left:auto; font-variant-numeric:tabular-nums; }
+  #page-dashboard table.db-tbl { width:100%; border-collapse:collapse; font-size:12px; }
+  #page-dashboard table.db-tbl th { text-align:left; font-size:11px; color:var(--db-sub); font-weight:700; padding:6px 8px; border-bottom:1px solid var(--db-line); white-space:nowrap; }
+  #page-dashboard table.db-tbl td { padding:7px 8px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+  #page-dashboard table.db-tbl td.r, #page-dashboard table.db-tbl th.r { text-align:right; font-variant-numeric:tabular-nums; }
+  #page-dashboard .db-rank { display:inline-flex; width:20px; height:20px; border-radius:6px; align-items:center; justify-content:center; font-size:11px; font-weight:800; background:#f1f5f9; color:#475569; }
+  #page-dashboard .db-rank.top { background:var(--db-sky); color:#fff; }
+  #page-dashboard .db-mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px; color:#475569; }
+  #page-dashboard .db-late { color:var(--db-red); font-weight:800; }
+  #page-dashboard .db-empty { padding:24px; text-align:center; color:#94a3b8; font-size:12px; }
+  #page-dashboard .db-loading { padding:80px 0; text-align:center; color:var(--db-sub); font-size:13px; }
+  #page-dashboard .db-foot { margin-top:14px; font-size:11px; color:#94a3b8; line-height:1.7; }
+</style>
+<div id="page-dashboard" class="page">
+  <div class="db-wrap">
+    <div class="db-head">
+      <div>
+        <div class="db-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+          ダッシュボード
+          <span class="db-updated" id="db-updated"></span>
+        </div>
+      </div>
+      <div class="db-tools">
+        <span class="db-seg-lbl">受注の集計日</span>
+        <div class="db-seg" id="db-basis">
+          <button type="button" data-v="import" class="on" onclick="dbSetBasis('import')" title="システムに取り込んだ日で集計">取込日</button>
+          <button type="button" data-v="order" onclick="dbSetBasis('order')" title="注文書の注文日で集計">注文日</button>
+        </div>
+        <span class="db-seg-lbl">内訳の期間</span>
+        <div class="db-seg" id="db-period">
+          <button type="button" data-v="month" onclick="dbSetPeriod('month')">今月</button>
+          <button type="button" data-v="last3" onclick="dbSetPeriod('last3')">直近3か月</button>
+          <button type="button" data-v="year" class="on" onclick="dbSetPeriod('year')">今年</button>
+          <button type="button" data-v="all" onclick="dbSetPeriod('all')">全期間</button>
+        </div>
+        <button type="button" class="db-btn" onclick="loadDashboard(true)">↻ 再読込</button>
+      </div>
+    </div>
+    <div id="db-body"><div class="db-loading">読み込み中…</div></div>
+  </div>
+</div>
+
 <div id="page-orders" class="page">
   <div class="orders-page">
     <div class="orders-layout">
@@ -3189,6 +3294,9 @@
               <button type="button" class="delivery-seg-btn seg-maintenance" data-category="メンテ" onclick="setCategoryFilter('メンテ')" title="カバー以外の品目をすべて表示">メンテ</button>
               <button type="button" class="delivery-seg-btn seg-all active" data-category="" onclick="setCategoryFilter('')" title="すべての品目区分を表示">すべて</button>
             </div></span>
+                <!-- 部品タグ（BK・P・S）：販売先を選んだとき、その販売先の受注にタグがあれば出る -->
+                <span class="ord-grp" id="part-filter-grp" style="display:none;"><span class="ord-lbl">部品</span>
+                <div class="delivery-status-seg" id="part-status-seg"></div></span>
             <!-- フィルタークリア -->
             <button onclick="clearListFilters()" class="refresh-btn ord-clear" style="background:#fff7ed;border-color:#fed7aa;color:#c2410c;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -12145,6 +12253,341 @@ async function puCsvSelected(e) {
   } catch (err) { alert('CSVの取り込みに失敗しました: ' + err.message); }
 }
 
+
+// ==================== ダッシュボード ====================
+// 受注（orders）・子データ（orders_child）・製品マスタ（productdate）から集計する。
+//   受注高   : 受注金額（単価×数量）を「取込日」または「注文日」の月で集計
+//   出荷売上 : 子データの出荷日（delivery）が今日以前のものを出荷済みとみなし、出荷日の月で集計
+//              （子データが無い受注は受注の出荷日 shippingdate）。子データ1件＝受注金額÷子データ数
+//   受注残   : まだ出荷していない分（出荷日が未設定 または 今日より後）
+//   見込み   : 受注残を出荷日の月に、出荷日未定は希望納期の月に振り分け
+let _db = { data: null, at: 0, basis: 'import', period: 'year' };
+
+function dbYmd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function dbYen(v) {
+  v = Math.round(v || 0);
+  if (Math.abs(v) >= 1e8) return { n: (v / 1e8).toFixed(2), u: '億円' };
+  if (Math.abs(v) >= 1e4) return { n: Math.round(v / 1e4).toLocaleString(), u: '万円' };
+  return { n: v.toLocaleString(), u: '円' };
+}
+function dbYenTxt(v) { const y = dbYen(v); return y.n + y.u; }
+function dbEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function dbMonthLabel(ym) { const [y, m] = ym.split('-'); return `${+m}月`; }
+function dbAddMonth(ym, n) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+
+function dbSetBasis(v) {
+  _db.basis = v;
+  document.querySelectorAll('#db-basis button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  renderDashboard();
+}
+function dbSetPeriod(v) {
+  _db.period = v;
+  document.querySelectorAll('#db-period button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  renderDashboard();
+}
+
+async function loadDashboard(force) {
+  const body = document.getElementById('db-body');
+  if (!body) return;
+  if (!force && _db.data && Date.now() - _db.at < 5 * 60 * 1000) { renderDashboard(); return; }
+  body.innerHTML = '<div class="db-loading">読み込み中…</div>';
+  try {
+    const [orders, kids, pds] = await Promise.all([
+      fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?select=id,orderno,orderdate,created_at,drawingno,quantity,price,deliverydate,shippingdate,delivery_destination&order=id.asc`),
+      fetchAllRows(`${SUPABASE_URL}/rest/v1/orders_child?select=order_id,delivery&order=id.asc`),
+      fetchAllRows(`${SUPABASE_URL}/rest/v1/productdate?select=designid,customer_drawing_no,client,product_name,product_category,ot_number&order=designid.asc`),
+    ]);
+    const pdMap = new Map();
+    (typeof pdBest === 'function' ? pdBest(pds) : pds).forEach(p => { if (p && p.customer_drawing_no && !pdMap.has(p.customer_drawing_no)) pdMap.set(p.customer_drawing_no, p); });
+    const kidMap = new Map();
+    kids.forEach(k => { if (!kidMap.has(k.order_id)) kidMap.set(k.order_id, []); kidMap.get(k.order_id).push(k); });
+    _db.data = { orders, kidMap, pdMap };
+    _db.at = Date.now();
+    renderDashboard();
+  } catch (e) {
+    console.error('[ダッシュボード] 読み込み失敗', e);
+    body.innerHTML = `<div class="db-empty">データを読み込めませんでした：${dbEsc(e.message)}</div>`;
+  }
+}
+
+function dbCompute() {
+  const { orders, kidMap, pdMap } = _db.data;
+  const now = new Date(), today = dbYmd(now), thisM = today.slice(0, 7);
+  const weekEnd = dbYmd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6));
+  const basisDate = o => _db.basis === 'order' ? String(o.orderdate || '').slice(0, 10) : orderImportDate(o);
+  const recs = orders.map(o => {
+    const pd = pdMap.get(o.drawingno) || {};
+    const amount = (Number(o.price) || 0) * (Number(o.quantity) || 0);
+    const ks = kidMap.get(o.id) || [];
+    // 出荷の単位：子データがあれば子データごと（金額は均等割り）、なければ受注まるごと
+    const units = ks.length
+      ? ks.map(k => ({ date: k.delivery ? String(k.delivery).slice(0, 10) : '', amount: amount / ks.length }))
+      : [{ date: o.shippingdate ? String(o.shippingdate).slice(0, 10) : '', amount }];
+    return { o, pd, amount, units, bdate: basisDate(o), client: pd.client || '(製品マスタ未登録)', cat: pd.product_category || '未分類' };
+  });
+
+  // 月別：受注高・出荷売上（データのある最初の月〜今月、最大18か月）
+  const firstM = recs.map(r => r.bdate.slice(0, 7)).filter(Boolean).sort()[0] || thisM;
+  let months = [];
+  for (let m = firstM; m <= thisM; m = dbAddMonth(m, 1)) months.push(m);
+  months = months.slice(-18);
+  const ordM = new Map(months.map(m => [m, 0])), ordN = new Map(months.map(m => [m, 0])), shipM = new Map(months.map(m => [m, 0]));
+  // 見込み：今月〜5か月先 ＋ 出荷日・希望納期とも無いもの
+  const fMonths = [0, 1, 2, 3, 4, 5].map(i => dbAddMonth(thisM, i));
+  const fFix = new Map(fMonths.map(m => [m, 0])), fTent = new Map(fMonths.map(m => [m, 0]));
+  let fLater = 0, fNone = 0, fOverdue = 0;
+  let backlog = 0, backlogUnits = 0, undecided = 0, thisWeek = 0, thisWeekAmt = 0, lateUnits = 0;
+  const lateList = [];
+
+  for (const r of recs) {
+    const bm = r.bdate.slice(0, 7);
+    if (ordM.has(bm)) { ordM.set(bm, ordM.get(bm) + r.amount); ordN.set(bm, ordN.get(bm) + 1); }
+    const due = String(r.o.deliverydate || '').slice(0, 10);
+    let lateCnt = 0;
+    for (const u of r.units) {
+      const shipped = u.date && u.date <= today;
+      if (shipped) { const sm = u.date.slice(0, 7); if (shipM.has(sm)) shipM.set(sm, shipM.get(sm) + u.amount); continue; }
+      // 未出荷
+      backlog += u.amount; backlogUnits++;
+      if (!u.date) undecided++;
+      if (u.date && u.date <= weekEnd) { thisWeek++; thisWeekAmt += u.amount; }
+      if (due && due < today) lateCnt++;
+      if (u.date) {
+        const m = u.date.slice(0, 7);
+        if (fFix.has(m)) fFix.set(m, fFix.get(m) + u.amount); else fLater += u.amount;
+      } else if (due) {
+        const m = due.slice(0, 7);
+        if (m < thisM) fOverdue += u.amount;
+        else if (fTent.has(m)) fTent.set(m, fTent.get(m) + u.amount); else fLater += u.amount;
+      } else fNone += u.amount;
+    }
+    if (lateCnt) { lateUnits += lateCnt; lateList.push({ r, due, cnt: lateCnt }); }
+  }
+  lateList.sort((a, b) => a.due.localeCompare(b.due));
+
+  // 内訳の期間
+  let from = '';
+  if (_db.period === 'month') from = thisM + '-01';
+  else if (_db.period === 'last3') from = dbAddMonth(thisM, -2) + '-01';
+  else if (_db.period === 'year') from = `${now.getFullYear()}-01-01`;
+  const inPeriod = recs.filter(r => r.bdate && r.bdate >= from && r.bdate <= today);
+  const sumBy = (list, key) => {
+    const m = new Map();
+    list.forEach(r => { const k = key(r); const v = m.get(k) || { k, amt: 0, n: 0, r }; v.amt += r.amount; v.n++; m.set(k, v); });
+    return [...m.values()].sort((a, b) => b.amt - a.amt);
+  };
+  const byClient = sumBy(inPeriod, r => r.client);
+  const byCat = sumBy(inPeriod, r => r.cat);
+  const byProd = sumBy(inPeriod, r => r.o.drawingno || '(図番なし)');
+  const periodTotal = inPeriod.reduce((s, r) => s + r.amount, 0);
+
+  const prevM = dbAddMonth(thisM, -1);
+  // 先月の同じ日までの受注高（今月と公平に比べるため）
+  const dayOfMonth = now.getDate();
+  const prevSameDay = recs.filter(r => r.bdate.slice(0, 7) === prevM && +r.bdate.slice(8, 10) <= dayOfMonth).reduce((s, r) => s + r.amount, 0);
+  const yearOrd = recs.filter(r => r.bdate.slice(0, 4) === String(now.getFullYear())).reduce((s, r) => s + r.amount, 0);
+  return {
+    today, thisM, prevM, months, ordM, ordN, shipM, fMonths, fFix, fTent, fLater, fNone, fOverdue,
+    backlog, backlogUnits, undecided, thisWeek, thisWeekAmt, lateUnits, lateList,
+    byClient, byCat, byProd, periodTotal, prevSameDay, yearOrd, nOrders: recs.length,
+  };
+}
+
+function dbDelta(cur, prev, label) {
+  if (!prev) return `<span class="db-delta flat">${label} —</span>`;
+  const p = (cur - prev) / prev * 100;
+  const cls = Math.abs(p) < 0.5 ? 'flat' : p > 0 ? 'up' : 'down';
+  return `<span class="db-delta ${cls}">${p > 0 ? '▲' : p < 0 ? '▼' : ''}${Math.abs(p).toFixed(1)}%</span><span>${label}</span>`;
+}
+function dbKpi(color, icon, label, val, sub) {
+  const y = typeof val === 'number' ? dbYen(val) : null;
+  return `<div class="db-kpi" style="--k-c:${color}">
+    <div class="db-kpi-lbl">${icon}${label}</div>
+    <div class="db-kpi-val">${y ? `${y.n}<small>${y.u}</small>` : val}</div>
+    <div class="db-kpi-sub">${sub || ''}</div>
+  </div>`;
+}
+
+// 縦棒（2系列）
+function dbBarChart(months, a, b, opt) {
+  const W = 760, H = 260, L = 56, R = 10, T = 14, B = 30;
+  const max = Math.max(1, ...months.map(m => Math.max(a.get(m) || 0, b ? (b.get(m) || 0) : 0)));
+  const step = Math.pow(10, Math.floor(Math.log10(max)));
+  const nice = Math.ceil(max / step / 2) * step * 2 || 1;
+  const cw = (W - L - R) / months.length, bw = b ? Math.min(22, cw * 0.32) : Math.min(34, cw * 0.55);
+  const y = v => T + (H - T - B) * (1 - v / nice);
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = nice * i / 4, yy = y(v);
+    g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#eef2f7"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${v ? dbYenTxt(v).replace('円', '') : '0'}</text>`;
+  }
+  months.forEach((m, i) => {
+    const cx = L + cw * i + cw / 2;
+    const va = a.get(m) || 0, vb = b ? (b.get(m) || 0) : 0;
+    const xa = b ? cx - bw - 1 : cx - bw / 2;
+    g += `<rect class="db-bar" x="${xa}" y="${y(va)}" width="${bw}" height="${Math.max(0, H - B - y(va))}" rx="3" fill="${opt.ca}"><title>${m} ${opt.na}: ${dbYenTxt(va)}</title></rect>`;
+    if (b) g += `<rect class="db-bar" x="${cx + 1}" y="${y(vb)}" width="${bw}" height="${Math.max(0, H - B - y(vb))}" rx="3" fill="${opt.cb}"><title>${m} ${opt.nb}: ${dbYenTxt(vb)}</title></rect>`;
+    const cur = m === opt.cur;
+    g += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="${cur ? 800 : 500}" fill="${cur ? '#0f172a' : '#64748b'}">${dbMonthLabel(m)}</text>`;
+    if (m.endsWith('-01') || i === 0) g += `<text x="${cx}" y="${H}" text-anchor="middle" font-size="9" fill="#94a3b8">${m.slice(0, 4)}</text>`;
+  });
+  return `<svg class="db-chart" viewBox="0 0 ${W} ${H + 4}">${g}</svg>`;
+}
+// 積み上げ（確定＋見込み）
+function dbStackChart(months, fix, tent) {
+  const W = 560, H = 240, L = 56, R = 10, T = 14, B = 26;
+  const max = Math.max(1, ...months.map(m => (fix.get(m) || 0) + (tent.get(m) || 0)));
+  const step = Math.pow(10, Math.floor(Math.log10(max)));
+  const nice = Math.ceil(max / step / 2) * step * 2 || 1;
+  const cw = (W - L - R) / months.length, bw = Math.min(40, cw * 0.55);
+  const y = v => T + (H - T - B) * (1 - v / nice);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = nice * i / 4, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#eef2f7"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${v ? dbYenTxt(v).replace('円', '') : '0'}</text>`; }
+  months.forEach((m, i) => {
+    const cx = L + cw * i + cw / 2, x = cx - bw / 2;
+    const a = fix.get(m) || 0, b = tent.get(m) || 0;
+    g += `<rect class="db-bar" x="${x}" y="${y(a)}" width="${bw}" height="${Math.max(0, H - B - y(a))}" rx="3" fill="#1e3a8a"><title>${m} 出荷日確定: ${dbYenTxt(a)}</title></rect>`;
+    g += `<rect class="db-bar" x="${x}" y="${y(a + b)}" width="${bw}" height="${Math.max(0, y(a) - y(a + b))}" rx="3" fill="#7dd3fc"><title>${m} 希望納期ベース: ${dbYenTxt(b)}</title></rect>`;
+    if (a + b) g += `<text x="${cx}" y="${y(a + b) - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${dbYenTxt(a + b).replace('円', '')}</text>`;
+    g += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="${i === 0 ? 800 : 500}" fill="${i === 0 ? '#0f172a' : '#64748b'}">${dbMonthLabel(m)}</text>`;
+  });
+  return `<svg class="db-chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function dbDonut(list, total) {
+  const colors = ['#0ea5e9', '#1e3a8a', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#64748b', '#14b8a6'];
+  const top = list.slice(0, 7), rest = list.slice(7).reduce((s, x) => s + x.amt, 0);
+  const items = top.map((x, i) => ({ k: x.k, amt: x.amt, n: x.n, c: colors[i] }));
+  if (rest > 0) items.push({ k: 'その他', amt: rest, c: colors[7] });
+  const R = 70, r = 44, C = 85;
+  let a0 = -Math.PI / 2, g = '';
+  items.forEach(it => {
+    const frac = total ? it.amt / total : 0;
+    if (frac <= 0) return;
+    const a1 = a0 + frac * Math.PI * 2 - (frac >= 1 ? 0.0001 : 0);
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (rad, rr) => `${C + rr * Math.cos(rad)} ${C + rr * Math.sin(rad)}`;
+    g += `<path d="M ${p(a0, R)} A ${R} ${R} 0 ${large} 1 ${p(a1, R)} L ${p(a1, r)} A ${r} ${r} 0 ${large} 0 ${p(a0, r)} Z" fill="${it.c}"><title>${dbEsc(it.k)}: ${dbYenTxt(it.amt)}</title></path>`;
+    a0 = a1;
+  });
+  g += `<text x="${C}" y="${C - 2}" text-anchor="middle" font-size="11" fill="#64748b">合計</text><text x="${C}" y="${C + 16}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${dbYenTxt(total).replace('円', '')}</text>`;
+  const legend = items.map(it => `<div><i style="background:${it.c}"></i><span>${dbEsc(it.k)}</span><b>${total ? (it.amt / total * 100).toFixed(1) : 0}%</b></div>`).join('');
+  return `<div class="db-donut-wrap"><svg viewBox="0 0 170 170">${g}</svg><div class="db-dlist">${legend}</div></div>`;
+}
+
+function renderDashboard() {
+  const body = document.getElementById('db-body');
+  if (!body || !_db.data) return;
+  const d = dbCompute();
+  const I = p => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>`;
+  const periodLabel = { month: '今月', last3: '直近3か月', year: '今年', all: '全期間' }[_db.period];
+  const basisLabel = _db.basis === 'order' ? '注文日' : '取込日';
+  const curOrd = d.ordM.get(d.thisM) || 0, curShip = d.shipM.get(d.thisM) || 0, prevShip = d.shipM.get(d.prevM) || 0;
+  const nextM = dbAddMonth(d.thisM, 1);
+  const nextFc = (d.fFix.get(nextM) || 0) + (d.fTent.get(nextM) || 0);
+  const restThis = (d.fFix.get(d.thisM) || 0) + (d.fTent.get(d.thisM) || 0);
+
+  const kpis = [
+    dbKpi('#0ea5e9', I('<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>'), `今月の受注高（${basisLabel}）`, curOrd,
+      `${dbDelta(curOrd, d.prevSameDay, '先月同日比')}<span>${(d.ordN.get(d.thisM) || 0).toLocaleString()}件</span>`),
+    dbKpi('#1e3a8a', I('<rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'), '今月の出荷売上（今日まで）', curShip,
+      `<span>今月残り見込み ${dbYenTxt(restThis)}</span>`),
+    dbKpi('#8b5cf6', I('<path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>'), '受注残（未出荷）', d.backlog,
+      `<span>${d.backlogUnits.toLocaleString()}台分</span>`),
+    dbKpi('#10b981', I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'), `来月（${+nextM.slice(5)}月）の出荷見込み`, nextFc,
+      `<span>確定 ${dbYenTxt(d.fFix.get(nextM) || 0)}</span>`),
+    dbKpi('#ef4444', I('<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'), '希望納期を過ぎた未出荷',
+      `${d.lateUnits.toLocaleString()}<small>台</small>`, `<span>受注 ${d.lateList.length.toLocaleString()}件</span>`),
+    dbKpi('#f59e0b', I('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'), '今週の出荷予定',
+      `${d.thisWeek.toLocaleString()}<small>台</small>`, `<span>${dbYenTxt(d.thisWeekAmt)} ／ 出荷日未定 ${d.undecided.toLocaleString()}台</span>`),
+  ].join('');
+
+  const maxC = Math.max(1, ...d.byClient.slice(0, 10).map(x => x.amt));
+  const clientRows = d.byClient.slice(0, 10).map(x => `<div class="db-hbar">
+      <div class="db-hbar-name">${typeof clientLogoHtml === 'function' ? clientLogoHtml(x.k, 'db-logo') : ''}<span title="${dbEsc(x.k)}">${dbEsc(String(x.k).replace(/株式会社|（株）|\(株\)/g, '').trim())}</span></div>
+      <div class="db-hbar-track"><div class="db-hbar-fill" style="width:${(x.amt / maxC * 100).toFixed(1)}%"></div></div>
+      <div class="db-hbar-val">${dbYenTxt(x.amt)}<small>${x.n.toLocaleString()}件・${d.periodTotal ? (x.amt / d.periodTotal * 100).toFixed(1) : 0}%</small></div>
+    </div>`).join('') || '<div class="db-empty">この期間の受注はありません</div>';
+
+  const prodRows = d.byProd.slice(0, 10).map((x, i) => {
+    const pd = x.r.pd || {};
+    return `<tr><td><span class="db-rank ${i < 3 ? 'top' : ''}">${i + 1}</span></td>
+      <td>${dbEsc(pd.product_name || '-')}<div class="db-mono">${dbEsc(x.k)}${pd.ot_number ? ' ／ ' + dbEsc(pd.ot_number) : ''}</div></td>
+      <td style="font-size:11px;color:#475569;">${dbEsc(String(pd.client || '').replace(/株式会社/g, ''))}</td>
+      <td class="r">${x.n.toLocaleString()}</td><td class="r"><b>${dbYenTxt(x.amt)}</b></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="db-empty">この期間の受注はありません</td></tr>';
+
+  const lateRows = d.lateList.slice(0, 12).map(x => {
+    const days = Math.round((new Date(d.today) - new Date(x.due)) / 86400000);
+    return `<tr><td>${dbEsc((x.r.pd.product_name) || x.r.o.drawingno || '-')}<div class="db-mono">${dbEsc(x.r.o.orderno || '')}</div></td>
+      <td style="font-size:11px;color:#475569;">${dbEsc(String(x.r.client).replace(/株式会社/g, ''))}</td>
+      <td class="r">${x.cnt}</td><td class="r">${dbEsc(x.due)}</td><td class="r db-late">${days}日</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="db-empty">希望納期を過ぎた未出荷はありません</td></tr>';
+
+  body.innerHTML = `
+    <div class="db-kpis">${kpis}</div>
+    <div class="db-grid">
+      <div class="db-card c8">
+        <h3>月別の受注高と出荷売上</h3>
+        <div class="db-note">受注高＝${basisLabel}の月 ／ 出荷売上＝子データの出荷日の月（今日までに出荷日が来たもの）</div>
+        <div class="db-legend"><span><i style="background:#0ea5e9"></i>受注高</span><span><i style="background:#1e3a8a"></i>出荷売上</span></div>
+        ${dbBarChart(d.months, d.ordM, d.shipM, { ca: '#0ea5e9', cb: '#1e3a8a', na: '受注高', nb: '出荷売上', cur: d.thisM })}
+      </div>
+      <div class="db-card c4">
+        <h3>今年の累計</h3>
+        <div class="db-note">${new Date().getFullYear()}年1月〜今日（${basisLabel}）</div>
+        <div style="font-size:30px;font-weight:800;color:#0f172a;margin:6px 0 2px;">${dbYen(d.yearOrd).n}<small style="font-size:14px;color:#475569;margin-left:3px;">${dbYen(d.yearOrd).u}</small></div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:14px;">受注高の累計</div>
+        <div style="font-size:24px;font-weight:800;color:#1e3a8a;">${dbYenTxt([...d.shipM.entries()].filter(([m]) => m.startsWith(String(new Date().getFullYear()))).reduce((s, [, v]) => s + v, 0))}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:14px;">出荷売上の累計</div>
+        <div style="font-size:12px;color:#475569;line-height:1.9;border-top:1px dashed #e2e8f0;padding-top:10px;">
+          月平均の受注高 <b style="float:right">${dbYenTxt(d.months.length ? d.months.reduce((s, m) => s + (d.ordM.get(m) || 0), 0) / d.months.length : 0)}</b><br>
+          受注残 ÷ 月平均出荷 <b style="float:right">${(() => { const ms = d.months.filter(m => m < d.thisM).slice(-3); const avg = ms.length ? ms.reduce((s, m) => s + (d.shipM.get(m) || 0), 0) / ms.length : 0; return avg ? (d.backlog / avg).toFixed(1) + 'か月分' : '—'; })()}</b>
+        </div>
+      </div>
+
+      <div class="db-card c7">
+        <h3>出荷売上の見込み（今月〜5か月先）</h3>
+        <div class="db-note">受注残を出荷日の月に。出荷日が未定のものは希望納期の月に入れています</div>
+        <div class="db-legend"><span><i style="background:#1e3a8a"></i>出荷日確定</span><span><i style="background:#7dd3fc"></i>希望納期ベース（出荷日未定）</span></div>
+        ${dbStackChart(d.fMonths, d.fFix, d.fTent)}
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:#475569;margin-top:6px;">
+          <span>6か月より先：<b>${dbYenTxt(d.fLater)}</b></span>
+          <span>希望納期を過ぎて出荷日未定：<b style="color:#ef4444">${dbYenTxt(d.fOverdue)}</b></span>
+          <span>出荷日・希望納期とも未定：<b>${dbYenTxt(d.fNone)}</b></span>
+        </div>
+      </div>
+      <div class="db-card c5">
+        <h3>製品区分別（${periodLabel}）</h3>
+        <div class="db-note">受注高の構成（${basisLabel}）</div>
+        ${dbDonut(d.byCat, d.periodTotal)}
+      </div>
+
+      <div class="db-card c6">
+        <h3>客先別の受注高（${periodLabel}）</h3>
+        <div class="db-note">上位10社 ／ 合計 ${dbYenTxt(d.periodTotal)}</div>
+        ${clientRows}
+      </div>
+      <div class="db-card c6">
+        <h3>よく出る製品 TOP10（${periodLabel}）</h3>
+        <div class="db-note">受注高の多い順</div>
+        <table class="db-tbl"><thead><tr><th></th><th>製品名 ／ 客先図番</th><th>客先</th><th class="r">件数</th><th class="r">受注高</th></tr></thead><tbody>${prodRows}</tbody></table>
+      </div>
+
+      <div class="db-card c12">
+        <h3>希望納期を過ぎた未出荷（古い順）</h3>
+        <div class="db-note">子データの出荷日が未定、または今日より後で、受注の希望納期が今日より前のもの</div>
+        <table class="db-tbl"><thead><tr><th>製品名 ／ 受注番号</th><th>客先</th><th class="r">台数</th><th class="r">希望納期</th><th class="r">超過</th></tr></thead><tbody>${lateRows}</tbody></table>
+        ${d.lateList.length > 12 ? `<div class="db-note" style="margin-top:6px;">ほか ${d.lateList.length - 12}件</div>` : ''}
+      </div>
+    </div>
+    <div class="db-foot">
+      ※金額は 単価×数量（税抜）。子データが複数ある受注は、受注金額を子データの数で割って出荷売上・受注残に振り分けています。<br>
+      ※子データの出荷日が今日以前のものを「出荷済み」とみなしています。キャンセルした受注は含みません。受注データは2026年6月からです。
+    </div>`;
+  const up = document.getElementById('db-updated');
+  if (up) { const t = new Date(_db.at); up.textContent = `${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} 更新 ／ 受注 ${d.nOrders.toLocaleString()}件`; }
+}
+
 function showPage(name, navEl) {
   // 権限（なし）の画面には入れない → TOPへ
   if (!canViewPage(name)) {
@@ -12158,6 +12601,7 @@ function showPage(name, navEl) {
   if (navEl) navEl.classList.add('active');
   permUpdateMode(name);
   if (name === 'orders') { loadOrders(); renderCalendar(); }
+  if (name === 'dashboard') loadDashboard();
   if (name === 'productdate') loadProductdate();
   if (name === 'progress') renderFloors();
   if (name === 'schedule') loadShippingPage();
@@ -12171,6 +12615,7 @@ function showPage(name, navEl) {
 // 画面ごとの権限: none=なし / view=閲覧 / edit=編集＆登録
 // perm_admin（フルアクセス）は全画面「編集」＋依頼一覧＋ユーザー管理（権限付与）
 const PERM_MODULES = [
+  { key: 'dashboard',   label: 'ダッシュボード' },
   { key: 'orders',      label: '受注管理' },
   { key: 'shipping',    label: '出荷管理' },
   { key: 'progress',    label: '進捗管理' },
@@ -12180,7 +12625,7 @@ const PERM_MODULES = [
   { key: 'outsourcing', label: '外注管理' },
 ];
 const PERM_PAGE_MAP = {
-  orders: 'orders',
+  orders: 'orders', dashboard: 'dashboard',   // ダッシュボードは専用の権限（フルアクセスでも自動では見えない）
   shipmenu: 'shipping', shipwork: 'shipping', shiphistory: 'shipping', schedule: 'shipping',
   progress: 'progress', 'laser-machine': 'progress', 'laser-assign': 'progress',
   inventory: 'inventory', productdate: 'productdate', purchase: 'purchase', outsourcing: 'outsourcing',
@@ -12195,6 +12640,8 @@ function permLegacyFull() {
 }
 function permLevel(key) {
   if (!currentUser) return 'none';
+  // ダッシュボード（売上・受注高）は個別に許可した人だけ。フルアクセスでも自動では見えない
+  if (key === 'dashboard') { const d = currentUser.perm_dashboard; return (d === 'view' || d === 'edit') ? d : 'none'; }
   if (currentUser.perm_admin) return 'edit';
   const v = currentUser['perm_' + key];
   if (v === 'none' || v === 'view' || v === 'edit') return v;
@@ -12321,14 +12768,14 @@ function closeUserAdmin() {
 }
 async function uaLoadUsers() {
   const tbody = document.getElementById('ua-tbody');
-  tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;color:#9ca3af;">読込中…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#9ca3af;">読込中…</td></tr>';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/loginuser?select=id,userid,loginname,department,factory,perm_admin,perm_requests_view,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&order=loginname.asc`, { headers: sbHeaders() });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/loginuser?select=id,userid,loginname,department,factory,perm_admin,perm_requests_view,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&order=loginname.asc`, { headers: sbHeaders() });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     _uaUsers = await res.json();
     uaRenderUsers();
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;color:#dc2626;">読込エラー: ' + e.message + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#dc2626;">読込エラー: ' + e.message + '</td></tr>';
   }
 }
 function uaEsc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -12341,8 +12788,9 @@ function uaRenderUsers() {
   tbody.innerHTML = list.map(u => {
     const admin = !!u.perm_admin;
     const sel = m => {
-      const v = admin ? 'edit' : (u['perm_' + m.key] || 'none');
-      return `<td class="ua-perm"><select class="ua-lv lv-${v}" ${admin ? 'disabled title="フルアクセスのため全権限"' : ''}
+      const lock = admin && m.key !== 'dashboard';   // ダッシュボードはフルアクセスでも個別に設定
+      const v = lock ? 'edit' : (u['perm_' + m.key] || 'none');
+      return `<td class="ua-perm"><select class="ua-lv lv-${v}" ${lock ? 'disabled title="フルアクセスのため全権限"' : ''}
         onchange="uaSetLevel(${u.id},'${m.key}',this)">
         ${['none', 'view', 'edit'].map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${PERM_LEVEL_LABEL[k]}</option>`).join('')}
       </select></td>`;
@@ -17764,6 +18212,7 @@ async function loadOrders() {
 let todayFilterActive = false; // NEW表示は廃止（互換のため変数のみ残置）
 let deliveryStatusFilter = ''; // '' = すべて / 'unset' = 未納期のみ / 'confirmed' = 納期確定のみ
 let categoryFilter = '';       // '' = すべて / 'カバー' / 'メンテ'（カバー以外すべて）
+let partFilter = '';           // '' = すべて / 'BK' / 'P' / 'S' / '-'（タグなし）：製品マスタの部品情報のタグで絞り込む
 let clientFilterValue = '';
 let unregisteredFilterActive = false; // 製品マスタ(productdate)未登録の受注のみ表示するフィルター
 
@@ -17842,6 +18291,7 @@ function updateOrdActiveChips() {
   if (v('filter-order-from') || v('filter-order-to')) chips.push({ label: '取込日: ' + range(v('filter-order-from'), v('filter-order-to')), clear: "document.getElementById('filter-order-from').value='';document.getElementById('filter-order-to').value='';applyListFilters()", f: 1 });
   if (typeof deliveryStatusFilter !== 'undefined' && deliveryStatusFilter) chips.push({ label: deliveryStatusFilter === 'unset' ? '未納期' : '納期確定', clear: "setDeliveryStatusFilter('')", f: 1 });
   if (typeof categoryFilter !== 'undefined' && categoryFilter) chips.push({ label: categoryFilter, clear: "setCategoryFilter('')", f: 1 });
+  if (typeof partFilter !== 'undefined' && partFilter) chips.push({ label: '部品: ' + (partFilter === '-' ? 'タグなし' : partFilter), clear: "setPartFilter('')", f: 1 });
   if (typeof unregisteredFilterActive !== 'undefined' && unregisteredFilterActive) chips.push({ label: '製品マスタ未登録のみ', clear: 'toggleUnregisteredFilter()', f: 1 });
   const escH = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   box.innerHTML = chips.length
@@ -17963,6 +18413,7 @@ function clearListFilters() {
   clientFilterValue = '';
   deliveryStatusFilter = '';
   categoryFilter = '';
+  partFilter = '';
   setDeliveryStatusFilterUI('');
   setCategoryFilterUI('');
   document.querySelectorAll('#page-orders .client-filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -18639,6 +19090,34 @@ function setDeliveryStatusFilterUI(status) {
   });
 }
 
+// 受注の製品に付いている部品タグ（製品マスタの部品情報 BK・P・S）
+function orderPartCats(r) {
+  const parts = Array.isArray(r.pd_parts) && r.pd_parts.length ? r.pd_parts.map(x => x && x.cat) : [r.pd_second_category];
+  return [...new Set(parts.filter(Boolean).map(c => String(c).trim().toUpperCase()))];
+}
+function setPartFilter(v) {
+  partFilter = v;
+  filterOrders();
+}
+// 販売先を選んでいるとき、その販売先の受注に付いている部品タグをボタンで出す（件数つき）
+function renderPartFilterSeg() {
+  const grp = document.getElementById('part-filter-grp'), seg = document.getElementById('part-status-seg');
+  if (!grp || !seg) return;
+  if (!clientFilterValue) { grp.style.display = 'none'; if (partFilter) partFilter = ''; return; }
+  const normClient = s => (s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toLowerCase();
+  const base = allOrders.filter(r => normClient(r.pd_client).includes(normClient(clientFilterValue)));
+  const cnt = new Map(); let none = 0;
+  base.forEach(r => { const cs = orderPartCats(r); if (!cs.length) none++; cs.forEach(c => cnt.set(c, (cnt.get(c) || 0) + 1)); });
+  const order = ['BK', 'P', 'S'];
+  const cats = [...cnt.keys()].sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)) || a.localeCompare(b));
+  if (!cats.length) { grp.style.display = 'none'; if (partFilter) partFilter = ''; return; }
+  grp.style.display = '';
+  const btn = (v, label, n, title) => `<button type="button" class="delivery-seg-btn seg-part ${partFilter === v ? 'active' : ''}" onclick="setPartFilter('${v}')" title="${title}">${label}${n != null ? `<span class="pt-n">${n}</span>` : ''}</button>`;
+  seg.innerHTML = cats.map(c => btn(c, c, cnt.get(c), `部品タグ ${c} の付いた製品の受注だけ表示`)).join('')
+    + btn('-', 'なし', none, '部品タグの付いていない製品の受注だけ表示')
+    + `<button type="button" class="delivery-seg-btn seg-all ${partFilter === '' ? 'active' : ''}" onclick="setPartFilter('')" title="部品タグで絞り込まない">すべて</button>`;
+}
+
 // カバー／メンテ（カバー以外すべて）／すべて をワンタッチで切り替える
 function setCategoryFilter(category) {
   categoryFilter = category; // '' / 'カバー' / 'メンテ'
@@ -18659,6 +19138,7 @@ function filterOrders() {
   const orderFrom = document.getElementById('filter-order-from')?.value || '';
   const orderTo   = document.getElementById('filter-order-to')?.value || '';
 
+  renderPartFilterSeg();   // 販売先に合わせて部品タグのボタンを作り直す（販売先を外したら部品タグも解除）
   filteredOrders = allOrders.filter(r => {
     if (deliveryStatusFilter === 'unset') {
       if (!(r.has_child && r.has_unset_delivery)) return false;
@@ -18674,6 +19154,11 @@ function filterOrders() {
       // 全角英数を半角化し小文字化して比較（「株式会社ＩＺＵＳＨＩ」と「IZUSHI」等の表記揺れを吸収）
       const normClient = s => (s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toLowerCase();
       if (!normClient(r.pd_client).includes(normClient(clientFilterValue))) return false;
+      // 部品タグ（BK等）：販売先を選んでいるときだけ効く
+      if (partFilter) {
+        const cs = orderPartCats(r);
+        if (partFilter === '-' ? cs.length : !cs.includes(partFilter)) return false;
+      }
     }
     // 各社メニューの製品ボタン（例 マザック「E03」）で選んだOT番号だけにする
     if (cmProductOts && !cmOrderInProduct(r, cmProductOts)) return false;
@@ -18713,7 +19198,7 @@ function filterOrders() {
   currentPage = 1;
   renderOrdersTable();
   const countEl = document.getElementById('orders-count');
-  const hasFilter = deliveryStatusFilter || categoryFilter || clientFilterValue || shipFrom || shipTo || orderFrom || orderTo || q || unregisteredFilterActive;
+  const hasFilter = deliveryStatusFilter || categoryFilter || partFilter || clientFilterValue || shipFrom || shipTo || orderFrom || orderTo || q || unregisteredFilterActive;
   if (hasFilter) {
     countEl.textContent = `${filteredOrders.length}件 / 全${allOrders.length}件`;
     countEl.style.color = '#1d4ed8';
@@ -19472,7 +19957,7 @@ async function doLogin() {
 
   try {
     const url = SUPABASE_URL_LOGIN
-      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
+      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
       + encodeURIComponent(userid);
     const res = await fetch(url, {
       headers: {
@@ -22265,7 +22750,7 @@ function openCalDayModal(dateKey, events) {
                     <td class="mono cdm-ot">${escH(o.ot) || '<span class="muted">—</span>'}</td>
                     <td class="mono">${escH(o.orderno)}</td>
                     <td class="mono muted">${escH(sealText(o.seals)) || '—'}</td>
-                    <td class="cdm-ins" data-ots="${escH(JSON.stringify(o.childOts))}" data-items="${escH(JSON.stringify(o.kids.length
+                    <td class="cdm-ins" data-oid="${o.order_id}" data-ots="${escH(JSON.stringify(o.childOts))}" data-items="${escH(JSON.stringify(o.kids.length
                       ? o.kids.map(kd => ({ ot_number: kd.ot, drawingno: o.drawingno, sealno: kd.seal }))
                       : [{ ot_number: o.ot, drawingno: o.drawingno, sealno: '' }]))}" data-label="${escH(o.orderno + ' ' + o.label)}"></td>
                   </tr>${o.kids.length ? `
@@ -22278,7 +22763,7 @@ function openCalDayModal(dateKey, events) {
                           <td class="mono">${kd.ot && kd.ot !== '-' ? escH(kd.ot) : '<span class="muted">—</span>'}</td>
                           <td>${kd.delivery ? escH(kd.delivery) : '<span class="muted">未設定</span>'}</td>
                           <td class="mono">${escH(kd.seal) || '<span class="muted">—</span>'}</td>
-                          <td class="cdm-ins" data-ots="${escH(JSON.stringify([kd.ot || '-']))}" data-items="${escH(JSON.stringify([{ ot_number: kd.ot, drawingno: o.drawingno, sealno: kd.seal }]))}" data-label="${escH(kd.name + (kd.seal ? '（' + kd.seal + '）' : ''))}"></td>
+                          <td class="cdm-ins" data-oid="${o.order_id}" data-ots="${escH(JSON.stringify([kd.ot || '-']))}" data-items="${escH(JSON.stringify([{ ot_number: kd.ot, drawingno: o.drawingno, sealno: kd.seal }]))}" data-label="${escH(kd.name + (kd.seal ? '（' + kd.seal + '）' : ''))}"></td>
                         </tr>`).join('')}</tbody>
                     </table>
                   </td></tr>` : ''}`).join('')}
@@ -22303,7 +22788,7 @@ function cdmJobsFromTd(td) {
   const jobs = [];
   // シールNoの無いもの（ワイパー等のパーツ）は検査表を印刷しない
   items.filter(i => i.ot_number && i.ot_number !== '-' && String(i.sealno || '').trim()).forEach(i => {
-    findInspectionFiles(i.ot_number, names, i.drawingno).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) }));
+    findInspectionFiles(i.ot_number, names, i.drawingno).forEach(n => jobs.push({ ...i, ...(td.dataset.oid && i.order_id == null ? { order_id: isNaN(+td.dataset.oid) ? td.dataset.oid : +td.dataset.oid } : {}), file_name: n, file_url: inspectionPublicUrl(n) }));
   });
   return jobs;
 }
@@ -22401,6 +22886,11 @@ async function cdmFillInspectionButtons(root) {
   catch (e) { console.warn('[検査表] ファイル一覧の取得に失敗', e); if (!names) return; }
   // 子データのOT番号ごとに検査表を探し、1つでも見つからない（またはOT番号なし）ならボタンを出さない
   root.querySelectorAll('td.cdm-ins').forEach(td => {
+    // マザックLGM向けの注文は検査表を印刷しないので、ボタンの代わりに「印刷なし」を出す
+    if (td.dataset.oid && isMazakLgmInspectItem({ order_id: isNaN(+td.dataset.oid) ? td.dataset.oid : +td.dataset.oid })) {
+      td.innerHTML = '<span class="cdm-ins-skip" title="マザックLGM（寧夏小巨人机床有限公司）向けは検査表を印刷しません">LGM・印刷なし</span>';
+      return;
+    }
     // シールNoの無い行（ワイパー等のパーツ）は検査表を印刷しないのでボタンを出さない
     let items = [];
     try { items = JSON.parse(td.dataset.items || '[]'); } catch (e) {}
