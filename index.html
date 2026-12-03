@@ -14849,12 +14849,15 @@ function extractKitamuraRows(full) {
     const line = lines[i].trim();
     // 注文番号は英字2〜3文字＋数字（例: PG80142173 / PGX1513691）
     // 客先図番は「部品コード-版数」（例: 1P08200-1 + 01 → 1P08200-1-01）で製品マスタと一致させる
-    const m = line.match(/^([A-Z]{2,3}\d{6,})\s+([\S]+)\s+(\d{2})\s+.+?\s+(\d+)\s+([\d,]+)\.\d{2}/);
+    const m = line.match(/^([A-Z]{2,3}\d{6,})\s+([\S]+)\s+(\d{2})\s+(.+?)\s+(\d+)\s+([\d,]+)\.\d{2}/);
     if (m) {
       const orderno   = m[1];
-      const drawingno = m[2] + '-' + m[3];
-      const quantity  = parseInt(m[4]);
-      const price     = parseInt(m[5].replace(/,/g, ''));
+      // 部品コードが「ZAPPIN」（雑品：図番のない品）のときは、名称を客先図番にする
+      //   例) PGY1540831 ZAPPIN 00 正面ｶﾊﾞｰ（HX250GXYｶﾊﾞｰ用） → 客先図番「正面ｶﾊﾞｰ（HX250GXYｶﾊﾞｰ用）」
+      const isZappin  = /^ZAPPIN$/i.test(m[2]);
+      const drawingno = isZappin ? m[4].replace(/\s+/g, '') : m[2] + '-' + m[3];   // PDFの文字の区切りで入る空白は詰める
+      const quantity  = parseInt(m[5]);
+      const price     = parseInt(m[6].replace(/,/g, ''));
       let deliverydate = '';
       let otNumber = '';
       // 次の最大3行から納期日・OT番号を探す（レイアウトにより1〜2行後にくる場合がある）
