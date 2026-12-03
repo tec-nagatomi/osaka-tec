@@ -22864,11 +22864,42 @@ function inspectionFileDno(fileName, k) {
   const rest = b.slice(k.length + 1).replace(/\s*\(.*$/, '').replace(/\s.*$/, '');
   return /^[A-Z][A-Z0-9\-]{4,}$/.test(rest) ? rest : null;
 }
+// 品名の目印付きの検査表ファイル名：「OT番号_目印.xlsx」（例: OT-081865-5_HD.xlsx / OT-081865-5_TL.xlsx）
+//   同じOT番号（OT-081865-5(1/4,2/4) と (3/4,4/4) など）で品名に HD側／TL側 のような違いがある製品用。
+//   目印（英字1〜4文字 または 漢字・かな1〜4文字）が品名に含まれる製品の検査表として使う
+function inspectionFileTag(fileName) {
+  const b = inspectionKey(fileName).replace(/\s*\(\d+_\d+\)$/, '');   // 分割番号は外す
+  const m = b.match(/^(OT-[0-9][0-9\-]*?)_([^_()\s]+)$/);
+  if (!m) return null;
+  if (!/^[A-Z]{1,4}$/.test(m[2]) && !/^[ぁ-んァ-ヶ一-龠々]{1,4}$/.test(m[2])) return null;
+  return { base: m[1], tag: m[2] };
+}
+const inspectionNameKey = t => String(t || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\s+/g, '').toUpperCase();
+// 客先図番から品名を引く（受注データ → 製品マスタ）
+function inspectionProductName(dno) {
+  if (!dno) return '';
+  const o = (typeof allOrders !== 'undefined' && Array.isArray(allOrders)) ? allOrders.find(x => x.drawingno === dno && x.pd_product_name) : null;
+  return o ? o.pd_product_name : '';
+}
+// 「OT番号_目印」のファイルのうち、品名に目印が含まれるものを返す（どれにも当たらない・複数の目印に当たるときは空）
+function findInspectionTagFiles(k, names, dno) {
+  const base = k.replace(/\(.*$/, '').trim();
+  const tagged = names.map(n => ({ n, t: inspectionFileTag(n) })).filter(x => x.t && x.t.base === base);
+  if (!tagged.length) return [];
+  const pname = inspectionNameKey(inspectionProductName(dno));
+  if (!pname) return [];
+  const hit = tagged.filter(x => pname.includes(x.t.tag));
+  const tags = [...new Set(hit.map(x => x.t.tag))];
+  return tags.length === 1 ? hit.map(x => x.n) : [];
+}
 // OT番号の検査表ファイルを探す。客先図番 dno を渡すと「OT番号_客先図番」のファイルを優先し、
-// 無ければOT番号だけのファイルを使う（別の客先図番用のファイルは使わない）
+// 次に「OT番号_目印（HD・TL など品名に含まれる文字）」のファイル、無ければOT番号だけのファイルを使う
+// （別の客先図番用・別の目印用のファイルは使わない）
 function findInspectionFiles(ot, names, dno) {
   const k = inspectionKey(ot);
   if (!k) return [];
+  const tagHit = dno ? findInspectionTagFiles(k, names, dno) : [];
+  if (tagHit.length && !names.some(n => inspectionFileDno(n, k) === inspectionDnoKey(dno))) return tagHit;
   const generic = names.filter(n => { const b = inspectionKey(n); return b === k || b.startsWith(k + '(') || (b.startsWith(k + ' ') && inspectionFileDno(n, k) == null); });
   const withDno = names.filter(n => inspectionFileDno(n, k) != null);
   const d = inspectionDnoKey(dno);
@@ -22900,7 +22931,8 @@ async function cdmFillInspectionButtons(root) {
     const hits = [];
     let complete = ots.length > 0;
     for (const ot of ots) {
-      const h = (ot && ot !== '-') ? findInspectionFiles(ot, names) : [];
+      const dnoOf = (items.find(i => i.ot_number === ot) || items[0] || {}).drawingno;
+      const h = (ot && ot !== '-') ? findInspectionFiles(ot, names, dnoOf) : [];
       if (!h.length) { complete = false; break; }
       h.forEach(n => { if (!hits.includes(n)) hits.push(n); });
     }
@@ -23236,6 +23268,14 @@ function inspectionMatchProducts(fileName, idx) {
     if (fd != null && inspectionDnoKey(r.dno) !== fd) return;
     if (!out.includes(r)) out.push(r);
   }));
+  // 「OT番号_目印」（例: OT-081865-5_HD）は、OT番号が同じ（分割表記 (1/4,2/4) 等も含む）で品名に目印を含む製品に結びつける
+  const ft = inspectionFileTag(fileName);
+  if (ft) {
+    for (const [k, rows] of idx) {
+      if (k !== ft.base && !k.startsWith(ft.base + '(')) continue;
+      rows.forEach(r => { if (inspectionNameKey(r.name).includes(ft.tag) && !out.includes(r)) out.push(r); });
+    }
+  }
   return out;
 }
 
