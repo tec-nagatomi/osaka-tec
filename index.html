@@ -1142,6 +1142,7 @@
   .pd-parts-row select { width:92px; flex-shrink:0; }
   .pd-parts-row .pp-no { flex:1; min-width:0; }
   .pd-parts-row .pp-url { flex:1.4; min-width:0; }
+  .pd-parts-row .pp-qty { width:64px; flex-shrink:0; text-align:right; }
   .pd-parts-del { width:30px; height:30px; flex-shrink:0; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:6px; cursor:pointer; font-size:15px; line-height:1; }
   .pd-parts-del:hover { background:#fef2f2; }
   .pd-parts-add { border:1px dashed #86efac; background:#f0fdf4; color:#047857; font-size:12px; font-weight:700; padding:6px 12px; border-radius:6px; cursor:pointer; }
@@ -4684,7 +4685,7 @@
         <!-- 旧互換用（先頭の1件を保存）。画面には出さない -->
         <input type="hidden" id="pd-second_category"><input type="hidden" id="pd-part_number"><input type="hidden" id="pd-part_number_url">
         <div class="pd-parts-head">
-          <span style="width:92px;">第2品目区分</span><span style="flex:1;">部品番号</span><span style="flex:1.4;">部品番号URL</span><span style="width:30px;"></span>
+          <span style="width:92px;">第2品目区分</span><span style="flex:1;">部品番号</span><span style="width:64px;text-align:right;">数量</span><span style="flex:1.4;">部品番号URL</span><span style="width:30px;"></span>
         </div>
         <div id="pd-parts-rows"></div>
         <button type="button" class="pd-parts-add" onclick="pdPartsAdd()">＋ 部品情報を追加</button>
@@ -5881,6 +5882,7 @@ function pdPartsRowHtml(p) {
   return `<div class="pd-parts-row">
     <select class="pd-form-input pp-cat">${opts}</select>
     <input class="pd-form-input pp-no" type="text" placeholder="OT番号 または P番号" value="${e(p.no)}">
+    <input class="pd-form-input pp-qty" type="number" min="0" step="1" placeholder="数量" value="${p.qty ?? ''}">
     <input class="pd-form-input pp-url" type="text" placeholder="URL（任意）" value="${e(p.url)}">
     <button type="button" class="pd-parts-del" title="この部品情報を削除" onclick="this.closest('.pd-parts-row').remove()">×</button>
   </div>`;
@@ -5901,7 +5903,8 @@ function pdPartsCollect() {
   return [...document.querySelectorAll('#pd-parts-rows .pd-parts-row')].map(r => {
     const o = {};
     const cat = r.querySelector('.pp-cat').value.trim(), no = r.querySelector('.pp-no').value.trim(), url = r.querySelector('.pp-url').value.trim();
-    if (cat) o.cat = cat; if (no) o.no = no; if (url) o.url = url;
+    const qs = r.querySelector('.pp-qty').value.trim();
+    if (cat) o.cat = cat; if (no) o.no = no; if (qs !== '' && !isNaN(Number(qs))) o.qty = Number(qs); if (url) o.url = url;
     return o;
   }).filter(o => o.cat || o.no || o.url);
 }
@@ -20812,7 +20815,7 @@ function categoryTextColor(cat) {
 // parts（複数の部品情報）があればそれを優先して全件バッジ表示する
 function secondCategoryBadgeHtml(secondCat, partNo, partNoUrl, parts) {
   if (Array.isArray(parts) && parts.length) {
-    return parts.filter(x => x && x.cat).map(x => secondCategoryBadgeHtml(x.cat, x.no, x.url)).join('');
+    return parts.filter(x => x && x.cat).map(x => secondCategoryBadgeHtml(x.cat, (x.no || '') + (x.qty != null && x.qty !== '' ? ` ×${x.qty}` : ''), x.url)).join('');
   }
   if (!secondCat) return '';
   const title = String(partNo || '').replace(/"/g, '&quot;');
