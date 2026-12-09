@@ -963,6 +963,9 @@
   .pd-form-input { padding:8px 10px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; width:100%; box-sizing:border-box; }
   .pd-form-input:focus { outline:none; border-color:#0891b2; box-shadow:0 0 0 3px rgba(8,145,178,0.1); }
   /* 入力フォームのグループ（基本=桃/部品=緑/製品=黄/図面=青） */
+  .pdedit-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; align-items:start; }
+  @media (max-width: 900px) { .pdedit-grid { grid-template-columns:1fr; } }
+  .pdedit-grid .pd-fieldset { margin-bottom:14px; }
   .pd-fieldset { border-radius:12px; padding:14px 16px 16px; margin-bottom:14px; border:1px solid; }
   .pd-fieldset-legend { display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:800; letter-spacing:0.04em; margin-bottom:12px; padding-bottom:8px; border-bottom:1.5px dashed; }
   .pd-fieldset-legend svg { width:16px; height:16px; }
@@ -6312,14 +6315,14 @@ function pdPartsRender(list) {
   const rows = list && list.length ? list : [{ cat: '', no: '', url: '' }];   // 最低1行は表示
   box.innerHTML = rows.map(pdPartsRowHtml).join('');
 }
-function pdPartsAdd() {
-  const box = document.getElementById('pd-parts-rows');
+function pdPartsAdd(boxId) {
+  const box = document.getElementById(boxId || 'pd-parts-rows');
   box.insertAdjacentHTML('beforeend', pdPartsRowHtml({ cat: '', no: '', url: '' }));
   box.lastElementChild.querySelector('.pp-cat').focus();
 }
 // 画面の行を配列にまとめる（区分・番号・URLがすべて空の行は捨てる）
-function pdPartsCollect() {
-  return [...document.querySelectorAll('#pd-parts-rows .pd-parts-row')].map(r => {
+function pdPartsCollect(boxId) {
+  return [...document.querySelectorAll('#' + (boxId || 'pd-parts-rows') + ' .pd-parts-row')].map(r => {
     const o = {};
     const cat = r.querySelector('.pp-cat').value.trim(), no = r.querySelector('.pp-no').value.trim(), url = r.querySelector('.pp-url').value.trim();
     const qs = r.querySelector('.pp-qty').value.trim();
@@ -21465,7 +21468,7 @@ function renderDetailModal(p, children) {
   const clIn  = document.getElementById('pdedit-client');
   if (mkSel && clIn) {
     pdFillMakerSelect(mkSel, clIn.value.trim(), mkSel.dataset.init || '', null, true);
-    clIn.addEventListener('input', () => pdFillMakerSelect(mkSel, clIn.value.trim(), ''));
+    clIn.addEventListener('change', () => pdFillMakerSelect(mkSel, clIn.value.trim(), ''));
   }
 }
 
@@ -21474,24 +21477,67 @@ function renderEditContent(p, children) {
 
   let pdSection = '';
   if (pd) {
-    pdSection = '<div class="edit-section" style="border-left:3px solid #0891b2;">'
-      + '<div class="edit-section-title" style="color:#0891b2;">製品マスタの編集 <span style="font-size:11px;font-weight:600;color:#b45309;">※同じ図番の全受注に反映されます</span></div>'
-      + '<div class="edit-grid">'
-      + '<div class="edit-field"><label>販売先</label><input class="edit-input" id="pdedit-client" value="' + (pd.client || '') + '"></div>'
-      + '<div class="edit-field"><label>客先名</label><select class="edit-input" id="pdedit-maker" data-init="' + String(pd.maker || '').replace(/"/g, '&quot;') + '"></select></div>'
-      + '<div class="edit-field"><label>品目区分</label><input class="edit-input" id="pdedit-product_category" value="' + (pd.product_category || '') + '"></div>'
-      + '<div class="edit-field"><label>OT番号</label><input class="edit-input" id="pdedit-ot_number" value="' + (pd.ot_number || '') + '"></div>'
-      + '<div class="edit-field"><label>客先図番</label><input class="edit-input" id="pdedit-customer_drawing_no" value="' + (pd.customer_drawing_no || '') + '"></div>'
-      + '<div class="edit-field" style="grid-column:1/-1;"><label>品名</label><input class="edit-input" id="pdedit-product_name" value="' + (pd.product_name || '') + '"></div>'
-      + '<div class="edit-field"><label>現行価格</label><input class="edit-input" id="pdedit-current_price" type="number" value="' + (pd.current_price || '') + '"></div>'
-      + '<div class="edit-field"><label>最新見積日</label><input class="edit-input" id="pdedit-latest_quote_date" value="' + (pd.latest_quote_date || '') + '"></div>'
-      + '<div class="edit-field"><label>承認返却日</label><input class="edit-input" id="pdedit-approval_return_date" type="date" value="' + (pd.approval_return_date || '') + '"></div>'
-      + '<div class="edit-field"><label>納入先</label><input class="edit-input" id="pdedit-delivery_destination" value="' + (pd.delivery_destination || '') + '"></div>'
-      + '<div class="edit-field" style="grid-column:1/-1;"><label>備考</label><input class="edit-input" id="pdedit-remarks" value="' + (pd.remarks || '') + '"></div>'
-      + '<div class="edit-field" style="grid-column:1/-1;"><label>承認図URL</label><input class="edit-input" id="pdedit-approved_url" value="' + (pd.approved_url || '') + '"></div>'
-      + '<div class="edit-field" style="grid-column:1/-1;"><label>図面URL</label><input class="edit-input" id="pdedit-drawing_url" value="' + (pd.drawing_url || '') + '"></div>'
-      + '<div class="edit-field" style="grid-column:1/-1;"><label>旧図面URL</label><input class="edit-input" id="pdedit-old_drawing_url" value="' + (pd.old_drawing_url || '') + '"></div>'
-      + '<div class="edit-field" style="grid-column:1/-1;"><label>構成パーツURL</label><input class="edit-input" id="pdedit-component_url" value="' + (pd.component_url || '') + '"></div>'
+    // 製品登録（製品変更）と同じ4区分：基本情報（ピンク）／部品情報（緑）／製品情報（黄）／図面情報（青）
+    const ea = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const inp = (id, label, val, opt = {}) => '<div class="pd-form-group' + (opt.full ? ' full' : '') + '"><label class="pd-form-label">' + label + '</label>'
+      + '<input class="pd-form-input" id="pdedit-' + id + '" type="' + (opt.type || 'text') + '"' + (opt.min != null ? ' min="' + opt.min + '"' : '') + (opt.step ? ' step="' + opt.step + '"' : '')
+      + (opt.ph ? ' placeholder="' + opt.ph + '"' : '') + ' value="' + ea(val) + '"></div>';
+    // 販売先・品目区分は製品登録画面の選択肢をそのまま使う（一覧に無い既存値は残す）
+    const optsFrom = (srcId, cur) => {
+      const src = document.getElementById(srcId);
+      const vals = src ? [...src.options].map(o => o.value) : [''];
+      if (cur && !vals.includes(cur)) vals.push(cur);
+      return vals.map(v => '<option value="' + ea(v) + '"' + (v === (cur || '') ? ' selected' : '') + '>' + (v ? ea(v) : '選択してください') + '</option>').join('');
+    };
+    const ico = {
+      basic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
+      parts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>',
+      spec:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+      draw:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+    };
+    const parts = pdPartsOf(pd);
+    pdSection = '<div class="edit-section pdedit-wrap">'
+      + '<div class="edit-section-title">製品マスタの編集 <span style="font-size:11px;font-weight:600;color:#b45309;">※同じ図番の全受注に反映されます</span></div>'
+      + '<div class="pdedit-grid">'
+      // 基本情報
+      + '<div class="pd-fieldset basic"><div class="pd-fieldset-legend">' + ico.basic + '基本情報</div><div class="pd-form-grid">'
+      +   '<div class="pd-form-group"><label class="pd-form-label">品目区分</label><select class="pd-form-input" id="pdedit-product_category">' + optsFrom('pd-product_category', pd.product_category) + '</select></div>'
+      +   '<div class="pd-form-group"><label class="pd-form-label">販売先</label><select class="pd-form-input" id="pdedit-client">' + optsFrom('pd-client', pd.client) + '</select></div>'
+      +   '<div class="pd-form-group"><label class="pd-form-label">客先名 <span style="font-weight:400;color:#9ca3af;font-size:11px;text-transform:none;">（商社経由の場合の最終客先）</span></label><select class="pd-form-input" id="pdedit-maker" data-init="' + ea(pd.maker) + '"></select></div>'
+      +   inp('ot_number', 'OT番号', pd.ot_number, { ph: 'OT-000000' })
+      +   inp('customer_drawing_no', '客先図番', pd.customer_drawing_no)
+      +   inp('product_name', '品名', pd.product_name, { full: true })
+      +   inp('current_price', '現行価格', pd.current_price, { type: 'number', ph: '0' })
+      +   inp('delivery_destination', '納入先', pd.delivery_destination)
+      +   inp('latest_quote_date', '最新見積日', pd.latest_quote_date, { ph: 'YYYY/MM/DD' })
+      +   inp('approval_return_date', '承認返却日', pd.approval_return_date, { type: 'date' })
+      +   inp('remarks', '備考', pd.remarks, { full: true })
+      + '</div></div>'
+      // 部品情報
+      + '<div class="pd-fieldset parts"><div class="pd-fieldset-legend">' + ico.parts + '部品情報</div>'
+      +   '<div class="pd-parts-head"><span style="width:92px;">第2品目区分</span><span style="flex:1;">部品番号</span><span style="width:64px;text-align:right;">数量</span><span style="flex:1.4;">部品番号URL</span><span style="width:30px;"></span></div>'
+      +   '<div id="pdedit-parts-rows">' + (parts.length ? parts : [{ cat: '', no: '', url: '' }]).map(pdPartsRowHtml).join('') + '</div>'
+      +   '<button type="button" class="pd-parts-add" onclick="pdPartsAdd(\'pdedit-parts-rows\')">＋ 部品情報を追加</button>'
+      + '</div>'
+      // 製品情報
+      + '<div class="pd-fieldset spec"><div class="pd-fieldset-legend">' + ico.spec + '製品情報</div><div class="pd-form-grid">'
+      +   inp('width_mm', '横 W (mm)', pd.width_mm, { type: 'number', min: 0, ph: '例: 800' })
+      +   inp('depth_mm', '縦 D (mm)', pd.depth_mm, { type: 'number', min: 0, ph: '例: 500' })
+      +   inp('height_mm', '高さ H (mm)', pd.height_mm, { type: 'number', min: 0, ph: '例: 300' })
+      +   inp('weight_kg', '重量 (kg)', pd.weight_kg, { type: 'number', min: 0, step: '0.1', ph: '任意' })
+      +   inp('stroke_mm', 'ストローク (mm)', pd.stroke_mm, { type: 'number', min: 0, ph: '任意' })
+      +   inp('sliding_resistance', '摺動抵抗', pd.sliding_resistance, { type: 'number', min: 0, step: '0.1', ph: '任意' })
+      +   '<div class="pd-form-group full"><label class="pd-form-label">パレット上で90°回転</label><select class="pd-form-input" id="pdedit-rotatable">'
+      +     '<option value="true"' + (pd.rotatable !== false ? ' selected' : '') + '>可（向きを変えてよい）</option>'
+      +     '<option value="false"' + (pd.rotatable === false ? ' selected' : '') + '>不可（向き固定）</option></select></div>'
+      + '</div></div>'
+      // 図面情報
+      + '<div class="pd-fieldset draw"><div class="pd-fieldset-legend">' + ico.draw + '図面情報</div><div class="pd-form-grid">'
+      +   inp('approved_url', '承認図URL', pd.approved_url, { full: true })
+      +   inp('drawing_url', '図面URL', pd.drawing_url, { full: true })
+      +   inp('old_drawing_url', '旧図面URL', pd.old_drawing_url, { full: true })
+      +   inp('component_url', '構成パーツURL', pd.component_url, { full: true })
+      + '</div></div>'
       + '</div></div>';
   } else {
     pdSection = '<div class="edit-section" style="border-left:3px solid #d1d5db;">'
@@ -21591,6 +21637,18 @@ async function saveAllEdits() {
         old_drawing_url:      document.getElementById('pdedit-old_drawing_url')?.value.trim() || null,
         component_url:        document.getElementById('pdedit-component_url')?.value.trim() || null,
       };
+      // 部品情報（複数）と製品情報（寸法など）
+      const pdNum = (id, f) => { const v = document.getElementById('pdedit-' + id)?.value; return v === undefined ? undefined : (v !== '' ? f(v) : null); };
+      if (document.getElementById('pdedit-parts-rows')) {
+        const parts = pdPartsCollect('pdedit-parts-rows');
+        pdPatch.parts = parts;
+        pdPatch.second_category = parts[0]?.cat || null;
+        pdPatch.part_number     = parts[0]?.no  || null;
+        pdPatch.part_number_url = parts[0]?.url || null;
+      }
+      [['width_mm', parseInt], ['depth_mm', parseInt], ['height_mm', parseInt], ['weight_kg', parseFloat], ['stroke_mm', parseInt], ['sliding_resistance', parseFloat]]
+        .forEach(([k, f]) => { const v = pdNum(k, f); if (v !== undefined) pdPatch[k] = v; });
+      const rot = document.getElementById('pdedit-rotatable'); if (rot) pdPatch.rotatable = rot.value === 'true';
       const pdr = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${pd.designid}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY,
