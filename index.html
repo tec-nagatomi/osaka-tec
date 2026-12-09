@@ -123,7 +123,7 @@
   #page-panta .pn-kpi { padding:8px 14px; }
   #page-panta .pn-kpi .val { font-size:26px; }
   #page-panta .pn-kpi .sub { margin-top:0; }
-  .pn-body { flex:1; min-height:0; display:grid; grid-template-columns:400px 1fr; gap:12px; }
+  .pn-body { flex:1; min-height:0; display:grid; grid-template-columns:1fr; gap:12px; }
   .pn-body .pn-card { margin:0; min-height:0; display:flex; flex-direction:column; padding:10px 12px; }
   .pn-body .pn-card-head { flex:0 0 auto; margin-bottom:8px; }
   .pn-card-need .pn-card-sub { flex-basis:100%; font-size:11px; }
@@ -147,6 +147,7 @@
   #page-panta .pn-bar { width:80px; }
   #page-panta .pn-kpis { grid-template-columns:minmax(170px,.8fr) minmax(360px,3fr) minmax(170px,.8fr); }
   .pn-wk-pane { display:none; } .pn-wk-pane.on { display:block; }
+  .pn-card.pn-card-need { display:none !important; }   /* 製作が必要なパンタプレートは非表示（在庫一覧を全幅で表示） */
   .pn-need-tabs { display:inline-flex; gap:4px; }
   .pn-need-tab { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 10px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; font-size:11.5px; font-weight:800; cursor:pointer; }
   .pn-need-tab b { min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#e2e8f0; color:#475569; font-size:10.5px; display:inline-flex; align-items:center; justify-content:center; }
@@ -6400,6 +6401,9 @@ function pdPpParentOf(child) {
   for (const m of _ppMaster.values()) { if (Number(m.hole_count) === 3 && pdPpChildOf(m)?.p_number === child.p_number) return m; }
   return null;
 }
+// リンクブロック：親子関係のない単体プレート（穴数2/3以外で幅・厚みが登録済み。例 P-000492）
+function pdPpIsLB(m) { return !!m && ![2, 3].includes(Number(m.hole_count)) && m.width_mm != null && m.thickness != null; }
+function pdPpLinkBlocks() { return [..._ppMaster.values()].filter(m => pdPpIsLB(m) && !m.discontinued); }
 function pdPpParents() { return [..._ppMaster.values()].filter(m => Number(m.hole_count) === 3 && !m.discontinued && m.width_mm != null && m.thickness != null); }
 async function pdPpHydrateAll() {
   const rows = [...document.querySelectorAll('.pd-parts-row[data-pp="pending"]')];
@@ -6422,10 +6426,12 @@ function pdPpBuild(row, no) {
   } else {
     row.classList.remove('pp-child'); delete row.dataset.parent;
     const parents = pdPpParents();
-    const L = m ? pdPpNum(m.material_length) : null, w = m ? pdPpNum(m.width_mm) : null, t = m ? pdPpNum(m.thickness) : null;
+    const isLB = pdPpIsLB(m);
+    const L = m && !isLB ? pdPpNum(m.material_length) : null, w = m ? pdPpNum(m.width_mm) : null, t = m ? pdPpNum(m.thickness) : null;
     const lens = [...new Set(parents.map(x => pdPpNum(x.material_length)))].sort((a, b) => b - a);
     if (L != null && !lens.includes(L)) lens.unshift(L);
-    pick.innerHTML = `<select class="pd-form-input pp-l" onchange="pdPpLen(this)"><option value="">長さ</option>${lens.map(v => `<option value="${v}" ${v === L ? 'selected' : ''}>${pdPpFmt(v)}</option>`).join('')}</select>`
+    const lbOpt = (pdPpLinkBlocks().length || isLB) ? `<option value="LB" ${isLB ? 'selected' : ''}>リンクブロック</option>` : '';
+    pick.innerHTML = `<select class="pd-form-input pp-l" onchange="pdPpLen(this)"><option value="">長さ</option>${lbOpt}${lens.map(v => `<option value="${v}" ${v === L ? 'selected' : ''}>${pdPpFmt(v)}</option>`).join('')}</select>`
       + `<select class="pd-form-input pp-w" onchange="pdPpWidth(this)"></select>`
       + `<select class="pd-form-input pp-t" onchange="pdPpThick(this)"></select>`
       + `<select class="pd-form-input pp-p" onchange="pdPpParent(this)"></select>`;
@@ -6438,16 +6444,16 @@ function pdPpBuild(row, no) {
 }
 // 候補：長さ・幅・厚みで絞った親（既存データの廃止品だけは残す）
 function pdPpCands(row, keepM) {
-  const L = pdPpNum(row.querySelector('.pp-l').value), wv = row.querySelector('.pp-w')?.value, tv = row.querySelector('.pp-t')?.value;
+  const lv = row.querySelector('.pp-l').value, isLB = lv === 'LB';
+  const L = isLB ? null : pdPpNum(lv), wv = row.querySelector('.pp-w')?.value, tv = row.querySelector('.pp-t')?.value;
   const w = wv ? pdPpNum(wv) : null, t = tv ? pdPpNum(tv) : null;
-  const list = pdPpParents();
-  if (keepM && keepM.discontinued && !list.includes(keepM)) list.push(keepM);
+  const list = isLB ? pdPpLinkBlocks() : pdPpParents();
+  if (keepM && keepM.discontinued && !list.includes(keepM) && pdPpIsLB(keepM) === isLB) list.push(keepM);
   return list.filter(x => (L == null || pdPpNum(x.material_length) === L) && (w == null || pdPpNum(x.width_mm) === w) && (t == null || pdPpNum(x.thickness) === t));
 }
 function pdPpFillWidth(row, keep, keepM) {
   const sel = row.querySelector('.pp-w'); sel.value = '';
-  const L = pdPpNum(row.querySelector('.pp-l').value);
-  const ws = L == null ? [] : [...new Set(pdPpCands(row, keepM).map(x => pdPpNum(x.width_mm)))].sort((a, b) => b - a);
+  const ws = !row.querySelector('.pp-l').value ? [] : [...new Set(pdPpCands(row, keepM).map(x => pdPpNum(x.width_mm)))].sort((a, b) => b - a);
   if (keep == null && ws.length === 1) keep = ws[0];
   sel.innerHTML = `<option value="">幅</option>` + ws.map(v => `<option value="${v}" ${v === keep ? 'selected' : ''}>${pdPpFmt(v)}</option>`).join('');
   sel.disabled = !ws.length;
@@ -6466,7 +6472,7 @@ function pdPpFillParent(row, keepNo) {
   const list = row.querySelector('.pp-t').value ? pdPpCands(row, keepM) : [];
   if (!keepNo && list.length === 1) keepNo = list[0].p_number;          // 1つに決まれば自動選択
   sel.innerHTML = `<option value="">P番号</option>` + list.map(x =>
-    `<option value="${x.p_number}" ${x.p_number === keepNo ? 'selected' : ''}>${x.p_number}　P${pdPpFmt(x.hole_pitch)}　φ${pdPpFmt(x.hole_dia)}${x.discontinued ? '（廃止）' : ''}</option>`).join('');
+    `<option value="${x.p_number}" ${x.p_number === keepNo ? 'selected' : ''}>${x.p_number}${pdPpIsLB(x) ? '　単体' : `　P${pdPpFmt(x.hole_pitch)}`}　φ${pdPpFmt(x.hole_dia)}${x.discontinued ? '（廃止）' : ''}</option>`).join('');
   sel.disabled = !list.length;
   return list.length === 1 ? keepNo : (keepNo && list.some(x => x.p_number === keepNo) ? keepNo : '');
 }
@@ -8813,9 +8819,11 @@ async function loadPantaPage() {
   }
 }
 
+// 在庫リストに出すプレート（板厚2mmは表示しない）
+function pnListable(m) { return Number(m.thickness) !== 2; }
 function pnBuildFilters() {
-  const ws = [...new Set(_pnMaster.map(m => m.width_mm).filter(v => v != null))].sort((a,b)=>b-a);
-  const ts = [...new Set(_pnMaster.map(m => m.thickness).filter(v => v != null))].sort((a,b)=>b-a);
+  const ws = [...new Set(_pnMaster.filter(pnListable).map(m => m.width_mm).filter(v => v != null))].sort((a,b)=>b-a);
+  const ts = [...new Set(_pnMaster.filter(pnListable).map(m => m.thickness).filter(v => v != null))].sort((a,b)=>b-a);
   const fw = document.getElementById('pn-flt-w'), ft = document.getElementById('pn-flt-t');
   const keepW = fw.value, keepT = ft.value;
   fw.innerHTML = '<option value="">幅：すべて</option>' + ws.map(v => `<option value="${v}">幅 ${Number(v)}</option>`).join('');
@@ -8967,6 +8975,7 @@ function pnRenderList() {
   const fs = document.getElementById('pn-flt-st')?.value;
   const showDisc = document.getElementById('pn-show-disc')?.checked;
   let rows = _pnMaster.map(m => ({ m, s: pnStatus(m) })).filter(({ m, s }) => {
+    if (!pnListable(m)) return false;
     if (!showDisc && m.discontinued) return false;
     if (fw && String(m.width_mm) !== fw) return false;
     if (ft && String(m.thickness) !== ft) return false;
