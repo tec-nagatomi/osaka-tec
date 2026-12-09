@@ -145,13 +145,31 @@
   #page-panta .pn-op { padding:0 8px; font-size:12px; }
   #page-panta .pn-list .pn-pno { height:24px; font-size:12px; padding:0 8px; }
   #page-panta .pn-bar { width:80px; }
-  #page-panta .pn-kpis { grid-template-columns:minmax(170px,.8fr) repeat(3, minmax(220px,1.4fr)) minmax(170px,.8fr); }
+  #page-panta .pn-kpis { grid-template-columns:minmax(170px,.8fr) minmax(360px,3fr) minmax(170px,.8fr); }
+  .pn-wk-pane { display:none; } .pn-wk-pane.on { display:block; }
+  .pn-need-tabs { display:inline-flex; gap:4px; }
+  .pn-need-tab { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 10px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; font-size:11.5px; font-weight:800; cursor:pointer; }
+  .pn-need-tab b { min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#e2e8f0; color:#475569; font-size:10.5px; display:inline-flex; align-items:center; justify-content:center; }
+  .pn-need-tab:hover { border-color:var(--c); color:var(--c); }
+  .pn-need-tab.on { background:var(--c); border-color:var(--c); color:#fff; }
+  .pn-need-tab.on b { background:rgba(255,255,255,.28); color:#fff; }
+  .pn-wk-pane .lab { padding-right:170px; }
+  .pn-wk-tabs { position:absolute; top:8px; right:10px; display:flex; gap:4px; z-index:1; }
+  .pn-wk-tab { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 10px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; font-size:11.5px; font-weight:800; cursor:pointer; }
+  .pn-wk-tab b { min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#e2e8f0; color:#475569; font-size:10.5px; display:inline-flex; align-items:center; justify-content:center; }
+  .pn-wk-tab:hover { border-color:var(--c); color:var(--c); }
+  .pn-wk-tab.on { background:var(--c); border-color:var(--c); color:#fff; }
+  .pn-wk-tab.on b { background:rgba(255,255,255,.28); color:#fff; }
+  #page-panta .pn-wk .pn-wk-chips { max-height:50px; }
+  #page-panta .pn-wk .pn-wk-chip { height:22px; }
   .pn-wk-range { font-weight:600; color:#94a3b8; margin-left:4px; }
   .pn-wk-row { display:flex; align-items:baseline; gap:10px; }
   .pn-wk-new { font-size:11px; font-weight:800; color:var(--c); }
   .pn-wk-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; max-height:46px; overflow:auto; }
   .pn-wk-chip { display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 7px; border-radius:10px; font-size:11px; font-weight:800; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; cursor:pointer; white-space:nowrap; }
   .pn-wk-chip b { color:#dc2626; font-weight:800; }
+  .pn-wk-sz { font-weight:600; color:#64748b; font-size:10.5px; }
+  .pn-wk-chip.new .pn-wk-sz { color:#be123c; }
   .pn-wk-chip.new { background:#fff1f2; border-color:#fecdd3; color:#9f1239; }
   .pn-wk-chip:hover { border-color:#22d3ee; background:#ecfeff; }
   .pn-wk-none { font-size:12px; color:#94a3b8; }
@@ -4234,7 +4252,7 @@
     <div class="pn-card pn-card-need">
       <div class="pn-card-head">
         <span class="pn-card-title">製作が必要なパンタプレート</span>
-        <span class="pn-legend"><span><i style="background:#fecaca;"></i>不足（所要後マイナス）</span><span><i style="background:#fde68a;"></i>適正割れ</span></span>
+        <span class="pn-need-tabs" id="pn-need-tabs"></span>
         <span class="pn-card-sub" id="pn-need-sub"></span>
       </div>
       <div id="pn-need"></div>
@@ -8871,6 +8889,34 @@ function pnShortWithin(days, masters) {
     .sort((a, b) => a.after - b.after);
 }
 
+let _pnNeedTab = 'short';   // 製作が必要なパンタプレート：short=不足 / low=適正割れ / all=すべて
+let _pnNeedList = [];
+function pnNeedSwitch(k) { _pnNeedTab = k; pnNeedRender(); }
+function pnNeedRender() {
+  const all = _pnNeedList || [];
+  const cnt = { short: all.filter(x => x.s.key === 'short').length, low: all.filter(x => x.s.key === 'low').length, all: all.length };
+  const T = [['short', '不足', '#dc2626'], ['low', '適正割れ', '#d97706'], ['all', 'すべて', '#475569']];
+  const tabs = document.getElementById('pn-need-tabs');
+  if (tabs) tabs.innerHTML = T.map(([k, lab, c]) => `<button type="button" class="pn-need-tab${_pnNeedTab === k ? ' on' : ''}" style="--c:${c}" onclick="pnNeedSwitch('${k}')">${lab}<b>${cnt[k]}</b></button>`).join('');
+  const list = _pnNeedTab === 'all' ? all : all.filter(x => x.s.key === _pnNeedTab);
+  const emptyMsg = { short: '不足しているパンタプレートはありません', low: '適正割れのパンタプレートはありません', all: '製作が必要なパンタプレートはありません' }[_pnNeedTab];
+  document.getElementById('pn-need').innerHTML = list.length
+    ? '<div class="pn-need-grid">' + list.map(({ m, s }) => `
+      <div class="pn-need ${s.key}">
+        <div class="pno">${pnPnoChip(m)}<div style="font-size:11px;color:#64748b;margin-top:4px;">${pnEsc(m.size || '')}</div></div>
+        <div class="make">製作推奨 ${pnNum(Math.ceil(s.make))} 枚</div>
+        <div class="nums"><span>在庫 <b>${pnNum(m.stock_qty)}</b></span><span>所要 <b class="pn-link" onclick="pnOpenReq('${m.p_number}')">${pnNum(s.req)}</b></span><span>適正 <b>${pnNum(m.proper_stock)}</b></span></div>
+      </div>`).join('') + '</div>'
+    : `<div class="pn-empty">${emptyMsg}</div>`;
+}
+let _pnWkTab = 21;   // 足りなくなるプレートのカード：表示中のタブ（7/14/21日）
+function pnWkSwitch(d) {
+  _pnWkTab = d;
+  const card = document.getElementById('pn-wk-card'); if (!card) return;
+  card.querySelectorAll('.pn-wk-tab').forEach(b => b.classList.toggle('on', b.getAttribute('onclick') === `pnWkSwitch(${d})`));
+  card.querySelectorAll('.pn-wk-pane').forEach(p => p.classList.toggle('on', Number(p.dataset.wk) === d));
+  card.style.setProperty('--c', { 7: '#dc2626', 14: '#ea580c', 21: '#d97706' }[d]);
+}
 function pnRenderDashboard(orderCnt, periodLabel) {
   const active = _pnMaster.filter(m => !m.discontinued);
   const st = active.map(m => ({ m, s: pnStatus(m) }));
@@ -8887,31 +8933,32 @@ function pnRenderDashboard(orderCnt, periodLabel) {
     const chips = list.map(x => {
       const isNew = !prev.has(x.m.p_number);
       const data = encodeURIComponent(JSON.stringify([{ no: x.m.p_number, qty: null }]));
-      return `<span class="pn-wk-chip${isNew ? ' new' : ''}" onclick="pnOpenShort('${x.m.p_number}', ${d})" title="在庫 ${pnNum(x.m.stock_qty)} ／ ${d / 7}週間の所要 ${pnNum(x.req)}（クリックで納期・注文Noを表示）">${x.m.p_number.replace('P-000', 'P-')}<b>${pnNum(x.after)}</b></span>`;
+      return `<span class="pn-wk-chip${isNew ? ' new' : ''}" onclick="pnOpenShort('${x.m.p_number}', ${d})" title="在庫 ${pnNum(x.m.stock_qty)} ／ ${d / 7}週間の所要 ${pnNum(x.req)}（クリックで納期・注文Noを表示）">${x.m.p_number.replace('P-000', 'P-')}${x.m.size ? `<span class="pn-wk-sz">${pnEsc(x.m.size)}</span>` : ''}<b>${pnNum(x.after)}</b></span>`;
     }).join('');
     list.forEach(x => prev.add(x.m.p_number));
-    return `<div class="pn-kpi pn-wk" style="--c:${c}">
+    return `<div class="pn-wk-pane${d === _pnWkTab ? ' on' : ''}" data-wk="${d}" style="--c:${c}">
       <div class="lab">${d / 7}週間以内に足りなくなるプレート <span class="pn-wk-range">〜${pnDatePlus(d).slice(5).replace('-', '/')}</span></div>
       <div class="pn-wk-row"><div class="val">${list.length}<small>種類</small></div>${d > 7 ? `<div class="pn-wk-new">うち新たに ${newCnt}</div>` : ''}</div>
       <div class="pn-wk-chips">${chips || '<span class="pn-wk-none">なし</span>'}</div>
     </div>`;
   };
+  // 1週・2週・3週を1枚のカードにまとめてタブで切替（初期表示は3週。1週・2週はタブの中）
+  const WK_C = { 7: '#dc2626', 14: '#ea580c', 21: '#d97706' };
+  const panes = weeks.map(w => weekTile(w, WK_C[w.d])).join('');
+  const wkCard = `<div class="pn-kpi pn-wk" id="pn-wk-card" style="--c:${WK_C[_pnWkTab]}">
+      <div class="pn-wk-tabs">${weeks.map(w => `<button type="button" class="pn-wk-tab${w.d === _pnWkTab ? ' on' : ''}" style="--c:${WK_C[w.d]}" onclick="pnWkSwitch(${w.d})">${w.d / 7}週<b>${w.list.length}</b></button>`).join('')}</div>
+      ${panes}
+    </div>`;
   document.getElementById('pn-kpis').innerHTML =
     kpi(`所要量合計（${periodLabel}）`, pnNum(reqTotal), '枚', `対象受注 ${pnNum(orderCnt)} 件 ／ ${pnNum(_pnReq.size)} 種類`, '#1d8fd6') +
-    weekTile(weeks[0], '#dc2626') + weekTile(weeks[1], '#ea580c') + weekTile(weeks[2], '#d97706') +
+    wkCard +
     `<div class="pn-kpi" style="--c:#7c3aed"><div class="lab">${periodLabel}の状況</div>
       <div class="pn-mini"><span>不足</span><b style="color:#dc2626;">${shorts.length}</b><span>適正割れ</span><b style="color:#d97706;">${lows.length}</b><span>在庫マイナス</span><b style="color:#7c3aed;">${minus}</b></div>
       <div class="sub">登録 ${pnNum(active.length)} 種類（廃止を除く）</div></div>`;
   const list = [...shorts, ...lows].sort((a, b) => (a.s.key === b.s.key ? 0 : a.s.key === 'short' ? -1 : 1) || (b.s.make - a.s.make));
-  document.getElementById('pn-need-sub').textContent = list.length ? `${list.length} 種類（不足 ${shorts.length}・適正割れ ${lows.length}）／製作推奨数 = 適正在庫 −（在庫 − 所要量）` : '';
-  document.getElementById('pn-need').innerHTML = list.length
-    ? '<div class="pn-need-grid">' + list.map(({ m, s }) => `
-      <div class="pn-need ${s.key}">
-        <div class="pno">${pnPnoChip(m)}<div style="font-size:11px;color:#64748b;margin-top:4px;">${pnEsc(m.size || '')}</div></div>
-        <div class="make">製作推奨 ${pnNum(Math.ceil(s.make))} 枚</div>
-        <div class="nums"><span>在庫 <b>${pnNum(m.stock_qty)}</b></span><span>所要 <b class="pn-link" onclick="pnOpenReq('${m.p_number}')">${pnNum(s.req)}</b></span><span>適正 <b>${pnNum(m.proper_stock)}</b></span></div>
-      </div>`).join('') + '</div>'
-    : '<div class="pn-empty">製作が必要なパンタプレートはありません</div>';
+  document.getElementById('pn-need-sub').textContent = list.length ? `製作推奨数 = 適正在庫 −（在庫 − 所要量）` : '';
+  _pnNeedList = list;
+  pnNeedRender();
 }
 
 function pnRenderList() {
@@ -8936,7 +8983,7 @@ function pnRenderList() {
   const th = (key, label, cls) => `<th class="${cls || ''}" onclick="pnSortBy('${key}')">${label}${_pnSort.key === key ? `<span class="ar">${_pnSort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
   const barMax = Math.max(1, ...rows.map(({ m }) => Math.max(Number(m.stock_qty) || 0, Number(m.proper_stock) || 0)));
   document.getElementById('pn-list').innerHTML =
-    `<thead><tr>${th('p_number','P番号')}${th('size','サイズ(t-幅-L)')}${th('hole_count','穴','num')}${th('stock_qty','在庫数','num')}${th('proper_stock','適正在庫','num')}${th('req','所要量','num')}${th('after','所要後','num')}<th>状態</th><th>製作(+) ／ 使用(−)</th><th>メイン機種</th></tr></thead><tbody>` +
+    `<thead><tr>${th('p_number','P番号')}${th('size','サイズ(t-幅-L)')}${th('hole_count','穴','num')}${th('stock_qty','在庫数','num')}${th('proper_stock','適正在庫','num')}${th('req','所要量','num')}${th('after','所要後','num')}<th>状態</th><th>製作(+)</th><th>メイン機種</th></tr></thead><tbody>` +
     (rows.length ? rows.map(({ m, s }) => {
       const stock = Number(m.stock_qty) || 0, proper = Number(m.proper_stock) || 0;
       const w = Math.max(0, Math.min(100, stock / barMax * 100));
@@ -8954,7 +9001,6 @@ function pnRenderList() {
         <td><div class="pn-ops">
           <input type="number" min="1" step="1" placeholder="数量" id="pn-q-${m.p_number}" onkeydown="if(event.key==='Enter'){pnAdjust('${m.p_number}','make')}">
           <button class="pn-op make" onclick="pnAdjust('${m.p_number}','make')" title="製作した数を在庫に足す">＋製作</button>
-          <button class="pn-op use" onclick="pnAdjust('${m.p_number}','use')" title="使用した数を在庫から引く">−使用</button>
           <button class="pn-op sub" onclick="pnSetStock('${m.p_number}')" title="実際に数えた在庫数に置き換える">棚卸</button>
           <button class="pn-op sub" onclick="pnOpenLog('${m.p_number}')" title="入出庫履歴">履歴</button>
         </div></td>
@@ -16385,7 +16431,11 @@ function extractYuasaRows(full, rawItems) {
     const sameY = grp.items.sort((a, b) => a.x - b.x);
 
     // 品名列: x=120〜420 の範囲にある最初のアイテム
-    const nameItem = sameY.find(t => t.x >= 100 && t.x < 650 && t !== osakaItem);
+    // 品名列の文字が「TA-21ZG0014-B」「ｽﾗｲﾄﾞｶﾊﾞｰ」のように別々の文字片で来る場合は1つにつなげて判定する
+    const nameCells = sameY.filter(t => t.x >= 100 && t.x < 330 && t !== osakaItem);
+    const nameItem = nameCells.length > 1
+      ? { ...nameCells[0], text: nameCells.map(t => t.text.trim()).filter(Boolean).join(' ') }
+      : sameY.find(t => t.x >= 100 && t.x < 650 && t !== osakaItem);
     // 客先注文No: x>=650
     const clientNoItem = sameY.find(t => t.x >= 650);
     const clientOrderNo = clientNoItem ? clientNoItem.text.trim() : '';
@@ -16428,8 +16478,9 @@ function extractYuasaRows(full, rawItems) {
         const pC = nameText.match(/^([A-Z0-9][A-Z0-9\-]{5,})\s+(\S.*)$/i);
         drawingno = pC[1].toUpperCase();
         // 品名の補足（例: WW軸 右側）は原番に入れる
-        const subGrp = [gi1, gi2, gi3].find(g => g && g.items.some(t => t.x >= 100 && t.x < 330 && !/^OT-/i.test(t.text.trim()) && !/^\d+$/.test(t.text.trim())));
-        const sub = subGrp ? subGrp.items.filter(t => t.x >= 100 && t.x < 330).sort((a, b) => a.x - b.x).map(t => t.text.trim()).join(' ') : '';
+        const isOtTxt = x => /^[(（]?OT-/i.test(x);   // 「(OT-116789-1)」のような括弧付きOT番号は補足に入れない
+        const subGrp = [gi1, gi2, gi3].find(g => g && g.items.some(t => t.x >= 100 && t.x < 330 && !isOtTxt(t.text.trim()) && !/^\d+$/.test(t.text.trim())));
+        const sub = subGrp ? subGrp.items.filter(t => t.x >= 100 && t.x < 330 && !isOtTxt(t.text.trim())).sort((a, b) => a.x - b.x).map(t => t.text.trim()).join(' ') : '';
         originalno = (pC[2].trim() + (sub ? ' ' + sub : '')).trim();
         // 数量・単位・単価・納期: 単位（ケ・式…）のある行
         const dataGrp = [gi1, gi2, gi3].find(g => g && g.items.some(t => /^(式|ケ|個|本|枚|セット|台|組)/.test(t.text.trim())));
