@@ -963,6 +963,21 @@
   .pd-form-input { padding:8px 10px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; width:100%; box-sizing:border-box; }
   .pd-form-input:focus { outline:none; border-color:#0891b2; box-shadow:0 0 0 3px rgba(8,145,178,0.1); }
   /* 入力フォームのグループ（基本=桃/部品=緑/製品=黄/図面=青） */
+  .urlimp-note { font-size:12.5px; color:#475569; line-height:1.7; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px; margin-bottom:14px; }
+  .urlimp-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed #e2e8f0; }
+  .urlimp-lbl { width:190px; font-weight:800; color:#1d4ed8; font-size:14px; display:flex; flex-direction:column; }
+  .urlimp-lbl small { font-weight:500; color:#94a3b8; font-size:11px; }
+  .urlimp-pick { flex:1; display:flex; align-items:center; gap:8px; border:1px dashed #93c5fd; border-radius:8px; padding:8px 12px; cursor:pointer; background:#f8fbff; font-size:13px; color:#475569; }
+  .urlimp-pick input { display:none; }
+  .urlimp-pick span.ok { color:#047857; font-weight:700; }
+  .urlimp-pick span.ng { color:#dc2626; font-weight:700; }
+  .urlimp-tbl { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
+  .urlimp-tbl th, .urlimp-tbl td { border:1px solid #e2e8f0; padding:6px 10px; text-align:right; }
+  .urlimp-tbl thead th { background:#f1f5f9; font-size:11.5px; color:#475569; text-align:center; }
+  .urlimp-tbl tbody th { text-align:left; color:#1e3a8a; background:#f8fafc; }
+  .urlimp-tbl td.add { color:#047857; font-weight:800; } .urlimp-tbl td.upd { color:#b45309; font-weight:800; } .urlimp-tbl td.mute { color:#94a3b8; }
+  .urlimp-sum { margin-top:10px; font-size:13px; color:#334155; } .urlimp-sum b { font-size:18px; color:#1d4ed8; } .urlimp-sum span { display:block; font-size:11px; color:#94a3b8; margin-top:2px; }
+  .urlimp-done { margin-top:10px; padding:8px 12px; border-radius:8px; background:#dcfce7; color:#166534; font-weight:800; }
   .pdedit-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; align-items:start; }
   @media (max-width: 900px) { .pdedit-grid { grid-template-columns:1fr; } }
   .pdedit-grid .pd-fieldset { margin-bottom:14px; }
@@ -1330,6 +1345,32 @@
   .pd-parts-del:hover { background:#fef2f2; }
   .pd-parts-add { border:1px dashed #86efac; background:#f0fdf4; color:#047857; font-size:12px; font-weight:700; padding:6px 12px; border-radius:6px; cursor:pointer; }
   .pd-parts-add:hover { background:#dcfce7; }
+  .pd-parts-row .pp-pick { flex:2.6; min-width:0; display:flex; gap:4px; align-items:center; }
+  .pd-parts-row[data-pp] .pp-url { flex:0.6; min-width:60px; }
+  .pd-parts-row[data-pp] .pp-qty { width:60px; }
+  .pd-parts-row .pp-pick select { width:auto; flex-shrink:0; }
+  .pd-parts-row .pp-pick .pp-l { width:74px; } .pd-parts-row .pp-pick .pp-w { width:54px; } .pd-parts-row .pp-pick .pp-t { width:60px; }
+  .pd-parts-row .pp-pick select { padding-left:6px; padding-right:2px; }
+  .pd-parts-row .pp-pick .pp-p { flex:1; min-width:120px; width:auto; }
+  .pd-parts-row .pp-legacy { font-size:11px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:4px; padding:2px 5px; white-space:nowrap; }
+  .pd-parts-row.pp-child { padding-left:22px; position:relative; }
+  .pd-parts-row.pp-child::before { content:''; position:absolute; left:8px; top:-4px; width:10px; height:18px; border-left:2px solid #86efac; border-bottom:2px solid #86efac; border-bottom-left-radius:4px; }
+  .pd-parts-row.pp-child .pp-cat { width:70px; }
+  .pd-parts-row.pp-child .pp-pick { font-size:12.5px; gap:6px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:5px 8px; height:32px; box-sizing:border-box; white-space:nowrap; overflow:hidden; }
+  .pp-child-tag { background:#059669; color:#fff; font-size:10.5px; font-weight:700; border-radius:3px; padding:1px 5px; }
+  .pp-child-sz { color:#475569; overflow:hidden; text-overflow:ellipsis; } .pp-child-of { color:#94a3b8; font-size:11px; margin-left:auto; white-space:nowrap; }
+  .pd-parts-row .pp-qty.need { border-color:#f59e0b; background:#fffbeb; }
+  .pd-parts-row .pp-none-btn { display:none; }
+  .pd-parts-row[data-pp] .pp-url { display:none; }
+  .pd-parts-row[data-pp] .pp-none-btn { display:inline-flex; align-items:center; justify-content:center; flex:0.6; min-width:64px; height:32px; border:1px dashed #94a3b8; background:#fff; color:#64748b; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .pd-parts-row[data-pp].pp-child .pp-none-btn { visibility:hidden; }
+  .pd-parts-row .pp-none-btn:hover { background:#f8fafc; }
+  .pd-parts-row .pp-none-btn.on { background:#475569; border:1px solid #475569; color:#fff; }
+  .pd-parts-row.pp-none .pp-pick, .pd-parts-row.pp-none .pp-qty { opacity:.35; pointer-events:none; }
+  .cat-sub.pnone { background:#f1f5f9 !important; color:#64748b !important; border:1px dashed #94a3b8 !important; }
+  .pp-chip.pnone { background:#f1f5f9; color:#64748b; border:1px dashed #94a3b8; }
+  .pd-parts-row.pp-flash { animation:ppFlash 1.4s ease; }
+  @keyframes ppFlash { 0%,40% { background:#dcfce7; } 100% { background:transparent; } }
   .ship-placeholder { max-width:960px; margin:0 auto; padding:16px; }
   .ship-placeholder-box { background:#fff; border:1px dashed #d1d5db; border-radius:12px; padding:60px 20px; text-align:center; color:#9ca3af; font-size:14px; }
   .ship-layout { display:grid; grid-template-columns:330px 430px 1fr; gap:14px; height:calc(100vh - 130px); padding:16px; align-items:start; }
@@ -4765,6 +4806,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Excel出力
         </button>
+        <button class="pd-btn-new" onclick="openUrlImportModal()" style="background:#1d4ed8;" title="図面・構成パーツ・子図面の一覧Excel（OT番号とファイルパス）から、OT番号が一致する製品の図面情報にURLを登録します">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          図面URL一括登録
+        </button>
         <button class="pd-btn-new" onclick="openDimImportModal()" style="background:#b45309;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 3v18"/></svg>
           寸法一括登録
@@ -5174,6 +5219,10 @@
           <div class="pd-form-group full">
             <label class="pd-form-label">構成パーツURL</label>
             <input class="pd-form-input" id="pd-component_url" type="text">
+          </div>
+          <div class="pd-form-group full">
+            <label class="pd-form-label">子図面URL</label>
+            <input class="pd-form-input" id="pd-child_drawing_url" type="text">
           </div>
         </div>
       </div>
@@ -6301,13 +6350,166 @@ function pdPartsRowHtml(p) {
   const e = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const opts = ['', ...PD_PART_CATS].map(c => `<option value="${c}" ${p.cat === c ? 'selected' : ''}>${c || 'なし'}</option>`).join('')
     + (p.cat && !PD_PART_CATS.includes(p.cat) ? `<option value="${e(p.cat)}" selected>${e(p.cat)}（旧データ）</option>` : '');
-  return `<div class="pd-parts-row">
-    <select class="pd-form-input pp-cat">${opts}</select>
+  if (p.cat === 'P') pdPpSchedule();
+  return `<div class="pd-parts-row${p.none ? ' pp-none' : ''}"${p.cat === 'P' ? ' data-pp="pending"' : ''}>
+    <select class="pd-form-input pp-cat" onchange="pdPartsCatChange(this)">${opts}</select>
     <input class="pd-form-input pp-no" type="text" placeholder="OT番号 または P番号" value="${e(p.no)}">
-    <input class="pd-form-input pp-qty" type="number" min="0" step="1" placeholder="数量" value="${p.qty ?? ''}">
+    <input class="pd-form-input pp-qty" type="number" min="0" step="1" placeholder="数量" value="${p.qty ?? ''}" oninput="this.classList.toggle('need', this.closest('.pd-parts-row').classList.contains('pp-child') && this.value === '')">
     <input class="pd-form-input pp-url" type="text" placeholder="URL（任意）" value="${e(p.url)}">
-    <button type="button" class="pd-parts-del" title="この部品情報を削除" onclick="this.closest('.pd-parts-row').remove()">×</button>
+    <button type="button" class="pp-none-btn${p.none ? ' on' : ''}" title="この製品はパンタプレートを使わない" onclick="pdPpToggleNone(this)">Pなし</button>
+    <button type="button" class="pd-parts-del" title="この部品情報を削除" onclick="pdPartsDel(this)">×</button>
   </div>`;
+}
+
+// ---- 第2品目区分 P：幅 → 厚み → 親P番号（3穴）を選択、子P番号（2穴）は自動追加 ----
+// 親子の決まり：子は 厚み・幅・穴径・端寸法が同じで、穴ピッチが親の半分の2穴プレート
+let _pdPpTimer = null;
+function pdPpSchedule() { clearTimeout(_pdPpTimer); _pdPpTimer = setTimeout(pdPpHydrateAll, 0); }
+const pdPpNum = v => (v == null || v === '') ? null : Number(v);
+const pdPpFmt = v => { const n = Number(v); return Number.isInteger(n) ? String(n) : String(+n.toFixed(2)); };
+function pdPpChildOf(parent) {
+  if (!parent || !_ppMaster) return null;
+  for (const m of _ppMaster.values()) {
+    if (Number(m.hole_count) !== 2 || m.discontinued) continue;
+    if (pdPpNum(m.thickness) === pdPpNum(parent.thickness) && pdPpNum(m.width_mm) === pdPpNum(parent.width_mm)
+      && pdPpNum(m.hole_dia) === pdPpNum(parent.hole_dia) && pdPpNum(m.end_a) === pdPpNum(parent.end_a) && pdPpNum(m.end_b) === pdPpNum(parent.end_b)
+      && Math.abs(pdPpNum(m.hole_pitch) * 2 - pdPpNum(parent.hole_pitch)) < 0.011) return m;
+  }
+  return null;
+}
+function pdPpParentOf(child) {
+  if (!child || !_ppMaster) return null;
+  for (const m of _ppMaster.values()) { if (Number(m.hole_count) === 3 && pdPpChildOf(m)?.p_number === child.p_number) return m; }
+  return null;
+}
+function pdPpParents() { return [..._ppMaster.values()].filter(m => Number(m.hole_count) === 3 && !m.discontinued && m.width_mm != null && m.thickness != null); }
+async function pdPpHydrateAll() {
+  const rows = [...document.querySelectorAll('.pd-parts-row[data-pp="pending"]')];
+  if (!rows.length) return;
+  try { await ppLoadMaster(); } catch (e) { rows.forEach(r => r.dataset.pp = 'fail'); return; }
+  rows.forEach(r => pdPpBuild(r, r.querySelector('.pp-no').value.trim()));
+}
+// 行をP用の表示に組み立てる（no＝現在のP番号）
+function pdPpBuild(row, no) {
+  row.dataset.pp = 'ready';
+  row.querySelector('.pp-pick')?.remove();
+  const noEl = row.querySelector('.pp-no'); noEl.type = 'hidden'; noEl.value = no || '';
+  const m = no ? _ppMaster.get(no) : null;
+  const e = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const pick = document.createElement('div'); pick.className = 'pp-pick';
+  if (m && Number(m.hole_count) === 2) {            // 子プレート（2穴）は自動追加の表示
+    const par = pdPpParentOf(m);
+    row.classList.add('pp-child'); row.dataset.parent = par?.p_number || '';
+    pick.innerHTML = `<span class="pp-child-tag">子</span><b>${e(m.p_number)}</b><span class="pp-child-sz">${e(m.size || '')}</span>`;
+  } else {
+    row.classList.remove('pp-child'); delete row.dataset.parent;
+    const parents = pdPpParents();
+    const L = m ? pdPpNum(m.material_length) : null, w = m ? pdPpNum(m.width_mm) : null, t = m ? pdPpNum(m.thickness) : null;
+    const lens = [...new Set(parents.map(x => pdPpNum(x.material_length)))].sort((a, b) => b - a);
+    if (L != null && !lens.includes(L)) lens.unshift(L);
+    pick.innerHTML = `<select class="pd-form-input pp-l" onchange="pdPpLen(this)"><option value="">長さ</option>${lens.map(v => `<option value="${v}" ${v === L ? 'selected' : ''}>${pdPpFmt(v)}</option>`).join('')}</select>`
+      + `<select class="pd-form-input pp-w" onchange="pdPpWidth(this)"></select>`
+      + `<select class="pd-form-input pp-t" onchange="pdPpThick(this)"></select>`
+      + `<select class="pd-form-input pp-p" onchange="pdPpParent(this)"></select>`;
+    if (no && !m) pick.insertAdjacentHTML('beforeend', `<span class="pp-legacy" title="P番号マスタに無い番号">${e(no)}</span>`);
+    row.querySelector('.pp-cat').after(pick);
+    pdPpFillWidth(row, w, m); pdPpFillThick(row, t, m); pdPpFillParent(row, no);
+    return;
+  }
+  row.querySelector('.pp-cat').after(pick);
+}
+// 候補：長さ・幅・厚みで絞った親（既存データの廃止品だけは残す）
+function pdPpCands(row, keepM) {
+  const L = pdPpNum(row.querySelector('.pp-l').value), wv = row.querySelector('.pp-w')?.value, tv = row.querySelector('.pp-t')?.value;
+  const w = wv ? pdPpNum(wv) : null, t = tv ? pdPpNum(tv) : null;
+  const list = pdPpParents();
+  if (keepM && keepM.discontinued && !list.includes(keepM)) list.push(keepM);
+  return list.filter(x => (L == null || pdPpNum(x.material_length) === L) && (w == null || pdPpNum(x.width_mm) === w) && (t == null || pdPpNum(x.thickness) === t));
+}
+function pdPpFillWidth(row, keep, keepM) {
+  const sel = row.querySelector('.pp-w'); sel.value = '';
+  const L = pdPpNum(row.querySelector('.pp-l').value);
+  const ws = L == null ? [] : [...new Set(pdPpCands(row, keepM).map(x => pdPpNum(x.width_mm)))].sort((a, b) => b - a);
+  if (keep == null && ws.length === 1) keep = ws[0];
+  sel.innerHTML = `<option value="">幅</option>` + ws.map(v => `<option value="${v}" ${v === keep ? 'selected' : ''}>${pdPpFmt(v)}</option>`).join('');
+  sel.disabled = !ws.length;
+}
+function pdPpFillThick(row, keep, keepM) {
+  const sel = row.querySelector('.pp-t'); sel.value = '';
+  const w = row.querySelector('.pp-w').value;
+  const ts = !w ? [] : [...new Set(pdPpCands(row, keepM).map(x => pdPpNum(x.thickness)))].sort((a, b) => b - a);
+  if (keep == null && ts.length === 1) keep = ts[0];
+  sel.innerHTML = `<option value="">厚み</option>` + ts.map(v => `<option value="${v}" ${v === keep ? 'selected' : ''}>${pdPpFmt(v)}t</option>`).join('');
+  sel.disabled = !ts.length;
+}
+function pdPpFillParent(row, keepNo) {
+  const sel = row.querySelector('.pp-p');
+  const keepM = keepNo ? _ppMaster.get(keepNo) : null;
+  const list = row.querySelector('.pp-t').value ? pdPpCands(row, keepM) : [];
+  if (!keepNo && list.length === 1) keepNo = list[0].p_number;          // 1つに決まれば自動選択
+  sel.innerHTML = `<option value="">P番号</option>` + list.map(x =>
+    `<option value="${x.p_number}" ${x.p_number === keepNo ? 'selected' : ''}>${x.p_number}　P${pdPpFmt(x.hole_pitch)}　φ${pdPpFmt(x.hole_dia)}${x.discontinued ? '（廃止）' : ''}</option>`).join('');
+  sel.disabled = !list.length;
+  return list.length === 1 ? keepNo : (keepNo && list.some(x => x.p_number === keepNo) ? keepNo : '');
+}
+function pdPpLen(sel) { const row = sel.closest('.pd-parts-row'); pdPpFillWidth(row, null); pdPpFillThick(row, null); pdPpSetParent(row, pdPpFillParent(row, null)); }
+function pdPpWidth(sel) { const row = sel.closest('.pd-parts-row'); pdPpFillThick(row, null); pdPpSetParent(row, pdPpFillParent(row, null)); }
+function pdPpThick(sel) { const row = sel.closest('.pd-parts-row'); pdPpSetParent(row, pdPpFillParent(row, null)); }
+function pdPpParent(sel) { pdPpSetParent(sel.closest('.pd-parts-row'), sel.value); }
+// 親P番号を確定 → 対応する子（2穴）の行を自動で追加・差し替え
+function pdPpSetParent(row, no) {
+  const noEl = row.querySelector('.pp-no');
+  const old = noEl.value; if (old === no && no) return; noEl.value = no;
+  const box = row.parentElement;
+  let linked = old ? [...box.querySelectorAll('.pd-parts-row.pp-child')].find(r => r.dataset.parent === old) : null;
+  if (!linked && row._ppPendingChild && row._ppPendingChild.isConnected) linked = row._ppPendingChild;
+  row._ppPendingChild = null;
+  if (!no) { row._ppPendingChild = linked; return; }   // 幅・厚みの選び直し中は子の行（数量）を残しておく
+  const child = pdPpChildOf(_ppMaster.get(no));
+  if (!child) { if (linked) linked.remove(); return; }
+  const exist = [...box.querySelectorAll('.pd-parts-row')].find(r => r !== linked && r.querySelector('.pp-cat').value === 'P' && r.querySelector('.pp-no').value === child.p_number);
+  if (exist) { if (linked) linked.remove(); exist.dataset.parent = no; return; }
+  if (linked) { pdPpBuild(linked, child.p_number); return; }
+  row.insertAdjacentHTML('afterend', pdPartsRowHtml({ cat: 'P', no: child.p_number, qty: '' }));
+  const cr = row.nextElementSibling; pdPpBuild(cr, child.p_number); cr.dataset.parent = no;
+  const q = cr.querySelector('.pp-qty'); q.classList.add('need');
+  cr.classList.add('pp-flash'); setTimeout(() => cr.classList.remove('pp-flash'), 1400);
+}
+// 「Pなし」：この製品はパンタプレートを使わない（保存すると受注管理リストに「Pなし」バッジ）
+function pdPpToggleNone(btn) {
+  const row = btn.closest('.pd-parts-row');
+  const on = !row.classList.contains('pp-none');
+  if (on) {
+    const box = row.parentElement;
+    const others = [...box.querySelectorAll('.pd-parts-row')].filter(r => r !== row && r.querySelector('.pp-cat').value === 'P');
+    if (others.length && !confirm('「Pなし」にすると、この製品の他のP番号の行（' + others.length + '行）を削除します。よろしいですか？')) return;
+    others.forEach(r => r.remove());
+    pdPpSetParent(row, ''); row._ppPendingChild = null;
+    row.querySelectorAll('.pp-pick select').forEach(x => { x.value = ''; });
+    row.querySelector('.pp-qty').value = '';
+  }
+  row.classList.toggle('pp-none', on); btn.classList.toggle('on', on);
+  if (!on) { const L = row.querySelector('.pp-l'); if (L) pdPpLen(L); }
+}
+function pdPartsCatChange(sel) {
+  const row = sel.closest('.pd-parts-row');
+  if (sel.value === 'P') { row.dataset.pp = 'pending'; row.querySelector('.pp-no').value = ''; pdPpHydrateAll(); return; }
+  if (row.dataset.pp) {                               // P以外へ戻したら通常の入力欄に戻す
+    const no = row.querySelector('.pp-no').value;
+    if (!row.classList.contains('pp-child')) { pdPpSetParent(row, ''); if (row._ppPendingChild && confirm('子プレートの行も削除しますか？')) row._ppPendingChild.remove(); row._ppPendingChild = null; }
+    row.querySelector('.pp-pick')?.remove();
+    const noEl = row.querySelector('.pp-no'); noEl.type = 'text'; noEl.value = '';
+    row.classList.remove('pp-child', 'pp-none'); row.querySelector('.pp-none-btn')?.classList.remove('on'); delete row.dataset.pp; delete row.dataset.parent;
+  }
+}
+function pdPartsDel(btn) {
+  const row = btn.closest('.pd-parts-row');
+  const no = row.querySelector('.pp-no').value;
+  if (row.dataset.pp && no && !row.classList.contains('pp-child')) {
+    const child = [...row.parentElement.querySelectorAll('.pd-parts-row.pp-child')].find(r => r.dataset.parent === no);
+    if (child && confirm(`子プレート ${child.querySelector('.pp-no').value} の行も一緒に削除しますか？`)) child.remove();
+  }
+  row.remove();
 }
 function pdPartsRender(list) {
   const box = document.getElementById('pd-parts-rows');
@@ -6326,6 +6528,7 @@ function pdPartsCollect(boxId) {
     const o = {};
     const cat = r.querySelector('.pp-cat').value.trim(), no = r.querySelector('.pp-no').value.trim(), url = r.querySelector('.pp-url').value.trim();
     const qs = r.querySelector('.pp-qty').value.trim();
+    if (cat === 'P' && r.classList.contains('pp-none')) return { cat: 'P', none: true };
     if (cat) o.cat = cat; if (no) o.no = no; if (qs !== '' && !isNaN(Number(qs))) o.qty = Number(qs); if (url) o.url = url;
     return o;
   }).filter(o => o.cat || o.no || o.url);
@@ -21363,7 +21566,7 @@ function renderDetailModal(p, children) {
       : `<a class="dm-link" href="${esc(p.source_file_url)}" target="_blank" rel="noopener" title="注文書の原本を開く">${fileIcon}<span>${esc(p.source_file_name || '注文書を開く')}</span></a>`)
     : '<span class="dm-muted">なし</span>';
   const urlPills = pd ? [
-      ['承認図', pd.approved_url], ['図面', pd.drawing_url], ['旧図面', pd.old_drawing_url], ['構成パーツ', pd.component_url]
+      ['承認図', pd.approved_url], ['図面', pd.drawing_url], ['旧図面', pd.old_drawing_url], ['構成パーツ', pd.component_url], ['子図面', pd.child_drawing_url]
     ].filter(x => x[1]).map(([label, url]) => `<a class="dm-url" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('') : '';
   const near = isNearDeadline(p.deliverydate);
   const f = (label, value, cls = '', span = 1, style = '') =>
@@ -21537,6 +21740,7 @@ function renderEditContent(p, children) {
       +   inp('drawing_url', '図面URL', pd.drawing_url, { full: true })
       +   inp('old_drawing_url', '旧図面URL', pd.old_drawing_url, { full: true })
       +   inp('component_url', '構成パーツURL', pd.component_url, { full: true })
+      +   inp('child_drawing_url', '子図面URL', pd.child_drawing_url, { full: true })
       + '</div></div>'
       + '</div></div>';
   } else {
@@ -21636,6 +21840,7 @@ async function saveAllEdits() {
         drawing_url:          document.getElementById('pdedit-drawing_url')?.value.trim() || null,
         old_drawing_url:      document.getElementById('pdedit-old_drawing_url')?.value.trim() || null,
         component_url:        document.getElementById('pdedit-component_url')?.value.trim() || null,
+        child_drawing_url:    document.getElementById('pdedit-child_drawing_url')?.value.trim() || null,
       };
       // 部品情報（複数）と製品情報（寸法など）
       const pdNum = (id, f) => { const v = document.getElementById('pdedit-' + id)?.value; return v === undefined ? undefined : (v !== '' ? f(v) : null); };
@@ -22087,9 +22292,10 @@ function categoryTextColor(cat) {
 function secondCategoryBadgeHtml(secondCat, partNo, partNoUrl, parts) {
   if (Array.isArray(parts) && parts.length) {
     const list = parts.filter(x => x && x.cat);
-    const ps = list.filter(x => x.cat === 'P');
+    const pNone = list.some(x => x.cat === 'P' && x.none);
+    const ps = list.filter(x => x.cat === 'P' && !x.none);
     const others = list.filter(x => x.cat !== 'P').map(x => secondCategoryBadgeHtml(x.cat, x.no, x.url)).join('');
-    if (!ps.length) return others;
+    if (!ps.length) return others + (pNone ? '<span class="cat-sub pnone" title="パンタプレートを使わない製品">Pなし</span>' : '');
     // P番号は1つのバッジにまとめる（件数表示）。クリックでP番号マスタの寸法をポップアップ表示
     const tip = ps.map(x => (x.no || '') + (x.qty != null && x.qty !== '' ? ` ×${x.qty}` : '')).join('\n').replace(/"/g, '&quot;');
     const data = encodeURIComponent(JSON.stringify(ps.map(x => ({ no: x.no || '', qty: x.qty ?? null }))));
@@ -22114,10 +22320,11 @@ function partsChipsHtml(rec) {
   const list = pdPartsOf(rec).filter(x => x && (x.cat || x.no));
   if (!list.length) return '';
   const e = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const ps = list.filter(x => x.cat === 'P');
+  const ps = list.filter(x => x.cat === 'P' && !x.none);
   const allData = encodeURIComponent(JSON.stringify(ps.map(x => ({ no: x.no || '', qty: x.qty ?? null }))));
   return '<div class="pp-chips">' + list.map(x => {
     const qty = (x.qty != null && x.qty !== '') ? `<span class="pp-chip-qty">×${e(x.qty)}</span>` : '';
+    if (x.cat === 'P' && x.none) return '<span class="pp-chip pnone" style="cursor:default;"><span class="pp-chip-tag">P</span>なし</span>';
     if (x.cat === 'P') {
       const disc = _ppMaster && _ppMaster.get(x.no)?.discontinued ? ' disc' : '';
       return `<span class="pp-chip${disc}" role="button" tabindex="0" title="クリックで寸法を表示" data-pp="${allData}" data-hl="${e(x.no)}" onclick="ppOpenPop(event,this)"><span class="pp-chip-tag">P</span>${e(x.no)}${qty}</span>`;
@@ -26341,7 +26548,7 @@ function openPdDetail(id) {
     `<div class="dm-f${span > 1 ? ' span' + span : ''}"><div class="dm-f-l">${label}</div><div class="dm-f-v ${cls}"${style ? ` style="${style}"` : ''}>${value}</div></div>`;
   const extIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
   const urlPills = [
-      ['承認図', rec.approved_url], ['図面', rec.drawing_url], ['旧図面', rec.old_drawing_url], ['構成パーツ', rec.component_url]
+      ['承認図', rec.approved_url], ['図面', rec.drawing_url], ['旧図面', rec.old_drawing_url], ['構成パーツ', rec.component_url], ['子図面', rec.child_drawing_url]
     ].filter(x => x[1]).map(([label, url]) => `<a class="dm-url" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('');
 
   // 見出し: 「製品詳細 客先図番」＋ 販売先ロゴ ＋ 品目区分
@@ -26431,7 +26638,7 @@ const PD_FIELD_LABELS = {
   part_number: '部品番号', part_number_url: '部品番号URL', client: '販売先', maker: '客先名', product_name: '品名', product_code: '製品コード',
   latest_quote_date: '最新見積日', current_price: '現行価格', approval_return_date: '承認返却日',
   delivery_destination: '納入先', remarks: '備考', approved_url: '承認図URL', drawing_url: '図面URL',
-  old_drawing_url: '旧図面URL', component_url: '構成パーツURL',
+  old_drawing_url: '旧図面URL', component_url: '構成パーツURL', child_drawing_url: '子図面URL',
   width_mm: '幅(mm)', depth_mm: '奥行(mm)', height_mm: '高さ(mm)', weight_kg: '重量(kg)', rotatable: '回転可',
   stroke_mm: 'ストローク(mm)', sliding_resistance: '摺動抵抗', designid: 'ID', photos: '製品写真',
 };
@@ -26442,7 +26649,7 @@ const PD_EXPORT_ORDER = [
   'designid', 'client', 'maker', 'product_category', 'second_category', 'ot_number', 'customer_drawing_no', 'product_code',
   'product_name', 'part_number', 'part_number_url', 'current_price', 'latest_quote_date', 'approval_return_date',
   'delivery_destination', 'remarks', 'width_mm', 'depth_mm', 'height_mm', 'weight_kg', 'rotatable',
-  'stroke_mm', 'sliding_resistance', 'approved_url', 'drawing_url', 'old_drawing_url', 'component_url',
+  'stroke_mm', 'sliding_resistance', 'approved_url', 'drawing_url', 'old_drawing_url', 'component_url', 'child_drawing_url',
 ];
 function exportProductdateExcel(ev) {
   const e = ev || window.event;
@@ -26472,7 +26679,7 @@ function exportProductdateExcel(ev) {
 
   const ws = XLSX.utils.aoa_to_sheet([header, ...body]);
   const widthOf = k => ({ product_name: 34, client: 26, remarks: 30, customer_drawing_no: 18, ot_number: 14,
-    approved_url: 30, drawing_url: 30, old_drawing_url: 30, component_url: 30, part_number_url: 30,
+    approved_url: 30, drawing_url: 30, old_drawing_url: 30, component_url: 30, child_drawing_url: 30, part_number_url: 30,
     delivery_destination: 16, product_code: 14, part_number: 14 }[k] || 11);
   ws['!cols'] = keys.map(k => ({ wch: widthOf(k) }));
   ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: body.length, c: keys.length - 1 } }) };
@@ -26627,7 +26834,7 @@ function closePdDetail() {
 function openPdUrl(type) {
   const rec = allProductdate.find(r => r.designid === pdDetailCurrentId);
   if (!rec) return;
-  const urlMap = { approved: rec.approved_url, drawing: rec.drawing_url, old_drawing: rec.old_drawing_url, component: rec.component_url };
+  const urlMap = { approved: rec.approved_url, drawing: rec.drawing_url, old_drawing: rec.old_drawing_url, component: rec.component_url, child_drawing: rec.child_drawing_url };
   const url = urlMap[type];
   if (url) window.open(url, '_blank');
 }
@@ -26694,7 +26901,7 @@ function openPdModal(id) {
   const modal = document.getElementById('pd-modal-overlay');
   const fields = ['ot_number','customer_drawing_no','product_category','second_category','part_number','part_number_url','client',
     'product_name','latest_quote_date','current_price','approval_return_date',
-    'delivery_destination','remarks','approved_url','drawing_url','old_drawing_url','component_url',
+    'delivery_destination','remarks','approved_url','drawing_url','old_drawing_url','component_url','child_drawing_url',
     'width_mm','depth_mm','height_mm','weight_kg','stroke_mm','sliding_resistance','rotatable'];
 
   const childSection = document.getElementById('pd-child-section');
@@ -27031,6 +27238,7 @@ async function savePdRecord() {
     drawing_url:            document.getElementById('pd-drawing_url').value.trim() || null,
     old_drawing_url:        document.getElementById('pd-old_drawing_url').value.trim() || null,
     component_url:          document.getElementById('pd-component_url').value.trim() || null,
+    child_drawing_url:      document.getElementById('pd-child_drawing_url').value.trim() || null,
   };
 
   try {
@@ -27093,6 +27301,122 @@ async function deletePdRecord() {
   } catch(e) {
     alert('削除エラー: ' + e.message);
   }
+}
+
+
+// ==================== 図面URL一括登録（図面・構成パーツ・子図面の一覧Excel → 製品マスタの図面情報） ====================
+// OT番号が完全一致する製品マスタに、図面URL／構成パーツURL／子図面URLを登録（違うURLは上書き、同じURLはそのまま）
+const URLIMP_KINDS = [
+  { key: 'd', col: 'drawing_url',       label: '図面',       hint: '図面.xlsm（ファイルパス・ファイル名）' },
+  { key: 'c', col: 'component_url',     label: '構成パーツ', hint: '構成パーツ.xlsm（OT・ファイルパス）' },
+  { key: 'k', col: 'child_drawing_url', label: '子図面',     hint: '子図面.xlsx（OT・ファイルパス）' },
+];
+let _urlImp = { d: null, c: null, k: null, plan: null };
+function urlImpNorm(s) { return String(s == null ? '' : s).normalize('NFKC').trim(); }
+function openUrlImportModal() {
+  if (typeof canEditPage === 'function' && !canEditPage('productdate')) { if (typeof permDeniedToast === 'function') permDeniedToast('製品マスタの編集権限が必要です'); return; }
+  _urlImp = { d: null, c: null, k: null, plan: null };
+  let ov = document.getElementById('urlimp-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'urlimp-overlay'; ov.className = 'pd-modal-overlay';
+    ov.onclick = e => { if (e.target === ov) closeUrlImportModal(); };
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div class="pd-modal" style="max-width:760px;">
+    <div class="pd-modal-header"><span class="pd-modal-title">図面URL一括登録</span><button class="pd-modal-close" onclick="closeUrlImportModal()">×</button></div>
+    <div class="pd-modal-body">
+      <div class="urlimp-note">一覧Excelの <b>OT番号</b> と製品マスタの <b>OT番号</b> が<b>完全一致</b>するものに、図面情報のURLを登録します。<br>すでに入っているURLと違うときは、Excelの内容で上書きします。使わないファイルは空のままでかまいません。</div>
+      ${URLIMP_KINDS.map(k => `<div class="urlimp-row">
+        <div class="urlimp-lbl">${k.label}<small>${k.hint}</small></div>
+        <label class="urlimp-pick"><input type="file" accept=".xlsx,.xlsm,.xls" onchange="urlImpRead('${k.key}', this.files[0])"><span id="urlimp-st-${k.key}">ファイルを選択</span></label>
+      </div>`).join('')}
+      <div id="urlimp-result"></div>
+    </div>
+    <div class="pd-modal-footer">
+      <button class="pd-cancel-btn" onclick="closeUrlImportModal()">閉じる</button>
+      <button class="pd-save-btn" id="urlimp-go" disabled style="opacity:.5;" onclick="urlImpSave()">登録する</button>
+    </div></div>`;
+  ov.classList.add('open');
+}
+function closeUrlImportModal() { document.getElementById('urlimp-overlay')?.classList.remove('open'); }
+async function urlImpRead(key, file) {
+  const st = document.getElementById('urlimp-st-' + key);
+  if (!file) return;
+  if (typeof XLSX === 'undefined') { alert('Excel読込ライブラリを読み込めていません'); return; }
+  st.textContent = '読み込み中…'; st.className = '';
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    let map = null;
+    for (const name of wb.SheetNames) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+      for (let h = 0; h < Math.min(rows.length, 10); h++) {
+        const hd = rows[h].map(v => urlImpNorm(v));
+        const cu = hd.findIndex(v => v === 'ファイルパス' || /URL/i.test(v));
+        const co = hd.findIndex(v => v === 'OT' || v === 'OT番号' || v === 'ファイル名' || v === 'OT-番号');
+        if (cu < 0 || co < 0) continue;
+        map = new Map();
+        for (let i = h + 1; i < rows.length; i++) {
+          const ot = urlImpNorm(rows[i][co]), url = String(rows[i][cu] || '').trim();
+          if (!ot || !/^https?:\/\//i.test(url)) continue;
+          if (!map.has(ot)) map.set(ot, []);
+          if (!map.get(ot).includes(url)) map.get(ot).push(url);
+        }
+        break;
+      }
+      if (map) break;
+    }
+    if (!map) throw new Error('「ファイルパス」とOT番号（OT／ファイル名）の見出しが見つかりません');
+    _urlImp[key] = map;
+    st.textContent = `${file.name}（${map.size.toLocaleString()} 件）`; st.className = 'ok';
+    urlImpPlan();
+  } catch (e) { _urlImp[key] = null; st.textContent = e.message; st.className = 'ng'; urlImpPlan(); }
+}
+function urlImpPlan() {
+  const res = document.getElementById('urlimp-result'), go = document.getElementById('urlimp-go');
+  const kinds = URLIMP_KINDS.filter(k => _urlImp[k.key]);
+  if (!kinds.length) { res.innerHTML = ''; go.disabled = true; go.style.opacity = .5; _urlImp.plan = null; return; }
+  const stat = {}; kinds.forEach(k => stat[k.key] = { add: 0, upd: 0, same: 0, multi: 0, nomatch: 0 });
+  const byId = new Map();
+  const otSet = new Set();
+  (allProductdate || []).forEach(r => {
+    const ot = urlImpNorm(r.ot_number); if (!ot) return; otSet.add(ot);
+    kinds.forEach(k => {
+      const list = _urlImp[k.key].get(ot); if (!list) return;
+      const cur = r[k.col] || '';
+      const url = list.includes(cur) ? cur : list[0];
+      if (list.length > 1) stat[k.key].multi++;
+      if (url === cur) { stat[k.key].same++; return; }
+      if (cur) stat[k.key].upd++; else stat[k.key].add++;
+      if (!byId.has(r.designid)) byId.set(r.designid, { id: r.designid });
+      byId.get(r.designid)[k.key] = url;
+    });
+  });
+  kinds.forEach(k => { let n = 0; _urlImp[k.key].forEach((v, ot) => { if (!otSet.has(ot)) n++; }); stat[k.key].nomatch = n; });
+  _urlImp.plan = [...byId.values()];
+  res.innerHTML = `<table class="urlimp-tbl"><thead><tr><th></th><th>新しく登録</th><th>上書き</th><th>同じ（変更なし）</th><th>製品マスタに無いOT</th></tr></thead><tbody>
+    ${kinds.map(k => `<tr><th>${k.label}URL</th><td class="add">${stat[k.key].add.toLocaleString()}</td><td class="upd">${stat[k.key].upd.toLocaleString()}</td><td>${stat[k.key].same.toLocaleString()}</td><td class="mute">${stat[k.key].nomatch.toLocaleString()}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="urlimp-sum">登録する製品：<b>${_urlImp.plan.length.toLocaleString()}</b> 件${kinds.some(k => stat[k.key].multi) ? `<span>（同じOT番号にURLが複数あるものは、今のURLと同じものがあればそれを、無ければ一覧の先頭を使います）</span>` : ''}</div>`;
+  go.disabled = !_urlImp.plan.length; go.style.opacity = _urlImp.plan.length ? 1 : .5;
+}
+async function urlImpSave() {
+  const plan = _urlImp.plan || []; if (!plan.length) return;
+  if (!confirm(`${plan.length.toLocaleString()} 件の製品の図面情報を更新します。よろしいですか？`)) return;
+  const go = document.getElementById('urlimp-go'); go.disabled = true;
+  if (typeof rtSuppress === 'function') rtSuppress();
+  let done = 0;
+  try {
+    for (let i = 0; i < plan.length; i += 300) {
+      go.textContent = `登録中… ${Math.min(i + 300, plan.length).toLocaleString()} / ${plan.length.toLocaleString()}`;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/productdate_set_urls`, { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_rows: plan.slice(i, i + 300) }) });
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text().catch(() => '')));
+      done += Number(await res.json()) || 0;
+    }
+    go.textContent = '登録しました';
+    document.getElementById('urlimp-result').insertAdjacentHTML('beforeend', `<div class="urlimp-done">✓ ${done.toLocaleString()} 件の製品の図面情報を更新しました</div>`);
+    if (typeof loadProductdate === 'function') await loadProductdate();
+  } catch (e) { alert('登録に失敗しました（' + done + ' 件まで更新済み）：' + e.message); go.disabled = false; go.textContent = '登録する'; }
 }
 
 // ---- Excelインポート ----
