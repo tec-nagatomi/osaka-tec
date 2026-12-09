@@ -2819,6 +2819,7 @@
   #pp-pop .pp-sc-stock b { font-size:16px; color:#0f172a; }
   #pp-pop .pp-sc-stock span { font-size:10.5px; color:#94a3b8; margin-left:6px; }
   #pp-pop .pp-sc-stock em { font-style:normal; margin-left:10px; color:#047857; font-weight:800; }
+  #pp-pop .pp-sc-stock.use em { color:#b91c1c; }
   #pp-pop .pp-sc-list { flex:1; min-height:120px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; }
   #pp-pop .pp-sc-row { display:grid; grid-template-columns:22px 74px 64px 1fr auto; align-items:center; gap:6px; padding:6px 10px; border-bottom:1px solid #f1f5f9; cursor:pointer; font-size:12.5px; white-space:nowrap; }
   #pp-pop .pp-sc-row:hover { background:#f8fafc; }
@@ -2838,7 +2839,11 @@
   #pp-pop .pp-sc-sum small { font-size:14px; font-weight:800; color:#c2410c; }
   #pp-pop .pp-sc-sum em { font-style:normal; font-size:11px; color:#94a3b8; margin-left:4px; }
   #pp-pop .pp-sc-make { margin-left:auto; height:40px; padding:0 16px; border-radius:8px; border:none; background:#047857; color:#fff; font-size:13.5px; font-weight:800; cursor:pointer; }
+  #pp-pop .pp-sc-make.use { background:#b91c1c; }
   #pp-pop .pp-sc-make:disabled { background:#cbd5e1; cursor:default; }
+  #pp-pop .pp-sc-mode { display:inline-block; font-style:normal; font-size:11px; font-weight:800; border-radius:4px; padding:2px 7px; margin-right:8px; vertical-align:2px; }
+  #pp-pop .pp-sc-mode.make { background:#d1fae5; color:#047857; }
+  #pp-pop .pp-sc-mode.use { background:#fee2e2; color:#b91c1c; }
   #pp-pop .pp-sc-ro { margin-left:auto; font-size:11px; color:#94a3b8; }
   #pp-pop .pp-usage { flex:0 0 auto; width:min(940px, calc(96vw - 470px)); min-width:420px; display:flex; flex-direction:column; max-height:calc(92vh - 70px); }
   #pp-pop .pp-use-title { font-size:13px; font-weight:800; color:#0f172a; border-left:4px solid #1d8fd6; padding-left:8px; margin-bottom:8px; }
@@ -8435,7 +8440,7 @@ function renderFloors() {
   const grid = document.getElementById('floor-grid');
   if (!grid) return;
   grid.innerHTML = FLOORS.map(f => {
-    const metaText = f.name === 'パンタ' ? '所要量・在庫' : (f.equip.length ? (f.equip.length + ' 台の設備') : '設備未登録');
+    const metaText = f.name === '機械加工' ? 'パンタプレート在庫' : f.name === 'パンタ' ? 'パンタ予定表' : (f.equip.length ? (f.equip.length + ' 台の設備') : '設備未登録');
     const activeCls = (_activeFloorCard === f.name) ? ' floor-card-active' : '';
     const bgImage = FLOOR_BG_IMAGES[f.name];
     const photoCls = bgImage ? ' floor-card-photo' : '';
@@ -8461,8 +8466,10 @@ function renderFloors() {
 // ホバー式ポップオーバーだと画面分割時に見切れて選択できなくなるため、
 // インラインパネル方式に変更（クリックで開閉・スクロール追従で常に見える）
 function selectFloorCard(name) {
-  // パンタは設備一覧ではなく専用ページ（所要量ダッシュボード＋在庫リスト）へ切り替え
-  if (name === 'パンタ') { openPantaPage(); return; }
+  // 機械加工 → パンタプレート専用ページ（所要量ダッシュボード＋在庫リスト）
+  // パンタ   → パンタ予定表（出荷日カレンダー）
+  if (name === '機械加工') { openPantaPage(); return; }
+  if (name === 'パンタ') { openPantaSchedule(); return; }
   _activeFloorCard = (_activeFloorCard === name) ? null : name;
   renderFloors();
   if (_activeFloorCard) {
@@ -9242,8 +9249,11 @@ function psRenderSchedule(pop) {
   let cum = 0;
   const total = lines.reduce((a, l) => a + l.need, 0);
   const canEdit = typeof canEditPage === 'function' ? canEditPage('panta') : true;
+  const mode = psMode();
+  const btnLabel = mode === 'use' ? '選択した本数をまとめて使用（在庫から−）' : '選択した本数をまとめて製作（在庫に＋）';
+  pop._psMode = mode;
   box.innerHTML = `
-    <div class="pp-sc-title">出荷予定でこのプレートが必要な日 <span>${lines.length} 件・計 ${fmt(total)} 本（今日〜8週間・受注データの出荷日）</span></div>
+    <div class="pp-sc-title"><em class="pp-sc-mode ${mode}">${mode === 'use' ? 'パンタ工程：組付けで使用（−）' : '機械加工：製作（＋）'}</em>出荷予定でこのプレートが必要な日 <span>${lines.length} 件・計 ${fmt(total)} 本（今日〜8週間・受注データの出荷日）</span></div>
     <div class="pp-sc-stock">在庫 <b>${fmt(stock)}</b> 本　<span>在庫を超える行は赤で表示</span></div>
     ${lines.length ? `
     <div class="pp-sc-list">
@@ -9261,11 +9271,13 @@ function psRenderSchedule(pop) {
     </div>
     <div class="pp-sc-foot">
       <div class="pp-sc-sum"><span>選択した本数</span><b id="pp-sc-total">0</b><small>本</small><em id="pp-sc-cnt"></em></div>
-      ${canEdit ? `<button class="pp-sc-make" id="pp-sc-make" disabled onclick="psMakeSelected()">選択した本数をまとめて製作（在庫に＋）</button>` : '<span class="pp-sc-ro">在庫の変更は進捗管理の編集権限が必要です</span>'}
+      ${canEdit ? `<button class="pp-sc-make${mode === 'use' ? ' use' : ''}" id="pp-sc-make" disabled onclick="psMakeSelected()">${btnLabel}</button>` : '<span class="pp-sc-ro">在庫の変更は進捗管理の編集権限が必要です</span>'}
     </div>` : '<div style="color:#94a3b8;padding:14px;">この期間の出荷予定に、このプレートが必要な製品はありません</div>'}`;
   psSelUpdate();
   ppPlacePop(pop);
 }
+// 機械加工（パンタプレート画面）＝プレートを製作 → 在庫＋ ／ パンタ（パンタ予定表）＝プレートを組み付け → 在庫−
+function psMode() { return document.getElementById('ps-overlay')?.classList.contains('show') ? 'use' : 'make'; }
 function psSelAll(cb) { document.querySelectorAll('#pp-sched .pp-sc-list input[data-i]').forEach(x => { x.checked = cb.checked; }); psSelUpdate(); }
 function psSelUpdate() {
   const pop = document.getElementById('pp-pop'); if (!pop) return;
@@ -9284,16 +9296,19 @@ async function psMakeSelected() {
   const n = Math.round(sel.reduce((a, l) => a + l.need, 0));
   if (!n) return;
   const pno = pop._psPno;
-  if (!confirm(`${pno} を ${n.toLocaleString()} 本 製作として在庫に足します。よろしいですか？`)) return;
-  const note = 'パンタ予定表：' + sel.map(l => `${l.d.slice(5).replace('-', '/')} ${l.on} ${l.name}(${Math.round(l.need)})`).join('、').slice(0, 900);
+  const use = (pop._psMode || psMode()) === 'use';
+  const label = use ? '選択した本数をまとめて使用（在庫から−）' : '選択した本数をまとめて製作（在庫に＋）';
+  if (!confirm(use ? `${pno} を ${n.toLocaleString()} 本 使用（パンタ組付け）として在庫から引きます。よろしいですか？`
+                   : `${pno} を ${n.toLocaleString()} 本 製作として在庫に足します。よろしいですか？`)) return;
+  const note = (use ? 'パンタ組付：' : '機械加工製作：') + sel.map(l => `${l.d.slice(5).replace('-', '/')} ${l.on} ${l.name}(${Math.round(l.need)})`).join('、').slice(0, 900);
   const btn = document.getElementById('pp-sc-make'); if (btn) { btn.disabled = true; btn.textContent = '登録中…'; }
   try {
-    const qty = await pnRpc('p_stock_adjust', { p_no: pno, p_delta: n, p_kind: 'make', p_note: note, p_user: pnUser() });
+    const qty = await pnRpc('p_stock_adjust', { p_no: pno, p_delta: use ? -n : n, p_kind: use ? 'use' : 'make', p_note: note, p_user: pnUser() });
     if (typeof pnApplyStock === 'function' && _pnMaster.length) pnApplyStock(pno, qty);
     else if (_ppMaster && _ppMaster.get(pno)) _ppMaster.get(pno).stock_qty = qty;
     psRenderSchedule(pop);
-    const s = pop.querySelector('.pp-sc-stock'); if (s) { s.classList.add('done'); s.insertAdjacentHTML('beforeend', `<em>＋${n.toLocaleString()} 本 製作を登録しました</em>`); }
-  } catch (e) { alert('在庫の更新に失敗しました：' + e.message); if (btn) { btn.disabled = false; btn.textContent = '選択した本数をまとめて製作（在庫に＋）'; } }
+    const s = pop.querySelector('.pp-sc-stock'); if (s) { s.classList.add('done'); s.classList.toggle('use', use); s.insertAdjacentHTML('beforeend', use ? `<em>−${n.toLocaleString()} 本 使用を登録しました</em>` : `<em>＋${n.toLocaleString()} 本 製作を登録しました</em>`); }
+  } catch (e) { alert('在庫の更新に失敗しました：' + e.message); if (btn) { btn.disabled = false; btn.textContent = label; } }
 }
 
 // ======================== レーザー作業振り分け ========================
