@@ -248,7 +248,8 @@
   .ps-pc.used b, .ps-pc.used i, .ps-pc.used u { color:#475569; }
   .ps-pc .ps-done { align-self:center; font-style:normal; font-size:9.5px; font-weight:700; color:#fff; background:#64748b; border-radius:3px; padding:0 4px; margin-left:2px; line-height:15px; }
   .ps-pc.part { background:linear-gradient(90deg, rgba(100,116,139,.32) 50%, transparent 50%); }
-  .pp-sc-row.used { background:rgba(100,116,139,.18); }
+  .pp-sc-row.used { background:rgba(100,116,139,.18); cursor:not-allowed !important; }
+  .pp-sc-row.used input { cursor:not-allowed; }
   #pp-pop .pp-sc-row.used { grid-template-columns:22px 74px 64px 1fr auto auto; }
   .pp-sc-row .used-tag { font-style:normal; flex-shrink:0; font-size:10.5px; font-weight:700; color:#fff; background:#64748b; border-radius:3px; padding:0 5px; }
   .ps-pd { display:inline-block; margin:1px 8px 1px 0; font-size:9.5px; color:#444; white-space:nowrap; }
@@ -9674,7 +9675,7 @@ function psRenderSchedule(pop) {
         const dt = new Date(l.d + 'T00:00:00');
         const isUsed = mode === 'use' && _psUsed.has(psUseKey(pno, l.d, l.on));
         return `<label class="pp-sc-row${cum > stock ? ' short' : ''}${isUsed ? ' used' : ''}" title="${pnEsc(l.client)}　注文No ${pnEsc(l.on)}　${fmt(l.units)}台×${l.per}本">
-          <input type="checkbox" data-i="${i}" onchange="psSelUpdate()">
+          <input type="checkbox" data-i="${i}" onchange="psSelUpdate()"${isUsed ? ' disabled title="製作済のため選択できません"' : ''}>
           <span class="d">${dt.getMonth()+1}/${dt.getDate()}(${WD[dt.getDay()]})</span>
           <span class="n">${fmt(l.need)}<small>本</small></span>
           <span class="nm">${pnEsc(l.name)}</span>
@@ -9690,7 +9691,7 @@ function psRenderSchedule(pop) {
 }
 // 機械加工（パンタプレート画面）＝プレートを製作 → 在庫＋ ／ パンタ（パンタ予定表）＝プレートを組み付け → 在庫−
 function psMode() { return document.getElementById('ps-overlay')?.classList.contains('show') ? 'use' : 'make'; }
-function psSelAll(cb) { document.querySelectorAll('#pp-sched .pp-sc-list input[data-i]').forEach(x => { x.checked = cb.checked; }); psSelUpdate(); }
+function psSelAll(cb) { document.querySelectorAll('#pp-sched .pp-sc-list input[data-i]:not(:disabled)').forEach(x => { x.checked = cb.checked; }); psSelUpdate(); }
 function psSelUpdate() {
   const pop = document.getElementById('pp-pop'); if (!pop) return;
   const sel = [...document.querySelectorAll('#pp-sched .pp-sc-list input[data-i]:checked')].map(x => pop._psLines[Number(x.dataset.i)]);
