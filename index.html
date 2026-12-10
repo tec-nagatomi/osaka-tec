@@ -195,20 +195,21 @@
   .pn-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:3px; vertical-align:-1px; }
   /* ==================== パンタ予定表 ==================== */
   #ps-overlay { position:fixed; inset:0; z-index:5800; background:#eef2f6; display:none; flex-direction:column; }
-  #ps-hist { position:fixed; z-index:6100; width:820px; max-width:96vw; height:520px; max-height:86vh; min-width:420px; min-height:220px; resize:both; overflow:hidden; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 14px 36px rgba(15,23,42,.25); display:none; flex-direction:column; font-size:12.5px; color:#111827; }
+  #ps-hist { position:fixed; z-index:6100; width:820px; max-width:96vw; height:520px; max-height:86vh; min-width:420px; min-height:220px; resize:both; overflow:hidden; background:#ffffff !important; opacity:1 !important; isolation:isolate; backdrop-filter:none; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 14px 36px rgba(15,23,42,.25); display:none; flex-direction:column; font-size:12.5px; color:#111827; }
   #ps-hist .psh-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 8px 14px; background:#0f766e; color:#fff; cursor:move; user-select:none; touch-action:none; border-radius:10px 10px 0 0; }
-  #ps-hist.dragging { opacity:.92; box-shadow:0 20px 44px rgba(15,23,42,.32); }
+  #ps-hist.dragging { box-shadow:0 20px 44px rgba(15,23,42,.32); }
   #ps-hist .psh-title { font-weight:800; font-size:14px; } #ps-hist .psh-title small { font-weight:500; font-size:11px; opacity:.85; margin-left:6px; }
   #ps-hist .psh-head .pp-pop-x { color:#fff; background:transparent; border-color:rgba(255,255,255,.5); }
   #ps-hist .psh-tools { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid #e2e8f0; flex-wrap:wrap; }
   #ps-hist .psh-tools input { flex:1; min-width:180px; height:30px; border:1px solid #cbd5e1; border-radius:6px; padding:0 8px; font-size:12.5px; }
   #ps-hist .psh-tools select { height:30px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px; }
   #ps-hist #psh-sum { font-weight:700; color:#0f766e; white-space:nowrap; }
-  #ps-hist .psh-body { flex:1; overflow:auto; }
+  #ps-hist .psh-body { flex:1; overflow:auto; background:#ffffff; }
+  #ps-hist .psh-tools, #ps-hist .psh-table, #ps-hist .psh-table td { background:#ffffff; }
   #ps-hist .psh-table { width:100%; border-collapse:collapse; }
   #ps-hist .psh-table th { position:sticky; top:0; background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; text-align:left; padding:6px 8px; border-bottom:1px solid #cbd5e1; white-space:nowrap; z-index:1; }
   #ps-hist .psh-table td { padding:5px 8px; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
-  #ps-hist .psh-table tr:hover td { background:#f8fafc; }
+  #ps-hist .psh-table tr:hover td { background:#f1f5f9; }
   #ps-hist .psh-table .r { text-align:right; } #ps-hist .psh-table .mono { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; }
   #ps-hist .psh-table .nm { max-width:200px; overflow:hidden; text-overflow:ellipsis; } #ps-hist .psh-table .sz { color:#64748b; font-size:11px; }
   #ps-hist .psh-undo { height:24px; padding:0 8px; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer; }
@@ -9247,7 +9248,7 @@ async function psOpenHist() {
         <button type="button" class="pp-pop-x" onclick="psCloseHist()" title="閉じる" aria-label="閉じる">×</button>
       </div>
       <div class="psh-tools">
-        <input type="search" id="psh-q" placeholder="P番号・注文No・納入場所・製品名で絞り込み" oninput="psRenderHist()">
+        <input type="search" id="psh-q" placeholder="P番号・OT番号・納入場所・製品名で絞り込み" oninput="psRenderHist()">
         <select id="psh-range" onchange="psLoadHist()">
           <option value="7">登録：直近7日</option><option value="30" selected>登録：直近30日</option><option value="90">登録：直近90日</option><option value="0">すべて</option>
         </select>
@@ -9281,7 +9282,7 @@ function psHistDrag(win, handle) {
 async function psLoadHist() {
   const body = document.getElementById('psh-body'); if (!body) return;
   const days = Number(document.getElementById('psh-range')?.value || 30);
-  let q = 'panta_use_marks?select=id,p_number,ship_date,order_no,client,product_name,need,created_by,created_at&order=created_at.desc';
+  let q = 'panta_use_marks?select=id,p_number,ship_date,order_no,ot_number,client,product_name,need,created_by,created_at&order=created_at.desc';
   if (days) { const d = new Date(Date.now() - days * 86400000); q += `&created_at=gte.${d.toISOString()}`; }
   try {
     _psHist = await pnFetchAll(q);
@@ -9295,7 +9296,7 @@ async function psLoadHist() {
 function psRenderHist() {
   const body = document.getElementById('psh-body'); if (!body) return;
   const q = (document.getElementById('psh-q')?.value || '').trim().toLowerCase();
-  const list = _psHist.filter(h => !q || [h.p_number, h.order_no, h._client, h._name, _ppMaster?.get(h.p_number)?.size].some(v => String(v || '').toLowerCase().includes(q)));
+  const list = _psHist.filter(h => !q || [h.p_number, h.ot_number, h.order_no, h._client, h._name, _ppMaster?.get(h.p_number)?.size].some(v => String(v || '').toLowerCase().includes(q)));
   const total = list.reduce((a, h) => a + (Number(h.need) || 0), 0);
   const sum = document.getElementById('psh-sum'); if (sum) sum.textContent = `${list.length} 件・計 ${Math.round(total).toLocaleString('ja-JP')} 本`;
   if (!list.length) { body.innerHTML = '<div class="pn-empty">製造履歴はありません</div>'; return; }
@@ -9303,15 +9304,15 @@ function psRenderHist() {
   const WD = '日月火水木金土';
   const dt = s => { const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const sd = s => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
-  body.innerHTML = `<table class="psh-table"><thead><tr><th>登録日時</th><th>出荷日</th><th>納入場所</th><th>注文No</th><th>製品名</th><th>P番号</th><th>サイズ</th><th class="r">本数</th><th>登録者</th>${canEdit ? '<th></th>' : ''}</tr></thead><tbody>`
-    + list.map(h => `<tr><td>${dt(h.created_at)}</td><td>${sd(h.ship_date)}</td><td>${pnEsc(h._client)}</td><td class="mono">${pnEsc(h.order_no)}</td><td class="nm">${pnEsc(h._name)}</td><td class="mono"><b>${pnEsc(h.p_number)}</b></td><td class="sz">${pnEsc(_ppMaster?.get(h.p_number)?.size || '')}</td><td class="r"><b>${Math.round(Number(h.need) || 0).toLocaleString('ja-JP')}</b></td><td>${pnEsc(h.created_by || '')}</td>${canEdit ? `<td><button type="button" class="psh-undo" onclick="psUndoHist(${h.id})" title="製作済を取り消して、在庫を戻す">取消</button></td>` : ''}</tr>`).join('')
+  body.innerHTML = `<table class="psh-table"><thead><tr><th>登録日時</th><th>出荷日</th><th>納入場所</th><th>OT番号</th><th>製品名</th><th>P番号</th><th>サイズ</th><th class="r">本数</th><th>登録者</th>${canEdit ? '<th></th>' : ''}</tr></thead><tbody>`
+    + list.map(h => `<tr><td>${dt(h.created_at)}</td><td>${sd(h.ship_date)}</td><td>${pnEsc(h._client)}</td><td class="mono" title="注文No ${pnEsc(h.order_no)}">${pnEsc(h.ot_number || '')}</td><td class="nm">${pnEsc(h._name)}</td><td class="mono"><b>${pnEsc(h.p_number)}</b></td><td class="sz">${pnEsc(_ppMaster?.get(h.p_number)?.size || '')}</td><td class="r"><b>${Math.round(Number(h.need) || 0).toLocaleString('ja-JP')}</b></td><td>${pnEsc(h.created_by || '')}</td>${canEdit ? `<td><button type="button" class="psh-undo" onclick="psUndoHist(${h.id})" title="製作済を取り消して、在庫を戻す">取消</button></td>` : ''}</tr>`).join('')
     + '</tbody></table>';
 }
 async function psUndoHist(id) {
   const h = _psHist.find(x => x.id === id); if (!h) return;
   if (!canEditPage('panta')) { permDeniedToast('パンタプレート在庫の変更は進捗管理の編集権限が必要です'); return; }
   const n = Math.round(Number(h.need) || 0);
-  if (!confirm(`${String(h.ship_date).slice(5).replace('-', '/')} ${h.order_no} の ${h.p_number}（${n.toLocaleString()} 本）の製作済を取り消して、在庫に ${n.toLocaleString()} 本戻します。よろしいですか？`)) return;
+  if (!confirm(`${String(h.ship_date).slice(5).replace('-', '/')} ${h.ot_number || h.order_no} の ${h.p_number}（${n.toLocaleString()} 本）の製作済を取り消して、在庫に ${n.toLocaleString()} 本戻します。よろしいですか？`)) return;
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/panta_use_marks?id=eq.${id}`, { method: 'DELETE', headers: sbHeaders() });
     if (!r.ok) throw new Error('取消に失敗しました（' + r.status + '）');
@@ -9641,7 +9642,7 @@ async function ppLoadSchedule(pno, pop, el) {
       if (!per) return;
       const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
       const need = Math.round(per * units * 10) / 10;
-      if (need > 0) lines.push({ ot: otBase(pd.ot_number) || otBase(r.ot_number), d: String(r.ship_date).slice(0, 10), need, name: r.product_name || pd.product_name || '', client: psShort(r.client), on: r.order_no || '', units, per });
+      if (need > 0) lines.push({ otFull: pd.ot_number || r.ot_number || '', ot: otBase(pd.ot_number) || otBase(r.ot_number), d: String(r.ship_date).slice(0, 10), need, name: r.product_name || pd.product_name || '', client: psShort(r.client), on: r.order_no || '', units, per });
     });
     lines.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : String(a.on).localeCompare(String(b.on)));
     pop._psLines = lines; pop._psPno = pno;
@@ -9719,7 +9720,7 @@ async function psMakeSelected() {
     else if (_ppMaster && _ppMaster.get(pno)) _ppMaster.get(pno).stock_qty = qty;
     if (use) {
       // 使用した行を記録 → パンタ予定表の該当P番号をグレー表示
-      const marks = sel.map(l => ({ p_number: pno, ship_date: l.d, order_no: l.on || '', client: l.client || '', product_name: l.name || '', need: l.need, created_by: pnUser() }));
+      const marks = sel.map(l => ({ p_number: pno, ship_date: l.d, order_no: l.on || '', client: l.client || '', product_name: l.name || '', ot_number: l.otFull || '', need: l.need, created_by: pnUser() }));
       try {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/panta_use_marks?on_conflict=p_number,ship_date,order_no`, { method: 'POST', headers: { ...sbHeaders(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(marks) });
         if (!r.ok) throw new Error(r.status);
