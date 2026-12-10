@@ -8935,11 +8935,14 @@ function pnWkSwitch(d) {
   card.style.setProperty('--c', { 7: '#dc2626', 14: '#ea580c', 21: '#d97706' }[d]);
 }
 function pnRenderDashboard(orderCnt, periodLabel) {
-  const active = _pnMaster.filter(m => !m.discontinued);
+  // 上部の集計も在庫リストと同じく板厚2mmは対象外
+  const active = _pnMaster.filter(m => !m.discontinued && pnListable(m));
   const st = active.map(m => ({ m, s: pnStatus(m) }));
   const shorts = st.filter(x => x.s.key === 'short');
   const lows = st.filter(x => x.s.key === 'low');
-  const reqTotal = [..._pnReq.values()].reduce((a, r) => a + r.qty, 0);
+  const listableNo = new Set(_pnMaster.filter(pnListable).map(m => m.p_number));
+  const reqList = [..._pnReq.entries()].filter(([no]) => listableNo.has(no));
+  const reqTotal = reqList.reduce((a, [, r]) => a + r.qty, 0);
   const minus = active.filter(m => Number(m.stock_qty) < 0).length;
   const kpi = (lab, val, unit, sub, c) => `<div class="pn-kpi" style="--c:${c}"><div class="lab">${lab}</div><div class="val">${val}<small>${unit}</small></div><div class="sub">${sub}</div></div>`;
   // 1週間・2週間・3週間以内の納期分で在庫が足りなくなるプレート（期間の選択とは別に、今日から数える）
@@ -8967,7 +8970,7 @@ function pnRenderDashboard(orderCnt, periodLabel) {
       ${panes}
     </div>`;
   document.getElementById('pn-kpis').innerHTML =
-    kpi(`所要量合計（${periodLabel}）`, pnNum(reqTotal), '枚', `対象受注 ${pnNum(orderCnt)} 件 ／ ${pnNum(_pnReq.size)} 種類`, '#1d8fd6') +
+    kpi(`所要量合計（${periodLabel}）`, pnNum(reqTotal), '枚', `対象受注 ${pnNum(orderCnt)} 件 ／ ${pnNum(reqList.length)} 種類`, '#1d8fd6') +
     wkCard +
     `<div class="pn-kpi" style="--c:#7c3aed"><div class="lab">${periodLabel}の状況</div>
       <div class="pn-mini"><span>不足</span><b style="color:#dc2626;">${shorts.length}</b><span>適正割れ</span><b style="color:#d97706;">${lows.length}</b><span>在庫マイナス</span><b style="color:#7c3aed;">${minus}</b></div>
