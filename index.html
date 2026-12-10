@@ -214,6 +214,43 @@
   #ps-hist .psh-table .nm { max-width:200px; overflow:hidden; text-overflow:ellipsis; } #ps-hist .psh-table .sz { color:#64748b; font-size:11px; }
   #ps-hist .psh-undo { height:24px; padding:0 8px; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer; }
   #ps-hist .psh-undo:hover { background:#fef2f2; }
+  #ps-master { position:fixed; z-index:6100; width:820px; max-width:96vw; height:520px; max-height:86vh; min-width:420px; min-height:220px; resize:both; overflow:hidden; background:#ffffff !important; opacity:1 !important; isolation:isolate; backdrop-filter:none; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 14px 36px rgba(15,23,42,.25); display:none; flex-direction:column; font-size:12.5px; color:#111827; }
+  #ps-master .psh-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 8px 14px; background:#4338ca; color:#fff; cursor:move; user-select:none; touch-action:none; border-radius:10px 10px 0 0; }
+  #ps-master.dragging { box-shadow:0 20px 44px rgba(15,23,42,.32); }
+  #ps-master .psh-title { font-weight:800; font-size:14px; } #ps-master .psh-title small { font-weight:500; font-size:11px; opacity:.85; margin-left:6px; }
+  #ps-master .psh-head .pp-pop-x { color:#fff; background:transparent; border-color:rgba(255,255,255,.5); }
+  #ps-master .psh-tools { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid #e2e8f0; flex-wrap:wrap; }
+  #ps-master .psh-tools input[type=search] { flex:1; min-width:180px; height:30px; border:1px solid #cbd5e1; border-radius:6px; padding:0 8px; font-size:12.5px; }
+  #ps-master .psh-tools select { height:30px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px; }
+  #ps-master #psh-sum { font-weight:700; color:#0f766e; white-space:nowrap; }
+  #ps-master .psh-body { flex:1; overflow:auto; background:#ffffff; }
+  #ps-master .psh-tools, #ps-master .psh-table, #ps-master .psh-table td { background:#ffffff; }
+  #ps-master .psh-table { width:100%; border-collapse:collapse; }
+  #ps-master .psh-table th { position:sticky; top:0; background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; text-align:left; padding:6px 8px; border-bottom:1px solid #cbd5e1; white-space:nowrap; z-index:1; }
+  #ps-master .psh-table td { padding:5px 8px; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
+  #ps-master .psh-table tr:hover td { background:#f1f5f9; }
+  #ps-master .psh-table .r { text-align:right; } #ps-master .psh-table .mono { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; }
+  #ps-master .psh-table .nm { max-width:200px; overflow:hidden; text-overflow:ellipsis; } #ps-master .psh-table .sz { color:#64748b; font-size:11px; }
+  #ps-master .psh-undo { height:24px; padding:0 8px; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer; }
+  #ps-master .psh-undo:hover { background:#fef2f2; }
+  #ps-master { width:980px; height:560px; }
+  #ps-master .psm-chk { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#475569; white-space:nowrap; }
+  #ps-master .psm-pno { display:inline-block; font-family:ui-monospace,Consolas,monospace; font-weight:800; color:#0b5d7a; background:#ecfeff; border:1px solid #a5f3fc; border-radius:5px; padding:1px 6px; cursor:pointer; }
+  #ps-master .psm-pno:hover { background:#cffafe; }
+  #ps-master .psm-disc { font-style:normal; font-size:10px; color:#fff; background:#94a3b8; border-radius:3px; padding:0 4px; margin-left:4px; }
+  #ps-master tr.disc td { color:#94a3b8; }
+  #ps-master .psm-use { white-space:normal; min-width:260px; font-size:11.5px; }
+  #ps-master .psm-use span { display:block; line-height:1.45; } #ps-master .psm-use b { font-family:ui-monospace,Consolas,monospace; font-size:11px; color:#334155; }
+  #ps-master .psm-pno.child { color:#6d28d9; background:#f5f3ff; border-color:#ddd6fe; }
+  #ps-master .psm-na { color:#cbd5e1; font-size:11px; }
+  #ps-master .psm-child { white-space:nowrap; }
+  #ps-master .psm-edit { margin-left:4px; border:1px solid #e2e8f0; background:#fff; border-radius:4px; font-size:11px; padding:0 5px; cursor:pointer; color:#64748b; }
+  #ps-master .psm-edit:hover { background:#eef2ff; color:#4338ca; }
+  #ps-master .psm-sel { font-size:11.5px; padding:2px 4px; max-width:230px; }
+  #ps-master .psm-ok, #ps-master .psm-cancel { margin-left:3px; font-size:11px; padding:2px 7px; border-radius:4px; border:1px solid #c7d2fe; background:#4338ca; color:#fff; cursor:pointer; }
+  #ps-master .psm-cancel { background:#fff; color:#475569; border-color:#e2e8f0; }
+  #ps-master .psm-more { color:#94a3b8; font-size:10.5px; }
+  @media print { #ps-master { display:none !important; } }
   @media print { #ps-hist { display:none !important; } }
   #ps-overlay.show { display:flex; }
   .ps-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 16px; background:#fff; border-bottom:1px solid #e2e8f0; }
@@ -2868,7 +2905,7 @@
   .pp-chip.bk.link .pp-chip-tag { background:#ea580c; }
   .pp-chip.disc { opacity:.75; text-decoration:line-through; }
   /* P番号ポップアップ */
-  #pp-pop { position:fixed; z-index:6000; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,.22); padding:10px 12px 12px; min-width:420px; max-width:96vw; max-height:92vh; overflow:auto; font-size:12.5px; color:#111827; display:none; }
+  #pp-pop { position:fixed; z-index:6200; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,.22); padding:10px 12px 12px; min-width:420px; max-width:96vw; max-height:92vh; overflow:auto; font-size:12.5px; color:#111827; display:none; }
   #pp-pop.show { display:block; }
   #pp-pop-bg { position:fixed; inset:0; z-index:5999; background:rgba(15,23,42,.35); display:none; }
   #pp-pop-bg.show { display:block; }
@@ -6426,6 +6463,8 @@ const pdPpNum = v => (v == null || v === '') ? null : Number(v);
 const pdPpFmt = v => { const n = Number(v); return Number.isInteger(n) ? String(n) : String(+n.toFixed(2)); };
 function pdPpChildOf(parent) {
   if (!parent || !_ppMaster) return null;
+  // マスタに子P番号が登録されていればそれを優先（空なら下の計算で探す）
+  if (parent.child_p_number) { const c = _ppMaster.get(parent.child_p_number); if (c) return c; }
   for (const m of _ppMaster.values()) {
     if (Number(m.hole_count) !== 2 || m.discontinued) continue;
     if (pdPpNum(m.thickness) === pdPpNum(parent.thickness) && pdPpNum(m.width_mm) === pdPpNum(parent.width_mm)
@@ -6436,6 +6475,7 @@ function pdPpChildOf(parent) {
 }
 function pdPpParentOf(child) {
   if (!child || !_ppMaster) return null;
+  for (const m of _ppMaster.values()) { if (Number(m.hole_count) === 3 && m.child_p_number === child.p_number) return m; }
   for (const m of _ppMaster.values()) { if (Number(m.hole_count) === 3 && pdPpChildOf(m)?.p_number === child.p_number) return m; }
   return null;
 }
@@ -9219,6 +9259,7 @@ function openPantaSchedule() {
         <button class="pn-btn ghost" onclick="document.getElementById('ps-file').click()" title="出荷作業と同じ「受注データ」取込">受注データを取り込む</button>
         <input type="file" id="ps-file" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="psImport(event)">
         <button class="pn-btn ghost" onclick="psOpenHist()" title="製作済に登録したパンタプレートの履歴">製造履歴</button>
+        <button class="pn-btn ghost" onclick="psOpenMaster()" title="P番号・サイズ・製品名・OT番号で検索">P番号マスタ</button>
         <button class="pn-btn ghost" onclick="window.print()">印刷／PDF</button>
         <button class="pp-pop-x" onclick="closePantaSchedule()" title="閉じる">×</button>
       </div>
@@ -9235,7 +9276,7 @@ function openPantaSchedule() {
   document.body.classList.add('ps-open');
   psLoad();
 }
-function closePantaSchedule() { document.getElementById('ps-overlay')?.classList.remove('show'); document.body.classList.remove('ps-open'); psCloseHist(); }
+function closePantaSchedule() { document.getElementById('ps-overlay')?.classList.remove('show'); document.body.classList.remove('ps-open'); psCloseHist(); const m = document.getElementById('ps-master'); if (m) m.style.display = 'none'; }
 
 // ===== 製造履歴（製作済に登録したパンタプレート）：ドラッグで動かせるポップアップ =====
 let _psHist = [];
@@ -9263,6 +9304,111 @@ async function psOpenHist() {
   }
   w.style.display = 'flex';
   await psLoadHist();
+}
+// ===== P番号マスタ：P番号・サイズ・製品名・OT番号で検索（ドラッグで動かせるポップアップ） =====
+let _psMasterUse = null;   // P番号 → [{ ot, name }]（製品マスタの部品情報から）
+async function psOpenMaster() {
+  let w = document.getElementById('ps-master');
+  if (!w) {
+    w = document.createElement('div'); w.id = 'ps-master'; w.className = 'ps-float';
+    w.innerHTML = `
+      <div class="psh-head" title="ドラッグで移動">
+        <span class="psh-title">P番号マスタ <small>パンタプレートの一覧</small></span>
+        <button type="button" class="pp-pop-x" onclick="document.getElementById('ps-master').style.display='none'" title="閉じる" aria-label="閉じる">×</button>
+      </div>
+      <div class="psh-tools">
+        <input type="search" id="psm-q" placeholder="P番号・サイズ・製品名・OT番号で検索" oninput="psRenderMaster()">
+        <label class="psm-chk"><input type="checkbox" id="psm-disc" onchange="psRenderMaster()"> 廃止も表示</label>
+        <span id="psm-sum"></span>
+      </div>
+      <div class="psh-body" id="psm-body"><div class="pn-empty">読み込み中…</div></div>`;
+    document.body.appendChild(w);
+    psHistDrag(w, w.querySelector('.psh-head'));
+    w.style.left = Math.max(12, (window.innerWidth - 900) / 2 + 40) + 'px';
+    w.style.top = '110px';
+  }
+  w.style.display = 'flex';
+  w.parentNode.appendChild(w);   // 最前面へ
+  try {
+    if (!_pnMaster.length) await loadPantaPage();
+    if (!_psMasterUse) {
+      const pFilter = encodeURIComponent('[{"cat":"P"}]');
+      const pds = await pnFetchAll(`productdate?select=ot_number,product_name,parts&parts=cs.${pFilter}`);
+      _psMasterUse = new Map();
+      pds.forEach(pd => (pd.parts || []).forEach(x => {
+        if (!x || x.cat !== 'P' || !x.no) return;
+        if (!_psMasterUse.has(x.no)) _psMasterUse.set(x.no, []);
+        _psMasterUse.get(x.no).push({ ot: pd.ot_number || '', name: pd.product_name || '' });
+      }));
+    }
+    psRenderMaster();
+    document.getElementById('psm-q')?.focus();
+  } catch (e) { document.getElementById('psm-body').innerHTML = `<div class="pn-empty" style="color:#dc2626;">P番号マスタの取得に失敗しました：${pnEsc(e.message)}</div>`; }
+}
+function psRenderMaster() {
+  const body = document.getElementById('psm-body'); if (!body) return;
+  const qs = (document.getElementById('psm-q')?.value || '').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const disc = document.getElementById('psm-disc')?.checked;
+  const fmt = v => v == null || v === '' ? '' : (Number.isInteger(Number(v)) ? String(Number(v)) : String(+Number(v).toFixed(2)));
+  const rows = [..._pnMaster].filter(m => disc || !m.discontinued).sort((a, b) => a.p_number < b.p_number ? -1 : 1).map(m => {
+    const use = (_psMasterUse && _psMasterUse.get(m.p_number)) || [];
+    const hay = [m.p_number, m.p_number.replace('P-000', 'P-'), m.child_p_number || '', m.size, m.usage_example, ...use.map(u => u.ot), ...use.map(u => u.name)].join(' ').normalize('NFKC').toLowerCase();
+    return { m, use, hay };
+  }).filter(r => qs.every(q => r.hay.includes(q)));
+  const sum = document.getElementById('psm-sum'); if (sum) sum.textContent = `${rows.length} 件`;
+  if (!rows.length) { body.innerHTML = '<div class="pn-empty">該当するP番号はありません</div>'; return; }
+  const q0 = qs[0] || '';
+  const hit = u => q0 && (u.ot + ' ' + u.name).normalize('NFKC').toLowerCase().includes(q0);
+  body.innerHTML = `<table class="psh-table"><thead><tr><th>P番号</th><th>子P番号</th><th>サイズ(t-幅-L)</th><th class="r">穴</th><th class="r">穴径</th><th class="r">在庫</th><th class="r">適正</th><th>メイン機種</th><th>使用製品（OT番号・製品名）</th></tr></thead><tbody>`
+    + rows.slice(0, 400).map(({ m, use }) => {
+      const data = encodeURIComponent(JSON.stringify([{ no: m.p_number, qty: null }]));
+      const shown = [...use.filter(hit), ...use.filter(u => !hit(u))].slice(0, 3);
+      const more = use.length > 3 ? `<span class="psm-more">他 ${use.length - 3} 件</span>` : '';
+      const st = Number(m.stock_qty) || 0;
+      return `<tr${m.discontinued ? ' class="disc"' : ''}>
+        <td><span class="psm-pno" data-pp="${data}" onclick="ppOpenPop(event,this)" title="カードを表示">${pnEsc(m.p_number)}</span>${m.discontinued ? '<em class="psm-disc">廃止</em>' : ''}</td>
+        <td class="psm-child" data-p="${pnEsc(m.p_number)}">${psMasterChildCell(m)}</td>
+        <td class="mono">${pnEsc(m.size || '')}</td><td class="r">${fmt(m.hole_count)}</td><td class="r">${m.hole_dia != null ? 'φ' + fmt(m.hole_dia) : ''}</td>
+        <td class="r"><b style="color:${st < 0 ? '#dc2626' : '#111827'}">${st.toLocaleString('ja-JP')}</b></td><td class="r">${(Number(m.proper_stock) || 0).toLocaleString('ja-JP')}</td>
+        <td class="nm" title="${pnEsc(m.usage_example || '')}">${pnEsc(m.usage_example || '')}</td>
+        <td class="psm-use">${shown.map(u => `<span><b>${pnEsc(u.ot)}</b> ${pnEsc(u.name)}</span>`).join('')}${more}</td></tr>`;
+    }).join('') + '</tbody></table>' + (rows.length > 400 ? '<div class="pn-empty">先頭400件を表示しています。検索で絞り込んでください</div>' : '');
+}
+// 子P番号セル：親（3穴）のみ。チップ＋✎で2穴プレートから選び直し
+function psMasterChildCell(m) {
+  if (Number(m.hole_count) !== 3) return '<span class="psm-na">—</span>';
+  const c = m.child_p_number;
+  const chip = c ? `<span class="psm-pno child" data-pp="${encodeURIComponent(JSON.stringify([{ no: c, qty: null }]))}" onclick="ppOpenPop(event,this)" title="カードを表示">${pnEsc(c)}</span>` : '<span class="psm-na">未設定</span>';
+  const ed = canEditPage('panta') ? `<button type="button" class="psm-edit" title="子P番号を変更" onclick="psMasterChildEdit(this)">✎</button>` : '';
+  return chip + ed;
+}
+function psMasterChildEdit(btn) {
+  const td = btn.closest('td'); const pno = td.dataset.p;
+  const m = _pnMaster.find(x => x.p_number === pno); if (!m) return;
+  const n = v => v == null ? null : Number(v);
+  const same = x => n(x.thickness) === n(m.thickness) && n(x.width_mm) === n(m.width_mm);
+  const kids = _pnMaster.filter(x => Number(x.hole_count) === 2 && (!x.discontinued || x.p_number === m.child_p_number))
+    .sort((a, b) => (same(b) - same(a)) || (a.p_number < b.p_number ? -1 : 1));
+  const opt = x => `<option value="${pnEsc(x.p_number)}"${x.p_number === m.child_p_number ? ' selected' : ''}>${pnEsc(x.p_number)}　${pnEsc(x.size || '')}${same(x) ? '' : '（厚み・幅違い）'}</option>`;
+  td.innerHTML = `<select class="psm-sel"><option value="">（子なし）</option>${kids.map(opt).join('')}</select>
+    <button type="button" class="psm-ok" onclick="psMasterChildSave(this)">保存</button><button type="button" class="psm-cancel" onclick="psRenderMaster()">取消</button>`;
+  td.querySelector('select').focus();
+}
+async function psMasterChildSave(btn) {
+  if (!canEditPage('panta')) { permDeniedToast(); return; }
+  const td = btn.closest('td'); const pno = td.dataset.p; const val = td.querySelector('select').value || null;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/p_number_master?p_number=eq.${encodeURIComponent(pno)}`, {
+      method: 'PATCH', headers: { ...sbHeaders(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ child_p_number: val, updated_at: new Date().toISOString() })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const m = _pnMaster.find(x => x.p_number === pno); if (m) m.child_p_number = val;
+    const pm = _ppMaster && _ppMaster.get(pno); if (pm) pm.child_p_number = val;
+    puToast(`${pno} の子P番号を${val ? ' ' + val + ' に' : 'なしに'}しました`, '#4338ca'); document.body.lastElementChild.style.zIndex = 7000;
+    psRenderMaster();
+  } catch (e) { btn.disabled = false; alert('保存に失敗しました：' + e.message); }
 }
 function psCloseHist() { const w = document.getElementById('ps-hist'); if (w) w.style.display = 'none'; }
 function psHistDrag(win, handle) {
