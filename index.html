@@ -100,6 +100,9 @@
   .pn-badge.low { background:#fef3c7; color:#b45309; }
   .pn-badge.ok { background:#dcfce7; color:#15803d; }
   .pn-badge.none { background:#f1f5f9; color:#94a3b8; }
+  .pn-proper.ed { cursor:pointer; }
+  .pn-proper.ed:hover { background:#eff6ff; box-shadow:inset 0 -2px 0 #60a5fa; }
+  .pn-proper-in { width:72px; height:26px; text-align:right; border:1.5px solid #3b82f6; border-radius:6px; padding:0 6px; font:inherit; font-weight:700; }
   .pn-ops { display:flex; align-items:center; gap:4px; }
   .pn-ops input { width:70px; height:30px; border:1px solid #cbd5e1; border-radius:6px; text-align:right; padding:0 6px; font-size:14px; font-weight:700; }
   .pn-op { height:30px; padding:0 10px; border-radius:6px; font-size:12.5px; font-weight:800; cursor:pointer; border:1px solid; white-space:nowrap; }
@@ -9237,7 +9240,7 @@ function pnRenderList() {
         <td>${pnEsc(m.size || '')}</td>
         <td class="num">${m.hole_count ?? '-'}</td>
         <td class="num stock ${stock < 0 ? 'minus' : (s.key !== 'ok' && s.key !== 'none' ? 'low' : '')}">${pnNum(stock)}</td>
-        <td class="num">${pnNum(proper)}</td>
+        <td class="num pn-proper${canEditPage('panta') ? ' ed' : ''}"${canEditPage('panta') ? ` onclick="pnEditProper('${m.p_number}', this)" title="クリックで適正在庫を変更"` : ''}>${pnNum(proper)}</td>
         <td class="num">${s.req ? `<span class="pn-link" onclick="pnOpenReq('${m.p_number}')">${pnNum(s.req)}</span>` : '<span style="color:#cbd5e1;">0</span>'}</td>
         <td class="num" style="color:${s.after < 0 ? '#dc2626' : '#334155'};font-weight:700;">${pnNum(s.after)}</td>
         <td><div style="display:flex;align-items:center;gap:6px;"><span class="pn-badge ${s.key}">${s.label}</span><div class="pn-bar" title="在庫 ${pnNum(stock)} ／ 黒線＝適正在庫"><i style="width:${w}%;background:${col};"></i>${pm}</div></div></td>
@@ -9272,6 +9275,38 @@ function pnApplyStock(pno, qty) {
   pnRecalc();
   const tr = document.getElementById('pn-row-' + pno);
   if (tr) { tr.classList.remove('pn-flash'); void tr.offsetWidth; tr.classList.add('pn-flash'); }
+}
+
+// 適正在庫の変更：セルをクリック → 数字を入力 → Enter／枠外で保存、Escで取消
+function pnEditProper(pno, td) {
+  if (!canEditPage('panta')) { permDeniedToast('適正在庫の変更は進捗管理の編集権限が必要です'); return; }
+  if (td.querySelector('input')) return;
+  const m = _pnMaster.find(x => x.p_number === pno); if (!m) return;
+  const old = Number(m.proper_stock) || 0;
+  td.innerHTML = `<input type="number" min="0" step="1" class="pn-proper-in" value="${old}">`;
+  const inp = td.querySelector('input'); inp.focus(); inp.select();
+  let done = false;
+  const finish = async save => {
+    if (done) return; done = true;
+    const v = Math.floor(Number(inp.value));
+    if (!save || !Number.isFinite(v) || v < 0 || v === old) { pnRenderList(); return; }
+    inp.disabled = true;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/p_number_master?p_number=eq.${encodeURIComponent(pno)}`, {
+        method: 'PATCH', headers: { ...sbHeaders(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ proper_stock: v, updated_at: new Date().toISOString() })
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      m.proper_stock = v;
+      if (_ppMaster && _ppMaster.get(pno)) _ppMaster.get(pno).proper_stock = v;
+      pnRecalc();
+      puToast(`${pno} の適正在庫を ${pnNum(old)} → ${pnNum(v)} にしました`, '#0369a1');
+      const tr = document.getElementById('pn-row-' + pno);
+      if (tr) { tr.classList.remove('pn-flash'); void tr.offsetWidth; tr.classList.add('pn-flash'); }
+    } catch (e) { alert('適正在庫の保存に失敗しました：' + e.message); pnRenderList(); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); });
+  inp.addEventListener('blur', () => finish(true));
 }
 
 // 製作(+)／使用(−)
@@ -18904,8 +18939,17 @@ function twParse(text) {
   (body.match(/[XYZWUB]{1,3}(?=\d?軸)/g) || []).forEach(g => g.split('').forEach(a => axes.add(a)));        // X軸 / XY軸 / B軸
   (body.match(/[XYZWU](?=[前後左右上下]|[A-C](?![A-Za-z])|\d|\s|$)/g) || []).forEach(a => axes.add(a));     // Y後 / Z左 / XA2台
   (body.match(/\(([XYZWUB]{1,4})[^)]*\)/g) || []).forEach(g => g.slice(1, -1).replace(/[^XYZWUB]/g, '').split('').forEach(a => axes.add(a)));
-  if (/ALL/i.test(body)) axes.clear();
-  return { models, refs, axes };
+  if (/ALL|以外/i.test(body)) axes.clear();
+  // 軸の書かれていない「○SET」があれば全軸分（例：HCN-6800Ⅱ 5SET(LG)+X軸1台 → 5SETは全軸）
+  body.split(/[,+、]/).forEach(seg => {
+    const m = seg.match(/^(.*?)\d+\s*SET/i); if (!m) return;
+    if (!/[XYZWUB]{1,3}(\d?軸|[前後左右上下]|[A-C]\d|\))/.test(m[1])) axes.clear(), axes.add('*');
+  });
+  axes.delete('*');
+  // 向き：Z軸後 / Y前 / X右 など（軸の文字の直後の 前後左右上下）
+  const dirs = new Set(); (body.match(/[XYZWUB]\d?軸?([前後左右上下])/g) || []).forEach(g => dirs.add(g.slice(-1)));
+  if (/以外/.test(body)) dirs.clear();
+  return { models, refs, axes, dirs };
 }
 function twEvName(ev) { const kid = ev.kids && ev.kids[0]; return kid ? kid.name : ev.label; }
 function twEvOt(ev) { const kid = ev.kids && ev.kids[0]; return (kid ? kid.ot : ev.ot) || ''; }
@@ -18915,11 +18959,14 @@ function twMatch(text, evs) {
   if (!keys.length) return [];
   let hit = evs.filter(ev => {
     const name = twEvName(ev); const mk = twKey(tsModel(name)), nk = twKey(name);
-    return keys.some(wk => mk && (mk === wk || mk.includes(wk) || wk.includes(mk) || nk.includes(wk)));
+    return keys.some(wk => mk && (mk === wk || mk.includes(wk) || wk.includes(mk) || nk.includes(wk) || wk.replace(/(III|II|IV)$/, '') === mk.replace(/(III|II|IV)$/, '')));
   });
   if (!hit.length) return [];
   // 完全に同じ機種名があれば、それを優先（A22 と A22S などの取り違えを防ぐ）
-  const exact = hit.filter(ev => keys.includes(twKey(tsModel(twEvName(ev)))));
+  // ⅡⅢ（II/III）の違いは同じ機種の仲間として扱う（HCN-6800Ⅱ ⇔ HCN-6800）
+  const base = k => k.replace(/(III|II|IV)$/, '');
+  const bkeys = keys.map(base);
+  const exact = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return keys.includes(mk) || bkeys.includes(base(mk)); });
   if (exact.length) hit = exact;
   // OT番号の略記で絞り込み
   if (P.refs.length) {
@@ -18933,12 +18980,24 @@ function twMatch(text, evs) {
   // 軸で絞り込み（品名に軸が書かれているものだけ比べる）
   if (P.axes.size) {
     const byAx = hit.filter(ev => {
-      const n = twEvName(ev).normalize('NFKC').replace(/\([^)]*\)/g, ' ');
+      const raw = twEvName(ev).normalize('NFKC');
+      const n = raw.replace(/\([^)]*\)/g, ' ');
       const na = new Set((n.match(/([XYZWUB])(?=\s*(?:\d?軸|ｼﾞｸ|ジク|[前後左右上下]))/g) || []));
+      (raw.match(/(?:\)|\s)([XYZWUB])(?=\(|\s|$)/g) || []).forEach(g => na.add(g.slice(-1)));   // HCN-6800(273)X(LGM) の X
       if (!na.size) return true;
       return [...na].some(a => P.axes.has(a));
     });
     if (byAx.length) hit = byAx;
+  }
+  // 向きで絞り込み（品名に向きが書かれているものだけ比べる）
+  if (P.dirs && P.dirs.size) {
+    const byDir = hit.filter(ev => {
+      const n = twEvName(ev).normalize('NFKC').replace(/\([^)]*\)/g, ' ');
+      const nd = new Set((n.match(/[XYZWUB]\d?\s*軸?([前後左右上下])/g) || []).map(g => g.slice(-1)));
+      if (!nd.size) return true;
+      return [...nd].some(x => P.dirs.has(x));
+    });
+    if (byDir.length) hit = byDir;
   }
   return hit;
 }
@@ -25275,7 +25334,8 @@ function tsShift(n) {
 }
 // 機種：品名の先頭の語（カッコ書きと軸名は除く）　例）A22 Z軸 HD1側 → A22、HCN-10800(275) Z左 → HCN-10800、E670H(A64)X軸 → E670H
 function tsModel(name) {
-  const w = String(name || '').normalize('NFKC').trim().replace(/\([^)]*\)/g, '').split(/\s+/);
+  // 「HCN-6800(273)X(LGM)」のように ) の直後の軸文字は機種名に含めない
+  const w = String(name || '').normalize('NFKC').trim().replace(/\)[XYZWUB](?=\(|\s|$)/g, ')').replace(/\([^)]*\)/g, '').split(/\s+/);
   // 英字だけの語が続く名前（SPEC OF COVER など）は、その語をまとめて機種とみなす
   if (w[0] && /^[A-Za-z]+$/.test(w[0])) { const a = []; for (const x of w) { if (/^[A-Za-z]+$/.test(x)) a.push(x); else break; } return a.join(' '); }
   let t = w[0] || '';
