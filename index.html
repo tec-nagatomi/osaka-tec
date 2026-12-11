@@ -9428,6 +9428,20 @@ function psShort(c) {
   for (const [k, v] of PS_SHORT) if (s.includes(k)) return v;
   return s.slice(0, 8) || 'その他';
 }
+// 製品マスタを OT番号 → 製品 で引けるようにする。
+//   OT番号欄に「OT-017142,OT-016557」のように複数書いたセット製品は、それぞれのOT番号でもこのセットを引く
+//   （XとYが同じ伝票・同じ注文Noで来る受注を、セットのP番号すべてで数えるため。単体の登録より優先）
+function psIndexPdByOt(pds) {
+  _psPdByOt = new Map();
+  const multi = [];
+  pds.forEach(p => {
+    const raw = String(p.ot_number || '').trim(); if (!raw) return;
+    const ots = raw.split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(x => /^OT-/i.test(x));
+    if (ots.length > 1) multi.push([ots, p]);
+    if (!_psPdByOt.has(raw)) _psPdByOt.set(raw, p);
+  });
+  multi.forEach(([ots, p]) => ots.forEach(o => _psPdByOt.set(o, p)));
+}
 function psYmd(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function psMonday(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 
@@ -9625,7 +9639,7 @@ async function psLoadHist() {
     _psHist = await pnFetchAll(q);
     // 製品名・納入場所は表示中の予定表（受注データ）から補う
     const info = new Map();
-    (_psLast?.rows || []).forEach(r => { const k = (r.order_no || '') + '|' + String(r.ship_date).slice(0, 10); if (!info.has(k)) info.set(k, { name: r.product_name || '', client: psShort(r.client) }); });
+    (_psLast?.rows || []).forEach(r => { const k = (r.order_no || '') + '|' + String(r.ship_date).slice(0, 10); if (!info.has(k)) { const pd = typeof psProductOf === 'function' ? psProductOf(r) : null; info.set(k, { name: (pd && /[,、，]/.test(pd.ot_number || '') ? pd.product_name : '') || r.product_name || '', client: psShort(r.client) }); } });
     _psHist.forEach(h => { const i = info.get((h.order_no || '') + '|' + String(h.ship_date).slice(0, 10)); h._name = h.product_name || i?.name || ''; h._client = (h.client ? psShort(h.client) : '') || i?.client || ''; });
     psRenderHist();
   } catch (e) { body.innerHTML = `<div class="pn-empty" style="color:#dc2626;">製造履歴の取得に失敗しました：${pnEsc(e.message)}</div>`; }
@@ -9708,7 +9722,7 @@ async function psLoad() {
       const pFilter = encodeURIComponent('[{"cat":"P"}]');
       const pds = await pnFetchAll(`productdate?select=ot_number,customer_drawing_no,product_name,parts&parts=cs.${pFilter}`);
       _psPdByOt = new Map();
-      pds.forEach(p => { const k = (p.ot_number || '').trim(); if (k && (!_psPdByOt.has(k))) _psPdByOt.set(k, p); });
+      psIndexPdByOt(pds);
     }
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/panta_ship_plan`, { method: 'POST', headers: sbHeaders(), body: JSON.stringify({ d_from: from, d_to: to }) });
     if (!res.ok) throw new Error('受注データの取得に失敗しました（' + res.status + '）');
@@ -9849,7 +9863,8 @@ function ppRenderOtInfo(pop) {
     <div class="pp-oi-list">${bases.length ? bases.map(b => {
       const r = info.get(b) || {};
       return `<div class="pp-oi-item${info.has(b) ? '' : ' empty'}" data-ot="${b}">
-        <div class="pp-oi-head"><b>${b}</b><span title="${pnEsc(r.product_name || (pop._otNames && pop._otNames.get(b)) || '')}">${pnEsc(r.product_name || (pop._otNames && pop._otNames.get(b)) || '')}</span>
+        ${(() => { const sl = (pop._otSelLines || []).find(l => l.ot === b && l.isSet); pop._hdName = (sl && sl.name) || r.product_name || (pop._otNames && pop._otNames.get(b)) || ''; return ''; })()}
+        <div class="pp-oi-head"><b>${b}</b><span title="${pnEsc(pop._hdName)}">${pnEsc(pop._hdName)}</span>
           ${canEdit ? `<button class="pp-oi-edit" onclick="ppOtInfoEdit('${b}')">編集</button>` : ''}</div>
         <div class="pp-oi-stats">
           <div><small>パンタ個数</small><em class="big">${v(r.panta_count)}</em></div>
@@ -9979,8 +9994,8 @@ async function psEnsureMaps() {
   const pFilter = encodeURIComponent('[{"cat":"P"}]');
   const pds = await pnFetchAll(`productdate?select=ot_number,customer_drawing_no,product_name,parts&parts=cs.${pFilter}`);
   _psPdByOt = new Map(); _psPdByDrawing = new Map();
+  psIndexPdByOt(pds);
   pds.forEach(p => {
-    const k = (p.ot_number || '').trim(); if (k && !_psPdByOt.has(k)) _psPdByOt.set(k, p);
     const d = (p.customer_drawing_no || '').trim();
     if (d) { const cur = _psPdByDrawing.get(d); if (!cur || String(p.ot_number || '') > String(cur.ot_number || '')) _psPdByDrawing.set(d, p); }
   });
@@ -10011,7 +10026,7 @@ async function ppLoadSchedule(pno, pop, el) {
       if (!per) return;
       const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
       const need = Math.round(per * units * 10) / 10;
-      if (need > 0) lines.push({ otFull: pd.ot_number || r.ot_number || '', ot: otBase(pd.ot_number) || otBase(r.ot_number), d: String(r.ship_date).slice(0, 10), need, name: r.product_name || pd.product_name || '', client: psShort(r.client), on: r.order_no || '', units, per, parts: (pd.parts || []).filter(x => x && x.cat === 'P' && x.no), qty: Number(r.quantity) || 0, rows_day: Number(r.rows_day) || 0, rows_total: Number(r.rows_total) || 1 });
+      if (need > 0) lines.push({ otFull: pd.ot_number || r.ot_number || '', ot: otBase(pd.ot_number) || otBase(r.ot_number), d: String(r.ship_date).slice(0, 10), need, name: (/[,、，]/.test(pd.ot_number || '') ? pd.product_name : '') || r.product_name || pd.product_name || '', isSet: /[,、，]/.test(pd.ot_number || ''), client: psShort(r.client), on: r.order_no || '', units, per, parts: (pd.parts || []).filter(x => x && x.cat === 'P' && x.no), qty: Number(r.quantity) || 0, rows_day: Number(r.rows_day) || 0, rows_total: Number(r.rows_total) || 1 });
     });
     lines.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : String(a.on).localeCompare(String(b.on)));
     pop._psLines = lines; pop._psPno = pno;
