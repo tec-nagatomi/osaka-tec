@@ -18999,6 +18999,14 @@ function twMatch(text, evs) {
     });
     if (byDir.length) hit = byDir;
   }
+  // 軸の指定がない（○SET＝全軸）とき：同じ注文No・同じ機種の受注を足す
+  //   例）E04 4SET(LG) → 「HCN-8800(E04)X」と同じ注文No CGDD… の HCN-8800(274) Y・Z前・Z後 も同じセット
+  if (!P.axes.size && !P.refs.length) {
+    const keyOf = ev => (ev.orderno || '') + '|' + twKey(tsModel(twEvName(ev)));
+    const ks = new Set(hit.filter(ev => ev.orderno).map(keyOf));
+    const add = evs.filter(ev => !hit.includes(ev) && ev.orderno && ks.has(keyOf(ev)));
+    if (add.length) hit = hit.concat(add);
+  }
   return hit;
 }
 async function twOnClick(e) {
