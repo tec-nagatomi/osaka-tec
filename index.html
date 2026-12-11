@@ -964,6 +964,40 @@
   /* ---- TOP page ---- */
   .top-main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 20px 24px; max-width: 1200px; }
   .top-main.top-main-simple { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; max-width: 1800px; }
+  #twd-overlay { position:fixed; inset:0; z-index:4800; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; padding:24px; }
+  #twd-overlay.open { display:flex; }
+  .twd-modal { width:min(980px, 100%); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:#f4f8fb; border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,.35); overflow:hidden; }
+  .twd-head { display:flex; align-items:center; gap:16px; padding:16px 18px; background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; }
+  .twd-date { display:flex; flex-direction:column; align-items:center; justify-content:center; width:62px; height:62px; flex:0 0 62px; background:rgba(255,255,255,.18); border-radius:12px; line-height:1.05; }
+  .twd-date b { font-size:20px; font-weight:900; } .twd-date span { font-size:12px; font-weight:700; opacity:.9; }
+  .twd-ttl { flex:1; min-width:0; } .twd-ttl small { font-size:11.5px; opacity:.85; font-weight:700; }
+  .twd-ttl h3 { margin:2px 0 0; font-size:19px; font-weight:900; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twd-stats { display:flex; gap:6px; }
+  .twd-stats div { min-width:52px; text-align:center; background:rgba(255,255,255,.16); border-radius:10px; padding:5px 8px; line-height:1.1; }
+  .twd-stats b { display:block; font-size:20px; font-weight:900; } .twd-stats small { font-size:10.5px; opacity:.9; }
+  .twd-all { height:40px; padding:0 18px; border:none; border-radius:10px; background:#fff; color:#0369a1; font-size:14px; font-weight:900; letter-spacing:.06em; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); white-space:nowrap; }
+  .twd-all:hover { background:#e0f2fe; }
+  .twd-x { width:34px; height:34px; border:none; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
+  .twd-x:hover { background:rgba(255,255,255,.3); }
+  .twd-body { overflow:auto; padding:14px 18px 18px; display:flex; flex-direction:column; gap:12px; }
+  .twd-card { background:#fff; border-radius:12px; border:1px solid #e2e8f0; border-left:5px solid var(--c); padding:12px 14px; }
+  .twd-card-h { display:flex; align-items:flex-start; gap:12px; }
+  .twd-pn { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+  .twd-pn b { font-size:15.5px; font-weight:800; color:#0f172a; } .twd-pn small { font-size:11px; color:#94a3b8; }
+  .twd-ot { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:800; color:#fff; background:var(--c); border-radius:6px; padding:2px 8px; }
+  .twd-cnt { font-size:12px; color:#64748b; white-space:nowrap; } .twd-cnt b { font-size:26px; font-weight:900; color:#0f172a; margin-right:2px; }
+  .twd-card-all { align-self:center; height:34px; padding:0 14px; border:none; border-radius:9px; background:#0369a1; color:#fff; font-size:13px; font-weight:900; letter-spacing:.04em; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(3,105,161,.25); }
+  .twd-card-all:hover { background:#075985; }
+  .twd-orders { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
+  .twd-orders span { font-size:11.5px; color:#475569; background:#f1f5f9; border-radius:6px; padding:2px 8px; } .twd-orders b { font-family:ui-monospace,Consolas,monospace; color:#0f172a; }
+  .twd-units { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  .twd-unit { display:flex; align-items:center; gap:8px; border:1px solid #e2e8f0; border-radius:10px; padding:7px 8px 7px 10px; background:#fbfdff; }
+  .twd-unit:hover { border-color:#7dd3fc; background:#f0f9ff; }
+  .twd-seal { flex:1; line-height:1.15; } .twd-seal small { display:block; font-size:9.5px; color:#94a3b8; font-weight:700; }
+  .twd-seal b { font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:800; color:#0f172a; letter-spacing:.03em; }
+  .twd-done { height:30px; padding:0 10px; border:none; border-radius:8px; background:#0ea5e9; color:#fff; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .twd-done:hover { background:#0284c7; }
+  #tw-hl { position:absolute; display:none; pointer-events:none; z-index:3; border-radius:3px; background:rgba(56,189,248,.18); box-shadow:0 0 0 1.5px #0ea5e9; }
   #tw-pop { position:fixed; z-index:5000; width:420px; max-height:60vh; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,.22); padding:10px 12px; font-size:12px; }
   #tw-pop .tw-head { display:flex; align-items:flex-start; gap:6px; color:#475569; line-height:1.5; }
   #tw-pop .tw-head b { color:#0f172a; } #tw-pop .tw-head button { margin-left:auto; border:none; background:none; font-size:16px; color:#94a3b8; cursor:pointer; }
@@ -18789,6 +18823,9 @@ async function twHitBuild(page, vp, cv, dpr) {
     else if (run) { lines.push((run[0] + run[1]) / 2 / dpr); run = null; }
   }
   TWHIT.lines = lines;
+  // 週間予定の期間の受注データを先に読んでおく（クリックしてすぐ開けるように）
+  const ks = dates.map(d => d.key).sort();
+  tsEnsureJyuchu(ks[0], ks[ks.length - 1]).catch(() => {});
 }
 // クリック位置の日付：上下の区切り線の間にある日付ラベル（なければ一番近いラベル）
 function twDateAt(y) {
@@ -18799,55 +18836,128 @@ function twDateAt(y) {
   const pool = inCell.length ? inCell : D;
   return pool.reduce((a, d) => Math.abs(d.cy - y) < Math.abs(a.cy - y) ? d : a).key;
 }
-// クリック位置の語（同じ行の文字を左から並べ、空白で区切る）
-function twWordAt(x, y) {
+// クリック位置の品目：同じ行の文字を左から並べ、広い隙間（品目と品目の間）で区切る
+//   例）「HCN-10800 Z軸左1台」「2SP-2500H 1SET,1500H 1SET」をそれぞれ1つの品目として扱う
+function twItemAt(x, y) {
   const row = TWHIT.items.filter(it => y >= it.y - 2 && y <= it.y + it.h + 2 && it.x > TWHIT.colX + 4);
   if (!row.length) return null;
   row.sort((a, b) => a.x - b.x);
-  const chars = []; let last = null;
+  const items = []; let cur = null;
+  const push = () => { if (cur && cur.t.trim()) { cur.t = cur.t.trim(); items.push(cur); } cur = null; };
   row.forEach(it => {
+    const gap = cur ? it.x - cur.x1 : 0;
+    if (cur && gap > Math.max(6, it.h * 0.62)) push();
+    // 1つの文字列の中に全角空白・連続空白があれば、そこでも区切る
     const cw = it.w / Math.max(1, it.str.length);
-    if (last && it.x - last > Math.max(3, it.h * 0.35)) chars.push({ c: ' ', x0: last, x1: it.x });
-    [...it.str].forEach((c, i) => chars.push({ c, x0: it.x + i * cw, x1: it.x + (i + 1) * cw }));
-    last = it.x + it.w;
+    let pos = 0;
+    // 1つの文字列に品目が続けて入っているとき（「…1SET(712①/3①) 30K X軸後1台」）は、
+    //   「台・SET・本・)」の後ろの空白＋機種名らしい語の前で区切る（文字数は変えない）
+    const str = it.str.replace(/(台|SET|本|\)|一連) (?=(旧)?[A-Za-z0-9][A-Za-z0-9\-\/]*[A-Za-z])(?![XYZWUB][A-C]?\d*(台|SET|本|軸|[前後左右上下]))/g, '$1\u3000');
+    str.split(/(\s{2,}|\u3000+)/).forEach(part => {
+      const x0 = it.x + pos * cw, x1 = it.x + (pos + part.length) * cw; pos += part.length;
+      if (/^(\s{2,}|　+)$/.test(part)) { push(); return; }
+      if (!part) return;
+      if (!cur) cur = { t: '', x0, x1, y: it.y, h: it.h };
+      if (cur.t && gap > 1.5 && !/\s$/.test(cur.t) && part === str) cur.t += ' ';
+      cur.t += part; cur.x1 = x1;
+    });
   });
-  const words = []; let cur = null;
-  chars.forEach(ch => {
-    if (/\s|\u3000/.test(ch.c)) { if (cur) { words.push(cur); cur = null; } return; }
-    if (!cur) cur = { t: '', x0: ch.x0, x1: ch.x1 };
-    cur.t += ch.c; cur.x1 = ch.x1;
-  });
-  if (cur) words.push(cur);
-  const hit = words.find(w => x >= w.x0 - 2 && x <= w.x1 + 2);
-  return hit ? hit.t : null;
+  push();
+  return items.find(w => x >= w.x0 - 3 && x <= w.x1 + 3) || null;
 }
+function twWordAt(x, y) { const it = twItemAt(x, y); return it ? it.t : null; }
 function twKey(s) { return String(s || '').normalize('NFKC').toUpperCase().replace(/[\s\-‐－ー]/g, ''); }
-function twMatch(word, evs) {
-  const w = String(word || '').normalize('NFKC').replace(/^旧/, '');
-  const lead = (w.match(/^[A-Za-z0-9\-\/ⅡⅢⅣ\.]+/) || [''])[0].replace(/[\-\/\.]+$/, '');
-  const wk = twKey(lead);
-  if (wk.length < 2 || !(/\d/.test(wk) || wk.length >= 4)) return [];
-  return evs.filter(ev => {
-    const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label;
-    const mk = twKey(tsModel(name));
-    return mk && (mk.includes(wk) || wk.includes(mk) || twKey(name).includes(wk));
+const TW_CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+// 品目の読み取り：機種（「,」「+」の後ろの別機種も）・軸・OT番号の略記
+//   例）2SP-2500H 1SET,1500H 1SET → 機種 2SP-2500H / 2SP-1500H
+//       A22(326①)8台,(327)8台 → 機種 A22・OT 326①,327
+//       MVR25HX X軸1SET(712①/3①) → 機種 MVR25HX・軸 X・OT 712①,713①
+function twParse(text) {
+  // ①などの丸数字は残したまま全角→半角にする（NFKCだと①が1になってしまうため）
+  const t = String(text || '').replace(/[^①-⑳]+/g, m => m.normalize('NFKC')).replace(/^旧/, '').trim();
+  const lead = s => {
+    let k = ((s.match(/^[A-Za-z0-9][A-Za-z0-9\-\/\.]*/) || [''])[0]);
+    if (/^[XYZWUB]軸/.test(s.slice(k.length - 1))) k = k.slice(0, -1);          // VM-53RIIX軸 → VM-53RII
+    return k.replace(/(ALL)?\d*SET$/i, '').replace(/[\-\/\.]+$/, '');        // TEX-2500ALL1SET → TEX-2500
+  };
+  const models = []; const m0 = lead(t); if (m0) models.push(m0);
+  t.split(/[,+、]/).slice(1).forEach(part => {
+    const p = part.trim().replace(/^旧/, '');
+    // 「1SET」「2台」「XB2台」「Y後6台」「W軸1SET」などは機種ではない
+    if (/^\d+(SET|台|本|PC)/i.test(p) || /^[XYZWUB][A-C]?\d*(台|SET|本|軸|[前後左右上下])/i.test(p) || /^\(/.test(p)) return;
+    const tok = lead(p).replace(/\d+(台|本|PC)?$/i, m => /[A-Za-z]/.test(lead(p).slice(0, -m.length)) && !/\d/.test(lead(p).slice(0, -m.length)) ? '' : m);
+    if (!tok || tok.length < 2 || !/[A-Za-z]/.test(tok)) return;
+    if (m0 && m0.includes('-') && !tok.includes('-')) models.push(m0.slice(0, m0.lastIndexOf('-') + 1) + tok);
+    else models.push(tok);
   });
+  // OT番号の略記 (326①) (712①/3①) (7083) (451②/2)
+  const refs = [];
+  (t.match(/\((\d{3,4}[①-⑳]?)(?:\/(\d{1,4}[①-⑳]?))*\)/g) || []).forEach(g => {
+    const parts = g.slice(1, -1).split('/');
+    const f = parts[0].match(/^(\d+)([①-⑳]?)$/); if (!f) return;
+    refs.push({ d: f[1], c: f[2] });
+    parts.slice(1).forEach(q => { const m = q.match(/^(\d+)([①-⑳]?)$/); if (!m) return; refs.push({ d: f[1].slice(0, Math.max(0, f[1].length - m[1].length)) + m[1], c: m[2] || f[2] }); });
+  });
+  // 軸：X軸 / Y後 / Z左 / (XY) / XA
+  const axes = new Set();
+  const body = t.slice(m0.length);
+  (body.match(/[XYZWUB]{1,3}(?=\d?軸)/g) || []).forEach(g => g.split('').forEach(a => axes.add(a)));        // X軸 / XY軸 / B軸
+  (body.match(/[XYZWU](?=[前後左右上下]|[A-C](?![A-Za-z])|\d|\s|$)/g) || []).forEach(a => axes.add(a));     // Y後 / Z左 / XA2台
+  (body.match(/\(([XYZWUB]{1,4})[^)]*\)/g) || []).forEach(g => g.slice(1, -1).replace(/[^XYZWUB]/g, '').split('').forEach(a => axes.add(a)));
+  if (/ALL/i.test(body)) axes.clear();
+  return { models, refs, axes };
 }
-function twOnClick(e) {
+function twEvName(ev) { const kid = ev.kids && ev.kids[0]; return kid ? kid.name : ev.label; }
+function twEvOt(ev) { const kid = ev.kids && ev.kids[0]; return (kid ? kid.ot : ev.ot) || ''; }
+function twMatch(text, evs) {
+  const P = twParse(text);
+  const keys = P.models.map(twKey).filter(k => k.length >= 2 && (/\d/.test(k) || k.length >= 4));
+  if (!keys.length) return [];
+  let hit = evs.filter(ev => {
+    const name = twEvName(ev); const mk = twKey(tsModel(name)), nk = twKey(name);
+    return keys.some(wk => mk && (mk === wk || mk.includes(wk) || wk.includes(mk) || nk.includes(wk)));
+  });
+  if (!hit.length) return [];
+  // 完全に同じ機種名があれば、それを優先（A22 と A22S などの取り違えを防ぐ）
+  const exact = hit.filter(ev => keys.includes(twKey(tsModel(twEvName(ev)))));
+  if (exact.length) hit = exact;
+  // OT番号の略記で絞り込み
+  if (P.refs.length) {
+    const byRef = hit.filter(ev => {
+      const m = twEvOt(ev).normalize('NFKC').match(/OT-?(\d+)(?:-(\d+))?/i); if (!m) return false;
+      const c = m[2] ? TW_CIRC[+m[2] - 1] || '' : '';
+      return P.refs.some(r => m[1].endsWith(r.d) && (!r.c || r.c === c));
+    });
+    if (byRef.length) hit = byRef;
+  }
+  // 軸で絞り込み（品名に軸が書かれているものだけ比べる）
+  if (P.axes.size) {
+    const byAx = hit.filter(ev => {
+      const n = twEvName(ev).normalize('NFKC').replace(/\([^)]*\)/g, ' ');
+      const na = new Set((n.match(/([XYZWUB])(?=\s*(?:\d?軸|ｼﾞｸ|ジク|[前後左右上下]))/g) || []));
+      if (!na.size) return true;
+      return [...na].some(a => P.axes.has(a));
+    });
+    if (byAx.length) hit = byAx;
+  }
+  return hit;
+}
+async function twOnClick(e) {
   if (TOPWEEK.markerOn) return;
   const st = document.getElementById('topweek-stage'); const r = st.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
   const word = twWordAt(x, y); if (!word) return;
   const key = twDateAt(y); if (!key) return;
-  const evs = (typeof calShipEvents !== 'undefined' && calShipEvents[key]) || [];
+  try { const d0 = new Date(key + 'T00:00:00'), d1 = new Date(d0); d0.setDate(d0.getDate() - 3); d1.setDate(d1.getDate() + 3); await tsEnsureJyuchu(psYmd(d0), psYmd(d1)); } catch (err) { console.warn(err); }
+  const evs = tsEventsOf(key);
   const hit = twMatch(word, evs);
-  if (hit.length) { twClosePop(); openCalDayModal(key, hit, { ship: true, title: word }); document.querySelectorAll('#cal-day-overlay .cdm-tg').forEach(b => { if (!b.closest('tr')?.classList.contains('kids-open')) cdmToggleKids(b); }); return; }
+  if (hit.length) { twClosePop(); twdOpen(key, hit, word); return; }
   // 見つからないとき：前後3日の同じ機種と、その日の品目の一覧から選ぶ
   const near = [];
   for (let k = -3; k <= 3; k++) {
     if (!k) continue;
     const d = new Date(key + 'T00:00:00'); d.setDate(d.getDate() + k);
-    const kk = psYmd(d); const h = twMatch(word, calShipEvents[kk] || []);
+    const kk = psYmd(d); const h = twMatch(word, tsEventsOf(kk));
     if (h.length) near.push({ key: kk, evs: h });
   }
   twShowPop(e.clientX, e.clientY, key, word, evs, near);
@@ -18875,19 +18985,22 @@ function twShowPop(cx, cy, key, word, evs, near) {
 }
 function twPick(i) {
   const c = (window._twSel || [])[i]; if (!c) return;
-  twClosePop(); openCalDayModal(c.key, c.evs, { ship: true, title: c.title });
-  document.querySelectorAll('#cal-day-overlay .cdm-tg').forEach(b => { if (!b.closest('tr')?.classList.contains('kids-open')) cdmToggleKids(b); });
+  twClosePop(); twdOpen(c.key, c.evs, c.title);
 }
 function twOnMove(e) {
   if (TOPWEEK.markerOn) return;
   const st = document.getElementById('topweek-stage'); const r = st.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
-  const over = TWHIT.items.some(it => it.x > TWHIT.colX + 4 && x >= it.x - 2 && x <= it.x + it.w + 2 && y >= it.y - 2 && y <= it.y + it.h + 2);
-  st.style.cursor = over ? 'pointer' : 'default';
+  const it = twItemAt(x, y);
+  st.style.cursor = it ? 'pointer' : 'default';
+  let hl = document.getElementById('tw-hl');
+  if (!hl) { hl = document.createElement('div'); hl.id = 'tw-hl'; st.appendChild(hl); }
+  if (it) { Object.assign(hl.style, { display: 'block', left: (it.x0 - 2) + 'px', top: (it.y - 1) + 'px', width: (it.x1 - it.x0 + 4) + 'px', height: (it.h + 3) + 'px' }); hl.title = it.t; }
+  else hl.style.display = 'none';
 }
 document.addEventListener('DOMContentLoaded', () => {
   const st = document.getElementById('topweek-stage');
-  if (st) { st.addEventListener('click', twOnClick); st.addEventListener('mousemove', twOnMove); }
+  if (st) { st.addEventListener('click', twOnClick); st.addEventListener('mousemove', twOnMove); st.addEventListener('mouseleave', () => { const h = document.getElementById('tw-hl'); if (h) h.style.display = 'none'; }); }
 });
 
 function _topweekRedrawMarks() {
@@ -25113,6 +25226,39 @@ async function loadCalendarEvents() {
 // ==================== TOP：出荷予定表（受注データ・週間予定と同じ形） ====================
 let calShipEvents = {};
 let _tsStart = null;   // 表示開始の月曜日
+// 受注データ（jyuchu_data：出荷作業の「受注データ取込」で入る受注データ.xlsm）から出荷日ごとのイベントを作る。
+//   受注管理に注文書を登録していない受注も含むので、TEC週間予定の品目はこちらで照らし合わせる
+let calJyuchuEvents = {};          // 'YYYY-MM-DD' → [イベント]
+const _tsJyLoaded = new Set();     // 取得済みの日付
+let _tsJyBusy = null;
+async function tsEnsureJyuchu(from, to) {
+  const need = []; for (let d = new Date(from + 'T00:00:00'); psYmd(d) <= to; d.setDate(d.getDate() + 1)) { const k = psYmd(d); if (!_tsJyLoaded.has(k)) need.push(k); }
+  if (!need.length) return false;
+  if (_tsJyBusy) { await _tsJyBusy; return tsEnsureJyuchu(from, to); }
+  _tsJyBusy = (async () => {
+    const f = need[0], t = need[need.length - 1];
+    const rows = await pnFetchAll(`jyuchu_data?select=id,seal_no,client,product_name,drawing_no,ot_number,category,order_no,ship_date&ship_date=gte.${f}&ship_date=lte.${t}&order=ship_date.asc,id.asc`);
+    const needSet = new Set(need);
+    need.forEach(k => { _tsJyLoaded.add(k); calJyuchuEvents[k] = []; });
+    // 受注管理に登録済みの受注（注文No＋客先図番）があれば、その受注詳細を開けるようにつなぐ
+    const ordKey = new Map(); (typeof allOrders !== 'undefined' ? allOrders : []).forEach(o => { if (o.orderno) ordKey.set(o.orderno + '|' + (o.drawingno || ''), o.id); });
+    const synth = new Map(); let nid = -1;
+    rows.forEach(r => {
+      const k = String(r.ship_date).slice(0, 10); if (!needSet.has(k)) return;   // 取得済みの日は二重に入れない
+      const okey = (r.order_no || '') + '|' + (r.drawing_no || '');
+      let oid = ordKey.get(okey);
+      if (oid == null) { if (!synth.has(okey + '|' + r.ot_number)) synth.set(okey + '|' + r.ot_number, nid--); oid = synth.get(okey + '|' + r.ot_number); }
+      const name = r.product_name || r.drawing_no || '(不明)', ot = r.ot_number || '';
+      const seal = /^9{3}$/.test(String(r.seal_no || '')) ? '' : String(r.seal_no || '');   // 999＝シールなし（パーツ）
+      calJyuchuEvents[k].push({ label: name, shortLabel: name.length > 8 ? name.slice(0, 8) + '…' : name, drawingno: r.drawing_no || '', orderno: r.order_no || '', sealno: seal, order_id: oid,
+        client: r.client || '', ot, cat: r.category === 'パーツのみ' ? 'パーツ' : 'カバー', childOts: [ot || '-'], kids: [{ id: 'j' + r.id, seal: seal, delivery: k, name, ot: ot || '-' }], src: 'jyuchu' });
+    });
+  })();
+  try { await _tsJyBusy; } finally { _tsJyBusy = null; }
+  return true;
+}
+// その日の出荷予定：受注データを優先し、無い日は受注管理（注文書登録分）を使う
+function tsEventsOf(key) { const j = calJyuchuEvents[key]; return (j && j.length) ? j : ((typeof calShipEvents !== 'undefined' && calShipEvents[key]) || []); }
 function tsSetView(v) {
   const data = v === 'data';
   try { localStorage.setItem('ts_view', v); } catch (e) {}
@@ -25150,6 +25296,7 @@ function tsRender() {
   if (!_tsStart) _tsStart = psMonday(new Date());
   const days = []; for (let i = 0; i < 21; i++) { const d = new Date(_tsStart.getTime() + i * 86400000); if (d.getDay() !== 0) days.push(d); }
   const from = psYmd(days[0]), to = psYmd(days[days.length - 1]);
+  tsEnsureJyuchu(from, to).then(ch => { if (ch) tsRender(); }).catch(e => console.warn('[出荷予定表] 受注データの取得に失敗', e));
   const rg = document.getElementById('ts-range'); if (rg) rg.textContent = `${from.slice(5).replace('-', '/')}〜${to.slice(5).replace('-', '/')}`;
   const qs = (document.getElementById('ts-q')?.value || '').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
   const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -25157,7 +25304,7 @@ function tsRender() {
   let anyData = false, html = '';
   window._tsChips = [];
   days.forEach((d, di) => {
-    const key = psYmd(d); const evs = calShipEvents[key] || [];
+    const key = psYmd(d); const evs = tsEventsOf(key);
     // 販売先 → 機種 → OT番号
     const byCl = new Map();
     evs.forEach(ev => {
@@ -25196,9 +25343,76 @@ function tsRender() {
 }
 function tsOpen(i) {
   const c = (window._tsChips || [])[i]; if (!c) return;
-  openCalDayModal(c.key, c.evs, { ship: true, title: c.title });
-  // TOPから開いたときは子データ（シールNo・検査表）を最初から展開
-  document.querySelectorAll('#cal-day-overlay .cdm-tg').forEach(b => { if (!b.closest('tr')?.classList.contains('kids-open')) cdmToggleKids(b); });
+  twdOpen(c.key, c.evs, c.title);
+}
+// ==================== TOP 週間予定：品目の明細（製作完了用） ====================
+//   OT番号（製品）ごとのカードに、シールNoを1台ずつ並べる。各台に「製作完了」、全体に「まとめて完了」
+function twdOpen(key, evs, title) {
+  let ov = document.getElementById('twd-overlay');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'twd-overlay';
+    ov.addEventListener('click', e => { if (e.target === ov) twdClose(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('open')) twdClose(); });
+    document.body.appendChild(ov);
+  }
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const WD = '日月火水木金土'; const d = new Date(key + 'T00:00:00');
+  // OT番号ごとにまとめる
+  const g = new Map();
+  evs.forEach(ev => {
+    const kid = ev.kids && ev.kids[0];
+    const ot = (kid ? kid.ot : ev.ot) || '-', name = kid ? kid.name : ev.label;
+    if (!g.has(ot)) g.set(ot, { ot, name, client: psShort(ev.client), dno: ev.drawingno || '', orders: new Map(), units: [] });
+    const x = g.get(ot);
+    x.orders.set(ev.orderno || '—', (x.orders.get(ev.orderno || '—') || 0) + 1);
+    x.units.push({ seal: (kid ? kid.seal : ev.sealno) || '', orderno: ev.orderno || '', id: kid ? kid.id : '' });
+  });
+  const groups = [...g.values()].sort((a, b) => a.ot < b.ot ? -1 : 1);
+  groups.forEach(x => x.units.sort((a, b) => (parseInt(a.seal) || Infinity) - (parseInt(b.seal) || Infinity)));
+  const total = groups.reduce((a, x) => a + x.units.length, 0);
+  const nOrders = new Set(evs.map(e => e.orderno)).size;
+  const clients = [...new Set(groups.map(x => x.client))].join('・');
+  window._twdUnits = []; window._twdGroups = groups;
+  ov.innerHTML = `<div class="twd-modal" role="dialog" aria-modal="true">
+    <div class="twd-head">
+      <div class="twd-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WD[d.getDay()]}</span></div>
+      <div class="twd-ttl"><small>${esc(clients)}　出荷予定</small><h3>${esc(title || '')}</h3></div>
+      <div class="twd-stats"><div><b>${groups.length}</b><small>品目</small></div><div><b>${total}</b><small>台</small></div><div><b>${nOrders}</b><small>受注</small></div></div>
+      <button type="button" class="twd-all" onclick="twdDoneAll()" title="この画面の全品目・全台">すべて完了</button>
+      <button type="button" class="twd-x" onclick="twdClose()" aria-label="閉じる">×</button>
+    </div>
+    <div class="twd-body">${groups.map((x, gi) => `
+      <section class="twd-card" style="--c:${['#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#ec4899', '#84cc16'][gi % 6]}">
+        <div class="twd-card-h">
+          <div class="twd-pn"><span class="twd-ot">${esc(x.ot)}</span><b>${esc(x.name)}</b>${x.dno ? `<small>客先図番 ${esc(x.dno)}</small>` : ''}</div>
+          <div class="twd-cnt"><b>${x.units.length}</b>台</div>
+          <button type="button" class="twd-card-all" onclick="twdDoneGroup(${gi}, this)">まとめて完了</button>
+        </div>
+        <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
+        <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, key }) - 1; return `
+          <div class="twd-unit" data-i="${i}">
+            <div class="twd-seal"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
+            <button type="button" class="twd-done" onclick="twdDone(${i}, this)">製作完了</button>
+          </div>`; }).join('')}</div>
+      </section>`).join('')}
+    </div>
+  </div>`;
+  ov.classList.add('open'); document.body.style.overflow = 'hidden';
+}
+function twdClose() { const ov = document.getElementById('twd-overlay'); if (ov) ov.classList.remove('open'); document.body.style.overflow = ''; }
+// 製作完了・まとめて完了：機能はあとで設定（いまはボタンだけ）
+function twdDone(i, btn) {
+  const u = (window._twdUnits || [])[i]; if (!u) return;
+  puToast(`製作完了（${u.ot}　シールNo ${u.seal || '—'}）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
+}
+// カードごとの「まとめて完了」（そのOT番号の全台）
+function twdDoneGroup(gi, btn) {
+  const x = (window._twdGroups || [])[gi]; if (!x) return;
+  puToast(`まとめて完了（${x.ot}　${x.units.length}台）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
+}
+function twdDoneAll() {
+  const n = (window._twdUnits || []).length;
+  puToast(`すべて完了（${n}台）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
 }
 document.addEventListener('DOMContentLoaded', () => { try { if (localStorage.getItem('ts_view') === 'data') tsSetView('data'); } catch (e) {} });
 
@@ -25588,6 +25802,7 @@ async function dmFillInspectionFiles(ots, elId = 'dm-inspection-files') {
 
 // 一覧から受注詳細を開く：一覧は閉じずに隠しておき、受注詳細を閉じたら元の一覧（スクロール位置・切り替え状態もそのまま）に戻る
 function cdmOpenOrder(orderId) {
+  if (typeof orderId === 'number' && orderId < 0) { if (typeof puToast === 'function') { puToast('この受注は受注管理に未登録です（受注データのみ）', '#64748b'); document.body.lastElementChild.style.zIndex = 9000; } return; }
   const ov = document.getElementById('cal-day-overlay');
   if (ov) ov.classList.remove('open');
   window._cdmReturn = true;
