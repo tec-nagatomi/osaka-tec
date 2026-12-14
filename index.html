@@ -19112,6 +19112,10 @@ function twParse(text) {
 }
 function twEvName(ev) { const kid = ev.kids && ev.kids[0]; return kid ? kid.name : ev.label; }
 function twEvOt(ev) { const kid = ev.kids && ev.kids[0]; return (kid ? kid.ot : ev.ot) || ''; }
+// 週間予定の「○○ nSET」に、別機種の品目も含めるもの（set＝略記の照合キー、re＝含める品名）
+const TW_SET_EXTRA = [
+  { set: twKey('5R-5'), re: /^5R-?6\s*W\s*軸/i },   // 5R-5 のセットに 5R-6 W軸（左側 1500 など）が入る
+];
 function twMatch(text, evs) {
   const P = twParse(text);
   const rawKeys = P.models.map(twKey).filter(k => k.length >= 2);
@@ -19183,6 +19187,15 @@ function twMatch(text, evs) {
     const ks = new Set(hit.filter(ev => ev.orderno).map(keyOf));
     const add = evs.filter(ev => !hit.includes(ev) && ev.orderno && ks.has(keyOf(ev)));
     if (add.length) hit = hit.concat(add);
+  }
+  // セットに別機種の部品が入るもの（TW_SET_EXTRA）：同じ日の該当品目もセットの内訳として足す
+  //   例）5R-5 3SET → 5R-6 W軸左側 1500 も含む
+  if (!P.axes.size && /SET/i.test(String(text).normalize('NFKC'))) {
+    TW_SET_EXTRA.forEach(x => {
+      if (!keys.some(k => k === x.set)) return;
+      const add = evs.filter(ev => !hit.includes(ev) && x.re.test(twEvName(ev).normalize('NFKC')));
+      if (add.length) hit = hit.concat(add);
+    });
   }
   // 「E04」「E03」のように、品名のカッコ内の型式コードで当たったセット：
   //   同じ日・同じ機種（HCN-8800 など）の他の軸も、セット数（4SET なら各OT 4台）までセットの内訳として足す
@@ -22507,6 +22520,7 @@ function gotoPage(p) {
 
 // ==================== LOGIN ====================
 function doLogout() {
+  try { sessionStorage.removeItem('tec_login'); sessionStorage.removeItem('tec_page'); } catch (e) {}
   // ヘッダーのユーザー情報をリセット
   const avatarEl = document.querySelector('.avatar');
   if (avatarEl) avatarEl.textContent = 'OT';
@@ -22528,18 +22542,24 @@ function doLogout() {
 }
 
 const SUPABASE_URL_LOGIN = 'https://qmyvsuhuoikimwktfufb.supabase.co';
+// リロード時：同じタブでログイン済みなら、ログイン画面を出さずに入り直す
+window.addEventListener('load', () => { let id = ''; try { id = sessionStorage.getItem('tec_login') || ''; } catch (e) {} if (id) doLogin(id); });
+// 開いているページを覚える（リロード後に戻すため）
+document.addEventListener('click', ev => { const el = ev.target.closest && ev.target.closest('[data-page]'); if (el) { try { sessionStorage.setItem('tec_page', el.getAttribute('data-page')); } catch (e) {} } }, true);
 const SUPABASE_KEY_LOGIN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFteXZzdWh1b2lraW13a3RmdWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNTQ3NDcsImV4cCI6MjA5NTgzMDc0N30.6NE3RDRS91gahTH1cP2dgjd0sQ7ku_7e28Jk9vPc7go';
 
-async function doLogin() {
-  const userid  = document.getElementById('login-userid').value.trim();
-  const password = document.getElementById('login-password').value;
+// restoreId：リロード時の自動ログイン（同じタブで前にログインしたユーザーID。sessionStorage に保存）
+async function doLogin(restoreId) {
+  const restoring = typeof restoreId === 'string' && restoreId !== '';
+  const userid  = restoring ? restoreId : document.getElementById('login-userid').value.trim();
+  const password = restoring ? null : document.getElementById('login-password').value;
   const btn    = document.getElementById('login-btn');
   const errBox = document.getElementById('login-error');
   const errMsg = document.getElementById('login-error-msg');
 
   errBox.classList.remove('show');
 
-  if (!userid || !password) {
+  if (!restoring && (!userid || !password)) {
     errMsg.textContent = 'ユーザーIDとパスワードを入力してください';
     errBox.classList.add('show');
     return;
@@ -22561,7 +22581,8 @@ async function doLogin() {
     if (!res.ok) throw new Error('通信エラー (HTTP ' + res.status + ')');
     const rows = await res.json();
 
-    if (rows.length === 0 || rows[0].password !== password) {
+    if (rows.length === 0 || (!restoring && rows[0].password !== password)) {
+      if (restoring) { try { sessionStorage.removeItem('tec_login'); } catch (e) {} btn.disabled = false; btn.textContent = 'ログイン'; return; }
       errMsg.textContent = 'ユーザーIDまたはパスワードが正しくありません';
       errBox.classList.add('show');
       btn.disabled = false;
@@ -22572,6 +22593,7 @@ async function doLogin() {
     // ---- ログイン成功 ----
     const user = rows[0];
     currentUser = user;  // グローバルに保存
+    try { sessionStorage.setItem('tec_login', user.userid); } catch (e) {}   // リロードしてもログインしたままにする
     document.getElementById('login-screen').classList.add('hidden');
 
     // ヘッダーのアバター・ユーザー名を更新（ログイン名優先、無ければID）
@@ -22593,8 +22615,11 @@ async function doLogin() {
     puStartAutoRefresh();
     // 許可されたユーザー以外は発注管理のみ利用可能にする
     applyAccessRestriction();
+    // リロード前に開いていたページに戻す
+    if (restoring) { try { const pg = sessionStorage.getItem('tec_page'); const el = pg && document.querySelector(`[data-page="${pg}"]`); if (el && pg !== 'top' && el.offsetParent !== null) el.click(); } catch (e) {} }
 
   } catch (e) {
+    if (restoring) { btn.disabled = false; btn.textContent = 'ログイン'; return; }
     let msg = e.message;
     if (msg === 'Failed to fetch' || msg.includes('fetch')) {
       if (location.protocol === 'file:') {
