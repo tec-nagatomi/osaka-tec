@@ -991,12 +991,21 @@
   .twd-cnt { font-size:12px; color:#64748b; white-space:nowrap; } .twd-cnt b { font-size:26px; font-weight:900; color:#0f172a; margin-right:2px; }
   .twd-card-all { align-self:center; height:34px; padding:0 14px; border:none; border-radius:9px; background:#0369a1; color:#fff; font-size:13px; font-weight:900; letter-spacing:.04em; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(3,105,161,.25); }
   .twd-card-all:hover { background:#075985; }
+  .twd-docs { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; }
+  .twd-doc { display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 12px 0 9px; border-radius:999px; font-size:12px; font-weight:800; text-decoration:none; border:1px solid; transition:transform .12s, box-shadow .12s, background .12s; }
+  .twd-doc svg { width:15px; height:15px; }
+  .twd-doc:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(15,23,42,.12); }
+  .twd-doc.ap { color:#047857; background:#ecfdf5; border-color:#a7f3d0; } .twd-doc.ap:hover { background:#d1fae5; }
+  .twd-doc.dw { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; } .twd-doc.dw:hover { background:#dbeafe; }
+  .twd-doc.cp { color:#b45309; background:#fffbeb; border-color:#fde68a; } .twd-doc.cp:hover { background:#fef3c7; }
+  .twd-doc.ch { color:#6d28d9; background:#f5f3ff; border-color:#ddd6fe; } .twd-doc.ch:hover { background:#ede9fe; }
   .twd-orders { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
   .twd-orders span { font-size:11.5px; color:#475569; background:#f1f5f9; border-radius:6px; padding:2px 8px; } .twd-orders b { font-family:ui-monospace,Consolas,monospace; color:#0f172a; }
   .twd-units { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
   .twd-unit { display:flex; align-items:center; gap:8px; border:1px solid #e2e8f0; border-radius:10px; padding:7px 8px 7px 10px; background:#fbfdff; }
   .twd-unit:hover { border-color:#7dd3fc; background:#f0f9ff; }
-  .twd-seal { flex:1; line-height:1.15; } .twd-seal small { display:block; font-size:9.5px; color:#94a3b8; font-weight:700; }
+  .twd-seal { flex:1; line-height:1.15; cursor:pointer; border-radius:6px; padding:2px 4px; margin:-2px -4px; }
+  .twd-seal:hover { background:#e0f2fe; } .twd-seal:hover b { color:#0369a1; text-decoration:underline; } .twd-seal small { display:block; font-size:9.5px; color:#94a3b8; font-weight:700; }
   .twd-seal b { font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:800; color:#0f172a; letter-spacing:.03em; }
   .twd-done { height:30px; padding:0 10px; border:none; border-radius:8px; background:#0ea5e9; color:#fff; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .twd-done:hover { background:#0284c7; }
@@ -1033,6 +1042,71 @@
   .ts-none { color:#cbd5e1; }
   .ts-empty { padding:30px; text-align:center; color:#94a3b8; font-size:13px; }
   .cdm-ts-title { color:#0369a1; }
+  /* ===== TOP 再デザイン ===== */
+  #page-top .tp { max-width:1800px; margin:0 auto; padding:14px 24px 14px; box-sizing:border-box; display:flex; flex-direction:column; min-height:0; }
+  #page-top .tp > .tp-grid { flex:1; min-height:0; }
+  #page-top .tp-week { display:flex; flex-direction:column; min-height:0; box-sizing:border-box; overflow:hidden; }
+  #page-top .tp-week > #topweek-wrap, #page-top .tp-week > #ts-wrap { flex:1; min-height:0 !important; max-height:none !important; }
+  #page-top .tp-grid { grid-template-rows:minmax(0,1fr); }
+  #page-top .tp-hero { display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:18px 22px; margin-bottom:16px; border-radius:16px; color:#fff;
+    background:linear-gradient(120deg,#0ea5e9 0%,#0284c7 55%,#0369a1 100%); box-shadow:0 8px 24px rgba(2,132,199,.22); position:relative; overflow:hidden; }
+  #page-top .tp-hero::after { content:''; position:absolute; right:-60px; top:-80px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.08); }
+  #page-top .tp-hello { flex:1; min-width:260px; position:relative; z-index:1; }
+  #page-top .tp-today { font-size:12.5px; font-weight:700; opacity:.9; letter-spacing:.04em; }
+  #page-top .tp-hello h1 { margin:4px 0 0; font-size:22px; font-weight:900; letter-spacing:.02em; }
+  #page-top .tp-stats { display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+  #page-top .tp-stat { min-width:112px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:8px 14px; line-height:1.15; }
+  #page-top .tp-stat.hl { background:#fff; color:#0369a1; }
+  #page-top .tp-stat small { display:block; font-size:11px; font-weight:700; opacity:.9; }
+  #page-top .tp-stat b { display:block; font-size:26px; font-weight:900; margin-top:2px; font-variant-numeric:tabular-nums; }
+  #page-top .tp-stat b i { font-style:normal; font-size:12px; font-weight:700; margin-left:2px; opacity:.85; }
+  #page-top .tp-stat span { font-size:10.5px; opacity:.85; }
+  #page-top .tp-grid { display:grid; grid-template-columns:260px minmax(0,1fr); gap:16px; align-items:stretch; }
+  @media (max-width:1000px) { #page-top .tp-grid { grid-template-columns:1fr; } }
+  #page-top .tp-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; box-shadow:0 1px 3px rgba(15,23,42,.04); min-width:0; }
+  #page-top .tp-card-h { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:800; color:#0f172a; margin-bottom:12px; }
+  #page-top .tp-card-h > span:first-child::before { content:''; display:inline-block; width:4px; height:15px; border-radius:2px; background:#0ea5e9; margin-right:8px; vertical-align:-2px; }
+  #page-top .tp-menu { align-self:start; }
+  #page-top .tp-list { display:flex; flex-direction:column; gap:6px; }
+  #page-top .func-btn.tp-mi { display:flex; flex-direction:row; align-items:center; gap:12px; text-align:left; padding:10px 10px 10px 10px; border-radius:11px; background:#fff; border:1px solid transparent; transform:none; }
+  #page-top .func-btn.tp-mi::before { display:none; }
+  #page-top .func-btn.tp-mi:hover { background:#f0f9ff; border-color:#bae6fd; box-shadow:none; transform:none; }
+  #page-top .tp-ic { width:38px; height:38px; flex:0 0 38px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:var(--ic-bg); color:var(--ic); }
+  #page-top .tp-ic svg { width:20px; height:20px; }
+  #page-top .tp-mt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  #page-top .tp-mi .func-btn-label { font-size:13.5px; font-weight:800; color:#0f172a; }
+  #page-top .tp-mi .func-btn-sub { font-size:11px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #page-top .tp-chev { width:16px; height:16px; color:#cbd5e1; flex:0 0 16px; }
+  #page-top .tp-mi:hover .tp-chev { color:#0ea5e9; }
+  #page-top .tp-mi.orders { --ic:#1d4ed8; --ic-bg:#dbeafe; } #page-top .tp-mi.schedule { --ic:#059669; --ic-bg:#d1fae5; }
+  #page-top .tp-mi.progress { --ic:#0284c7; --ic-bg:#e0f2fe; } #page-top .tp-mi.inventory { --ic:#7c3aed; --ic-bg:#ede9fe; }
+  #page-top .tp-mi.purchase { --ic:#d97706; --ic-bg:#fef3c7; } #page-top .tp-mi.outsourcing { --ic:#db2777; --ic-bg:#fce7f3; }
+  #page-top .tp-mi.productdate { --ic:#0891b2; --ic-bg:#cffafe; }
+  #page-top .tp-week-h { flex-wrap:wrap; justify-content:space-between; }
+  #page-top .tp-week-ttl { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  #page-top .ts-tabs { border-radius:9px; background:#f1f5f9; border:none; padding:3px; gap:2px; }
+  #page-top .ts-tabs button { border-radius:7px; font-size:12px; padding:4px 12px; background:transparent; }
+  #page-top .ts-tabs button.on { background:#fff; color:#0369a1; box-shadow:0 1px 3px rgba(15,23,42,.12); }
+  #page-top .topweek-btn { border-radius:8px; font-size:12px; padding:5px 11px; }
+  #page-top .tp-import { color:#0369a1; border-color:#bae6fd; background:#f0f9ff; font-weight:700; }
+  #page-top .tp-parts-btn.on { background:#0369a1; color:#fff; border-color:#0369a1; }
+  #page-top .tp-parts { flex:1; min-height:0; overflow:auto; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; padding:10px 12px; }
+  #page-top .tpp-head { font-size:13px; font-weight:800; color:#0f172a; margin:2px 2px 10px; } #page-top .tpp-head b { color:#0369a1; font-size:16px; }
+  #page-top .tpp-head small { font-weight:500; color:#94a3b8; font-size:11px; }
+  #page-top .tpp-day { display:flex; gap:10px; padding:8px 0; border-top:1px solid #e2e8f0; }
+  #page-top .tpp-date { width:46px; flex:0 0 46px; text-align:center; line-height:1.1; padding-top:4px; } #page-top .tpp-date b { display:block; font-size:15px; font-weight:900; color:#0f172a; } #page-top .tpp-date span { font-size:11px; color:#64748b; }
+  #page-top .tpp-items { flex:1; display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:6px; }
+  #page-top .tpp-it { display:flex; align-items:center; gap:8px; text-align:left; font:inherit; background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:6px 10px; cursor:pointer; min-width:0; }
+  #page-top .tpp-it:hover { border-color:#7dd3fc; background:#f0f9ff; }
+  #page-top .tpp-cl { font-size:10.5px; font-weight:800; color:#0369a1; background:#e0f2fe; border-radius:5px; padding:1px 6px; white-space:nowrap; }
+  #page-top .tpp-it b { flex:1; min-width:0; font-size:12.5px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #page-top .tpp-ot { font-family:ui-monospace,Consolas,monospace; font-size:10.5px; color:#94a3b8; white-space:nowrap; }
+  #page-top .tpp-it em { font-style:normal; font-weight:900; color:#0f172a; white-space:nowrap; }
+  #page-top .tp-hint { font-size:11px; color:#94a3b8; margin-right:4px; }
+  #page-top .tp-status { font-size:10.5px; color:#9ca3af; }
+  #page-top .top-pdf-wrap, #page-top .ts-wrap { border-radius:10px; max-height:calc(100vh - 290px); min-height:420px; }
+  #page-top .top-pdf-wrap { background:#f8fafc; max-height:none; min-height:0; text-align:center; padding:8px; overflow:auto; box-sizing:border-box; }
+  #page-top .top-pdf-wrap #topweek-stage { text-align:left; }
   .top-pdf-wrap { border: 1px solid #e5e7eb; border-radius: 8px; overflow: auto; background: #f3f4f6; max-height: 65vh; min-height: 400px; }
   .top-pdf-frame { display: block; width: 100%; height: 65vh; min-height: 520px; border: none; }
   .topweek-btn { font: inherit; font-size: 11px; padding: 5px 10px; border: 1px solid #d1d5db; background: #fff;
@@ -3573,96 +3647,87 @@
 
 <!-- ==================== TOP PAGE ==================== -->
 <div id="page-top" class="page active">
-  <div class="top-main top-main-simple">
-    <div>
-      <div id="top-req-ticker-wrap" class="pu-ticker-wrap" style="display:none;margin-bottom:16px;">
-        <span class="pu-ticker-label">📣 発注管理：依頼あり</span>
-        <div class="pu-ticker-track">
-          <div id="top-req-ticker" class="pu-ticker-content"></div>
-        </div>
+  <div class="tp">
+    <div id="top-req-ticker-wrap" class="pu-ticker-wrap" style="display:none;margin-bottom:14px;">
+      <span class="pu-ticker-label">📣 発注管理：依頼あり</span>
+      <div class="pu-ticker-track">
+        <div id="top-req-ticker" class="pu-ticker-content"></div>
       </div>
-      <!-- Function buttons -->
-      <div class="func-section">
-        <div class="section-title">機能一覧</div>
-        <div class="func-grid">
-          <div class="func-btn orders" onclick="showPage('orders', document.querySelector('[data-page=orders]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
-            <div class="func-btn-label">受注管理</div>
-            <div class="func-btn-sub">注文書の登録・管理</div>
-          </div>
-          <div class="func-btn schedule" onclick="showPage('shipmenu', document.querySelector('[data-page=shipmenu]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <div class="func-btn-label">出荷管理</div>
-            <div class="func-btn-sub">納期・工程の管理</div>
-          </div>
-          <div class="func-btn progress" onclick="showPage('progress', document.querySelector('[data-page=progress]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <div class="func-btn-label">進捗管理</div>
-            <div class="func-btn-sub">製作進捗の確認</div>
-          </div>
-          <div class="func-btn inventory" onclick="showPage('inventory', document.querySelector('[data-page=inventory]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-            <div class="func-btn-label">在庫管理</div>
-            <div class="func-btn-sub">在庫状況の管理</div>
-          </div>
-          <div class="func-btn purchase" onclick="showPage('purchase', document.querySelector('[data-page=purchase]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="18" cy="18" r="3"/><circle cx="9" cy="18" r="3"/><path d="M15 5v6H9V5"/></svg>
-            <div class="func-btn-label">発注管理</div>
-            <div class="func-btn-sub">仕入れ・外注管理</div>
-          </div>
-          <div class="func-btn outsourcing" onclick="showPage('outsourcing', document.querySelector('[data-page=outsourcing]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l4 4"/></svg>
-            <div class="func-btn-label">外注管理</div>
-            <div class="func-btn-sub">外注加工の依頼・進捗管理</div>
-          </div>
-          <div class="func-btn productdate" onclick="showPage('productdate', document.querySelector('[data-page=productdate]'))">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <div class="func-btn-label">製品登録/変更</div>
-            <div class="func-btn-sub">製品マスタの登録・編集</div>
-          </div>
-        </div>
-      </div>
-
     </div>
-    <div>
-      <!-- 週間予定 PDF（自分専用マーカー・自動保存） -->
-      <div class="func-section" style="margin-bottom:0;">
-        <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span style="display:flex;align-items:center;gap:10px;margin-right:auto;">週間予定
-            <span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tsSetView('pdf')">PDF</button><button type="button" id="ts-tab-data" onclick="tsSetView('data')" title="受注データの出荷日から作る出荷予定表。品目を押すと受注・シールNo・検査表を表示">受注データ</button></span></span>
+    <div class="tp-grid">
+      <aside class="tp-card tp-menu">
+        <div class="tp-card-h"><span>メニュー</span></div>
+        <div class="func-grid tp-list">
+            <div class="func-btn tp-mi orders" onclick="showPage('orders', document.querySelector('[data-page=orders]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">受注管理</span><span class="func-btn-sub">注文書の登録・管理</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="func-btn tp-mi schedule" onclick="showPage('shipmenu', document.querySelector('[data-page=shipmenu]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">出荷管理</span><span class="func-btn-sub">納期・工程の管理</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="func-btn tp-mi progress" onclick="showPage('progress', document.querySelector('[data-page=progress]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">進捗管理</span><span class="func-btn-sub">製作進捗の確認</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="func-btn tp-mi inventory" onclick="showPage('inventory', document.querySelector('[data-page=inventory]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">在庫管理</span><span class="func-btn-sub">在庫状況の管理</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="func-btn tp-mi purchase" onclick="showPage('purchase', document.querySelector('[data-page=purchase]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="18" cy="18" r="3"/><circle cx="9" cy="18" r="3"/><path d="M15 5v6H9V5"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">発注管理</span><span class="func-btn-sub">仕入れ・外注管理</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="func-btn tp-mi outsourcing" onclick="showPage('outsourcing', document.querySelector('[data-page=outsourcing]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l4 4"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">外注管理</span><span class="func-btn-sub">外注加工の依頼・進捗管理</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="func-btn tp-mi productdate" onclick="showPage('productdate', document.querySelector('[data-page=productdate]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">製品登録/変更</span><span class="func-btn-sub">製品マスタの登録・編集</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+        </div>
+      </aside>
+      <section class="tp-card tp-week">
+        <div class="tp-card-h tp-week-h">
+          <span class="tp-week-ttl">週間予定 <span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tsSetView('pdf')">PDF</button><button type="button" id="ts-tab-data" onclick="tsSetView('data')" title="受注データの出荷日から作る出荷予定表。品目を押すと受注・シールNo・検査表を表示">受注データ</button></span></span>
           <div id="ts-tools" style="display:none;align-items:center;gap:6px;">
             <button class="topweek-btn" onclick="tsShift(-7)">◀ 前週</button>
             <button class="topweek-btn" onclick="tsShift(0)">今週</button>
             <button class="topweek-btn" onclick="tsShift(7)">次週 ▶</button>
             <span id="ts-range" style="font-size:11px;color:#64748b;"></span>
             <input type="search" id="ts-q" class="ts-q" placeholder="機種・OT番号・品名で検索" oninput="tsRender()">
+            <button class="topweek-btn" onclick="document.getElementById('ts-file').click()" title="出荷作業と同じ「受注データ取込」。受注データ.xlsm を選んでください" style="color:#0369a1;border-color:#bae6fd;">📥 受注データ取込</button>
+            <input type="file" id="ts-file" accept=".xlsm,.xlsx,.xls" style="display:none;" onchange="tsImport(event)">
           </div>
           <div id="topweek-tools" style="display:flex;align-items:center;gap:6px;">
-            <button id="topweek-marker" class="topweek-btn" onclick="topweekToggleMarker()" title="マーカーでなぞって書き込みます（自動保存）">🖍 マーカー</button>
-            <div id="topweek-colors" style="display:flex;align-items:center;gap:4px;">
-              <button class="topweek-swatch on" data-color="#ffeb3b" style="background:#ffeb3b;" title="黄"></button>
-              <button class="topweek-swatch" data-color="#9ca3af" style="background:#9ca3af;" title="グレー"></button>
-              <button class="topweek-swatch" data-color="#ef4444" style="background:#ef4444;" title="赤"></button>
-              <button class="topweek-swatch" data-color="#22c55e" style="background:#22c55e;" title="緑"></button>
-              <button class="topweek-swatch" data-color="#3b82f6" style="background:#3b82f6;" title="青"></button>
-            </div>
+            <span class="tp-hint">品目をクリックすると明細を表示</span>
             <button id="topweek-zout" class="topweek-btn" onclick="topweekZoom(1/1.2)" title="縮小">−</button>
             <button id="topweek-zin" class="topweek-btn" onclick="topweekZoom(1.2)" title="拡大">＋</button>
-            <button id="topweek-undo" class="topweek-btn" onclick="topweekUndo()" title="直前のマーキングを取り消します">↺ もどる</button>
-            <button id="topweek-clear" class="topweek-btn" onclick="topweekClearAll()" title="保存済みのものも含め、すべてのマーキングを消して元の状態に戻します" style="color:#dc2626;border-color:#fecaca;">🗑 全消去</button>
-            <button id="topweek-import" class="topweek-btn" onclick="topweekOpenImport()" title="週間予定のPDFを差し替えます（永冨のみ）" style="display:none;color:#7c3aed;border-color:#ddd6fe;">📥 インポート</button>
+            <button class="topweek-btn" onclick="topweekFit()" title="全体が収まる大きさに戻す">全体</button>
+            <button id="tp-parts-btn" class="topweek-btn tp-parts-btn" onclick="tpPartsToggle()" title="週間予定に書かれていないパーツ（ワイパー・スプリング・パンタ単品など）の受注だけを表示">パーツのみ</button>
+            <button id="tp-unref-btn" class="topweek-btn" onclick="tpExportClick(this)" title="週間予定に反映されていない受注をExcelで書き出します" style="display:none;">📄 未反映リスト</button>
+            <button id="topweek-import" class="topweek-btn tp-import" onclick="topweekOpenImport()" title="週間予定のPDFを新しいファイルに差し替えます（管理者のみ）" style="display:none;">📥 PDFインポート</button>
             <input type="file" id="topweek-import-file" accept="application/pdf,.pdf" style="display:none;" onchange="topweekImportSelected(event)">
-            <span id="topweek-savestatus" style="font-size:10px;color:#9ca3af;min-width:56px;"></span>
+            <span id="topweek-savestatus" class="tp-status"></span>
           </div>
         </div>
         <div class="ts-wrap" id="ts-wrap" style="display:none;"><div class="ts-empty">読み込み中…</div></div>
+        <div class="tp-parts" id="tp-parts" style="display:none;"></div>
         <div class="top-pdf-wrap" id="topweek-wrap">
           <div id="topweek-stage" style="position:relative;display:inline-block;">
             <canvas id="topweek-cv" style="display:block;"></canvas>
-            <canvas id="topweek-mark-cv" style="position:absolute;left:0;top:0;"></canvas>
+            <canvas id="topweek-mark-cv" style="position:absolute;left:0;top:0;pointer-events:none;"></canvas>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </div>
@@ -6270,11 +6335,11 @@ async function swImportExcel(ev) {
       const r = rows[i]; if (!r) continue;
       const raw = g(r, 'seal');
       if (raw == null || raw === '') continue;
-      const key = swSealKey(raw);                                     // 6桁＋BK等を照合キーにする（999等は除外）
-      if (!key) continue;
+      const key = swSealKey(raw);                                     // 6桁＋BK等を照合キーにする
+      // 999 などシール番号のない行（ワイパー・スプリング等のパーツ）も、出荷予定として取り込む（シール照合には使わない）
       const q = g(r, 'qty');
       recs.push({
-        batch, seal_no: key, seal_raw: String(raw).trim(),
+        batch, seal_no: key || null, seal_raw: String(raw).trim(),
         slip_no: swXlText(g(r, 'slip')), order_date: swXlDate(g(r, 'odate')),
         client: swXlText(g(r, 'client')), product_name: swXlText(g(r, 'pname')), drawing_no: swXlText(g(r, 'dno')),
         ot_number: swXlText(g(r, 'ot')), category: swXlText(g(r, 'cat')), order_no: swXlText(g(r, 'ono')),
@@ -6283,7 +6348,8 @@ async function swImportExcel(ev) {
       });
     }
     if (!recs.length) throw new Error('シール番号の入った行がありませんでした。');
-    if (!confirm(`「${file.name}」から ${recs.length.toLocaleString()} 件のシール番号を取り込みます。\n今の受注データは、この内容に入れ替わります。よろしいですか？`)) { swImportProgress(null); return; }
+    const nNoSeal = recs.filter(x => !x.seal_no).length;
+    if (!confirm(`「${file.name}」から ${recs.length.toLocaleString()} 件${nNoSeal ? `（うちシール番号なしのパーツ等 ${nNoSeal.toLocaleString()} 件）` : ''}を取り込みます。\n今の受注データは、この内容に入れ替わります。よろしいですか？`)) { swImportProgress(null); return; }
 
     // 新しいバッチとして登録 → 成功したら古いバッチを削除（途中で失敗しても前の内容で照合できる）
     const CH = 1000;
@@ -6305,6 +6371,12 @@ async function swImportExcel(ev) {
     });
     swImportProgress(null);
     await swLoadImportStatus();
+    if (typeof tsResetJyuchu === 'function') tsResetJyuchu();   // TOPの出荷予定表・週間予定の照合にもすぐ反映
+    // 永冨・山本将のときだけ：週間予定に反映されていない受注の一覧をExcelで出す
+    if (currentUser && ['nagatomi', 'masami'].includes(currentUser.userid) && typeof tpExportUnreflected === 'function') {
+      try { const n = await tpExportUnreflected(); if (typeof puToast === 'function') puToast(`未反映リスト（${n}件）をExcelで書き出しました`, '#0369a1'); }
+      catch (e) { console.warn('[未反映リスト]', e); alert('未反映リストの作成に失敗しました：' + e.message); }
+    }
     swShowResult('ok', '受注データを取り込みました', recs.length.toLocaleString() + '件', null, `${file.name}\nシールを読み取ってください`);
   } catch (e) {
     swImportProgress(null);
@@ -18730,7 +18802,8 @@ async function _topweekFetchVersion() {
 // 自分の保存済み版があればそれを、無ければStorage上の基本版（管理者がインポートしたもの）、
 // それも無ければ最初に組み込まれている基本版のバイト列を取得
 async function _topweekFetchSourceBytes() {
-  if (currentUser && currentUser.userid) {
+  // マーカー機能は廃止：各ユーザーの書き込み保存版は使わず、常に最新のインポート版を表示する
+  if (false && currentUser && currentUser.userid) {
     const path = weeklyPdfUserPath(currentUser.userid);
     const url = SUPABASE_URL + '/storage/v1/object/public/' + ORDER_FILES_BUCKET + '/' + path;
     try {
@@ -18762,7 +18835,7 @@ async function topweekImportSelected(ev) {
   if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
     alert('PDFファイルを選択してください'); return;
   }
-  if (!confirm('週間予定のPDFを差し替えます。これまで各ユーザーが書き込んだマーキングはリセットされ、全員が新しいPDFから始めることになります。よろしいですか？')) return;
+  if (!confirm('週間予定のPDFを新しいファイルに差し替えます。よろしいですか？')) return;
 
   _topweekSetStatus('インポート中…', '#2563eb');
   try {
@@ -18797,8 +18870,11 @@ async function topweekImportSelected(ev) {
 async function loadTopWeeklyPdf() {
   const cv = document.getElementById('topweek-cv');
   if (!cv) return;
+  if (typeof tpInit === 'function') tpInit();
   const importBtn = document.getElementById('topweek-import');
   if (importBtn) importBtn.style.display = puIsAdmin() ? '' : 'none';
+  const unrefBtn = document.getElementById('tp-unref-btn');
+  if (unrefBtn) unrefBtn.style.display = (currentUser && ['nagatomi', 'masami'].includes(currentUser.userid)) ? '' : 'none';
   await _topweekFetchVersion();
   TOPWEEK.marks = [];
   TOPWEEK.srcBytes = await _topweekFetchSourceBytes();
@@ -18812,11 +18888,50 @@ async function _topweekCalcFit() {
   const page = await TOPWEEK.doc.getPage(1);
   const vp = page.getViewport({ scale: 1 });
   const wrap = document.getElementById('topweek-wrap');
-  const avail = (wrap ? wrap.clientWidth : 900) - 24;
-  TOPWEEK.fitScale = Math.max(0.2, avail / vp.width);
+  tpLayout();
+  // 枠（画面の下端まで）に1ページ全体が収まる大きさ（スクロールなしで全体を表示）
+  const avail = (wrap ? wrap.clientWidth : 900) - 20;
+  const availH = (wrap ? wrap.clientHeight : 600) - 20;
+  TOPWEEK.fitScale = Math.max(0.2, Math.min(avail / vp.width, availH / vp.height));
 }
+// TOP画面をウィンドウの高さぴったりにする（ページ自体のスクロールを出さない）
+function tpLayout() {
+  const tp = document.querySelector('#page-top .tp'); if (!tp || tp.offsetParent === null) return;
+  const top = tp.getBoundingClientRect().top + window.scrollY;
+  let h = Math.max(420, window.innerHeight - top);
+  tp.style.height = h + 'px';
+  // 下の余白などで、まだページがはみ出していればその分だけ縮める
+  const over = document.scrollingElement.scrollHeight - window.innerHeight;
+  if (over > 0) tp.style.height = Math.max(420, h - over) + 'px';
+}
+// 枠の大きさが変わったら（ウィンドウの変更・お知らせ帯の表示など）全体が収まるように合わせ直す
+if (window.ResizeObserver) {
+  let _twRoT = null, _twLast = '';
+  const ro = new ResizeObserver(() => {
+    const w = document.getElementById('topweek-wrap'); if (!w || !TOPWEEK.doc || w.offsetParent === null) return;
+    const k = w.clientWidth + 'x' + w.clientHeight; if (k === _twLast) return; _twLast = k;
+    clearTimeout(_twRoT);
+    _twRoT = setTimeout(async () => { const fitted = Math.abs(TOPWEEK.scale - TOPWEEK.fitScale) < 1e-6; await _topweekCalcFit(); if (fitted) { TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); } }, 150);
+  });
+  document.addEventListener('DOMContentLoaded', () => { const w = document.getElementById('topweek-wrap'); if (w) ro.observe(w); });
+}
+// 画面の大きさが変わったら全体が収まるように合わせ直す
+let _topweekResizeT = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_topweekResizeT);
+  _topweekResizeT = setTimeout(async () => {
+    tpLayout();
+    const w = document.getElementById('topweek-wrap');
+    if (!TOPWEEK.doc || !w || w.offsetParent === null) return;
+    const fitted = Math.abs(TOPWEEK.scale - TOPWEEK.fitScale) < 1e-6;
+    await _topweekCalcFit(); if (fitted) { TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); }
+  }, 200);
+});
+async function topweekFit() { if (!TOPWEEK.doc) return; await _topweekCalcFit(); TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); }
 
 async function _topweekRenderPage() {
+  // 前の描画が終わっていなければ止めてから描き直す（同じキャンバスへの同時描画エラーを防ぐ）
+  if (TOPWEEK.renderTask) { try { TOPWEEK.renderTask.cancel(); } catch (e) {} try { await TOPWEEK.renderTask.promise; } catch (e) {} TOPWEEK.renderTask = null; }
   const page = await TOPWEEK.doc.getPage(1);
   const vp = page.getViewport({ scale: TOPWEEK.scale });
   const dpr = window.devicePixelRatio || 1;
@@ -18826,7 +18941,9 @@ async function _topweekRenderPage() {
   cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
   const rvp = page.getViewport({ scale: TOPWEEK.scale * dpr });
-  await page.render({ canvasContext: ctx, viewport: rvp, intent: 'print' }).promise;
+  const task = page.render({ canvasContext: ctx, viewport: rvp, intent: 'print' });
+  TOPWEEK.renderTask = task;
+  try { await task.promise; } catch (e) { if (e && e.name === 'RenderingCancelledException') return; throw e; } finally { if (TOPWEEK.renderTask === task) TOPWEEK.renderTask = null; }
 
   const mcv = document.getElementById('topweek-mark-cv');
   mcv.width = Math.round(vp.width); mcv.height = Math.round(vp.height);
@@ -18858,7 +18975,7 @@ async function twHitBuild(page, vp, cv, dpr) {
     if (mo - (now.getMonth() + 1) > 6) y--; else if ((now.getMonth() + 1) - mo > 6) y++;
     dates.push({ key: `${y}-${String(mo).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`, x: it.x + it.str.indexOf(m[0]) * cw, xr: it.x + (it.str.indexOf(m[0]) + m[0].length) * cw, cy: it.y + it.h / 2 });
   });
-  TWHIT.items = items; TWHIT.dates = dates; TWHIT.lines = [];
+  TWHIT.items = items; TWHIT.dates = dates; TWHIT.lines = []; TWHIT.all = null;
   if (!dates.length) return;
   // 日付けの列の左端付近を縦になぞって、日付の区切り線（濃い横線）の位置を拾う
   const colX = Math.min(...dates.map(d => d.x)) - 3;
@@ -18867,9 +18984,13 @@ async function twHitBuild(page, vp, cv, dpr) {
   const px = Math.max(0, Math.round(colX * dpr));
   const img = ctx.getImageData(px, 0, 1, cv.height).data;
   const lines = []; let run = null;
+  const L = []; for (let yy = 0; yy < cv.height; yy++) { const i = yy * 4; L.push(0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2]); }
+  const g = Math.max(3, Math.round(3 * dpr));
   for (let yy = 0; yy < cv.height; yy++) {
-    const i = yy * 4, lum = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
-    if (lum < 110) { if (!run) run = [yy, yy]; else run[1] = yy; }
+    const lum = L[yy], up = L[Math.max(0, yy - g)], dn = L[Math.min(L.length - 1, yy + g)];
+    // 濃い線、または上下の背景より明らかに暗い細い線（色付きの日付セルの上の細い罫線も拾う）
+    const isLine = lum < 110 || (lum < up - 30 && lum < dn - 30);
+    if (isLine) { if (!run) run = [yy, yy]; else run[1] = yy; }
     else if (run) { lines.push((run[0] + run[1]) / 2 / dpr); run = null; }
   }
   TWHIT.lines = lines;
@@ -18946,7 +19067,8 @@ function twParse(text) {
     const parts = g.slice(1, -1).split('/');
     const f = parts[0].match(/^(\d+)([①-⑳]?)$/); if (!f) return;
     refs.push({ d: f[1], c: f[2] });
-    parts.slice(1).forEach(q => { const m = q.match(/^(\d+)([①-⑳]?)$/); if (!m) return; refs.push({ d: f[1].slice(0, Math.max(0, f[1].length - m[1].length)) + m[1], c: m[2] || f[2] }); });
+    // 「/」の後ろは丸数字を書いたときだけ枝番あり（451②/2 → 451② と 452）
+    parts.slice(1).forEach(q => { const m = q.match(/^(\d+)([①-⑳]?)$/); if (!m) return; refs.push({ d: f[1].slice(0, Math.max(0, f[1].length - m[1].length)) + m[1], c: m[2] }); });
   });
   // 軸：X軸 / Y後 / Z左 / (XY) / XA
   const axes = new Set();
@@ -18955,34 +19077,57 @@ function twParse(text) {
   (body.match(/[XYZWU](?=[前後左右上下]|[A-C](?![A-Za-z])|\d|\s|$)/g) || []).forEach(a => axes.add(a));     // Y後 / Z左 / XA2台
   (body.match(/\(([XYZWUB]{1,4})[^)]*\)/g) || []).forEach(g => g.slice(1, -1).replace(/[^XYZWUB]/g, '').split('').forEach(a => axes.add(a)));
   if (/ALL|以外/i.test(body)) axes.clear();
-  // 軸の書かれていない「○SET」があれば全軸分（例：HCN-6800Ⅱ 5SET(LG)+X軸1台 → 5SETは全軸）
-  body.split(/[,+、]/).forEach(seg => {
-    const m = seg.match(/^(.*?)\d+\s*SET/i); if (!m) return;
-    if (!/[XYZWUB]{1,3}(\d?軸|[前後左右上下]|[A-C]\d|\))/.test(m[1])) axes.clear(), axes.add('*');
-  });
-  axes.delete('*');
-  // 向き：Z軸後 / Y前 / X右 など（軸の文字の直後の 前後左右上下）
+  // 向き：Z軸後 / Y前 / X右、「Z軸上6台下5台」の 下 も
   const dirs = new Set(); (body.match(/[XYZWUB]\d?軸?([前後左右上下])/g) || []).forEach(g => dirs.add(g.slice(-1)));
+  (body.match(/(?:台|SET)([前後左右上下])/gi) || []).forEach(g => dirs.add(g.slice(-1)));
   if (/以外/.test(body)) dirs.clear();
-  return { models, refs, axes, dirs };
+  // 軸の書かれていない「○SET」「○台」があれば全軸・全向き分（例：HCN-6800Ⅱ 5SET(LG)+X軸1台、DuraV 5100 5台,Y後6台）
+  let all = false;
+  body.split(/[,+、]/).forEach(seg => {
+    const m = seg.match(/^(.*?)\d+\s*(SET|台)/i); if (!m) return;
+    if (!/[XYZWUB]{1,3}(\d?軸|[前後左右上下]|[A-C]\d|\))|[前後左右上下]/.test(m[1])) all = true;
+  });
+  if (all) { axes.clear(); dirs.clear(); }
+  // OT番号の略記がすべての区切りに付いているときだけ、略記で絞り込む（YBM-7T X軸1SET,Y軸1台(594④) は絞らない）
+  const segs = t.slice(m0.length).split(/[,+、]/).filter(x => x.trim());
+  const refsAll = segs.length > 0 && segs.every(x => /\(\d{3,4}[①-⑳]?/.test(x));
+  return { models, refs: refsAll ? refs : [], axes, dirs };
 }
 function twEvName(ev) { const kid = ev.kids && ev.kids[0]; return kid ? kid.name : ev.label; }
 function twEvOt(ev) { const kid = ev.kids && ev.kids[0]; return (kid ? kid.ot : ev.ot) || ''; }
 function twMatch(text, evs) {
   const P = twParse(text);
-  const keys = P.models.map(twKey).filter(k => k.length >= 2 && (/\d/.test(k) || k.length >= 4));
-  if (!keys.length) return [];
-  let hit = evs.filter(ev => {
+  const rawKeys = P.models.map(twKey).filter(k => k.length >= 2);
+  let keys = rawKeys.filter(k => /\d/.test(k) || k.length >= 4);
+  let hit = !keys.length ? [] : evs.filter(ev => {
     const name = twEvName(ev); const mk = twKey(tsModel(name)), nk = twKey(name);
     return keys.some(wk => mk && (mk === wk || mk.includes(wk) || wk.includes(mk) || nk.includes(wk) || wk.replace(/(III|II|IV)$/, '') === mk.replace(/(III|II|IV)$/, '')));
   });
+  // 見つからないとき：略記の最後の1文字を外して「その文字で始まる機種」が1つだけならそれとみなす
+  //   例）SKY X軸80台,Y軸40台 → SK で始まる機種 SK3 だけ → SK3
+  if (!hit.length) {
+    for (const k of rawKeys) {
+      for (const t of [k, k.slice(0, -1)]) {
+        if (t.length < 2) continue;
+        const c = evs.filter(ev => twKey(tsModel(twEvName(ev))).startsWith(t));
+        const models = new Set(c.map(ev => twKey(tsModel(twEvName(ev)))));
+        if (c.length && models.size === 1) { hit = c; keys = [...models]; break; }
+      }
+      if (hit.length) break;
+    }
+  }
   if (!hit.length) return [];
   // 完全に同じ機種名があれば、それを優先（A22 と A22S などの取り違えを防ぐ）
   // ⅡⅢ（II/III）の違いは同じ機種の仲間として扱う（HCN-6800Ⅱ ⇔ HCN-6800）
   const base = k => k.replace(/(III|II|IV)$/, '');
   const bkeys = keys.map(base);
   const exact = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return keys.includes(mk) || bkeys.includes(base(mk)); });
-  if (exact.length) hit = exact;
+  // 同じ名前の機種があるときは、それに文字が足された別機種（A22 に対する A22S など）だけを外す。
+  //   略記より短い機種（H-50H に対する H-50）は外さない
+  if (exact.length) {
+    const ex = new Set(exact.map(ev => twKey(tsModel(twEvName(ev)))));
+    hit = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return ex.has(mk) || ![...ex].some(k => mk.startsWith(k)); });
+  }
   // OT番号の略記で絞り込み
   if (P.refs.length) {
     const byRef = hit.filter(ev => {
@@ -19044,6 +19189,112 @@ async function twOnClick(e) {
   }
   twShowPop(e.clientX, e.clientY, key, word, evs, near);
 }
+// PDFの全品目（日付つき）：行ごとに左から右へなぞって品目を集める
+function twAllItems() {
+  if (TWHIT.all) return TWHIT.all;
+  const out = [], seen = new Set();
+  const its = TWHIT.items.filter(it => it.x > TWHIT.colX + 4);
+  const ys = [...new Set(its.map(it => Math.round(it.y + it.h / 2)))].sort((a, b) => a - b);
+  const maxX = Math.max(0, ...its.map(it => it.x + it.w));
+  ys.forEach(y => {
+    for (let x = TWHIT.colX + 6; x < maxX; x += 3) {
+      const r = twItemAt(x, y); if (!r) continue;
+      const k = r.t + '@' + Math.round(r.y) + '@' + Math.round(r.x0); if (seen.has(k)) continue; seen.add(k);
+      if (/^(名古屋|その他|OKK|出石|日電産|ﾏｻﾞｯｸ|マザック|進|行|備考|[月火水木金土])$|NCT|田中/.test(r.t)) continue;
+      const d = twDateAt(r.y + r.h / 2); if (d) out.push({ t: r.t, d });
+      x = Math.max(x, r.x1);
+    }
+  });
+  return (TWHIT.all = out);
+}
+// ===== パーツのみ：週間予定のどの品目にも当たらない「パーツのみ」の受注 =====
+function tpPartsShow(on) {
+  const pv = document.getElementById('tp-parts'), pw = document.getElementById('topweek-wrap'), b = document.getElementById('tp-parts-btn');
+  if (pv) pv.style.display = on ? 'block' : 'none';
+  if (pw) pw.style.display = on ? 'none' : (document.getElementById('ts-tab-data')?.classList.contains('on') ? 'none' : 'block');
+  if (b) b.classList.toggle('on', !!on);
+}
+async function tpPartsToggle() {
+  const pv = document.getElementById('tp-parts'); if (!pv) return;
+  if (pv.style.display !== 'none') { tpPartsShow(false); topweekFit(); return; }
+  tpPartsShow(true);
+  pv.innerHTML = '<div class="ts-empty">集計中…</div>';
+  try {
+    const keys = [...new Set(TWHIT.dates.map(d => d.key))].sort();
+    if (!keys.length) { pv.innerHTML = '<div class="ts-empty">週間予定PDFの日付が読み取れません</div>'; return; }
+    await tsEnsureJyuchu(keys[0], keys[keys.length - 1]);
+    // 週間予定の品目に当たった受注
+    const used = new Set();
+    twAllItems().forEach(o => twMatch(o.t, tsEventsOf(o.d)).forEach(ev => used.add(ev)));
+    const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const WD = '日月火水木金土';
+    window._tpParts = []; let nAll = 0, nUnits = 0;
+    const days = [];
+    for (let d = new Date(keys[0] + 'T00:00:00'); psYmd(d) <= keys[keys.length - 1]; d.setDate(d.getDate() + 1)) {
+      const k = psYmd(d);
+      const evs = tsEventsOf(k).filter(ev => ev.cat === 'パーツ' && !used.has(ev));
+      if (!evs.length) continue;
+      const g = new Map();
+      evs.forEach(ev => { const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label, ot = (kid ? kid.ot : ev.ot) || '-';
+        const key = psShort(ev.client) + '|' + name + '|' + ot; if (!g.has(key)) g.set(key, { cl: psShort(ev.client), name, ot, evs: [] }); g.get(key).evs.push(ev); });
+      const list = [...g.values()].sort((a, b) => a.cl.localeCompare(b.cl, 'ja') || a.name.localeCompare(b.name, 'ja'));
+      nAll += list.length; nUnits += evs.length;
+      days.push(`<div class="tpp-day"><div class="tpp-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WD[d.getDay()]}</span></div><div class="tpp-items">${list.map(x => {
+        const i = window._tpParts.push({ key: k, evs: x.evs, title: x.name }) - 1;
+        return `<button type="button" class="tpp-it" onclick="tpPartsOpen(${i})"><span class="tpp-cl">${esc(x.cl)}</span><b>${esc(x.name)}</b><span class="tpp-ot">${esc(x.ot)}</span><em>${x.evs.length}台</em></button>`;
+      }).join('')}</div></div>`);
+    }
+    pv.innerHTML = `<div class="tpp-head">週間予定に書かれていないパーツ <b>${nAll}</b>件・<b>${nUnits}</b>台 <small>（受注データの区分「パーツのみ」で、週間予定のどの品目にも当たらなかったもの　${keys[0].slice(5).replace('-', '/')}〜${keys[keys.length - 1].slice(5).replace('-', '/')}）</small></div>`
+      + (days.length ? days.join('') : '<div class="ts-empty">該当するパーツはありません</div>');
+  } catch (e) { pv.innerHTML = `<div class="ts-empty" style="color:#dc2626;">集計に失敗しました：${e.message}</div>`; }
+}
+// 週間予定PDFの期間の受注データのうち、週間予定のどの品目にも当たらなかったもの
+async function tpCalcUnreflected() {
+  if (!TWHIT.dates.length && TOPWEEK.doc) { try { await _topweekRenderPage(); } catch (e) {} }
+  const keys = [...new Set(TWHIT.dates.map(d => d.key))].sort();
+  if (!keys.length) throw new Error('週間予定PDFが読み込まれていません（TOP画面を開いてから取り込んでください）');
+  await tsEnsureJyuchu(keys[0], keys[keys.length - 1]);
+  const used = new Set();
+  twAllItems().forEach(o => twMatch(o.t, tsEventsOf(o.d)).forEach(ev => used.add(ev)));
+  const rows = [];
+  for (let d = new Date(keys[0] + 'T00:00:00'); psYmd(d) <= keys[keys.length - 1]; d.setDate(d.getDate() + 1)) {
+    const k = psYmd(d);
+    tsEventsOf(k).forEach(ev => { if (!used.has(ev)) rows.push({ key: k, ev }); });
+  }
+  return { from: keys[0], to: keys[keys.length - 1], rows };
+}
+// 未反映リストをExcelで出力（出荷日・販売先・品名・OT・注文Noごとにまとめ、シールNoを並べる）
+async function tpExportUnreflected() {
+  if (typeof XLSX === 'undefined') throw new Error('Excel出力ライブラリを読み込めていません');
+  const r = await tpCalcUnreflected();
+  const WD = '日月火水木金土';
+  const g = new Map();
+  r.rows.forEach(({ key, ev }) => {
+    const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label, ot = (kid ? kid.ot : ev.ot) || '';
+    const gk = [key, ev.client, name, ot].join('|');
+    if (!g.has(gk)) g.set(gk, { key, client: psShort(ev.client), cat: ev.cat === 'パーツ' ? 'パーツのみ' : 'カバー', name, ot, orders: new Set(), dno: ev.drawingno || '', seals: [] });
+    const x = g.get(gk); x.seals.push(ev.sealno || ''); if (ev.orderno) x.orders.add(ev.orderno);
+  });
+  const list = [...g.values()].sort((a, b) => a.key.localeCompare(b.key) || a.cat.localeCompare(b.cat, 'ja') || a.client.localeCompare(b.client, 'ja') || a.name.localeCompare(b.name, 'ja'));
+  const head = ['出荷日', '曜日', '区分', '販売先', '品名', 'OT番号', '注文No', '客先図番', '台数', 'シールNo'];
+  const data = list.map(x => { const d = new Date(x.key + 'T00:00:00'); return [x.key.replace(/-/g, '/'), WD[d.getDay()], x.cat, x.client, x.name, x.ot, [...x.orders].join(', '), x.dno, x.seals.length, x.seals.filter(Boolean).sort().join(', ')]; });
+  const nCover = list.filter(x => x.cat === 'カバー').reduce((a, x) => a + x.seals.length, 0), nParts = list.filter(x => x.cat !== 'カバー').reduce((a, x) => a + x.seals.length, 0);
+  const ws = XLSX.utils.aoa_to_sheet([
+    [`週間予定に未反映の受注（${r.from.replace(/-/g, '/')}〜${r.to.replace(/-/g, '/')}）　カバー ${nCover}台・パーツのみ ${nParts}台・計 ${data.length}件`], [], head, ...data]);
+  ws['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 10 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 28 }, { wch: 22 }, { wch: 6 }, { wch: 40 }];
+  ws['!autofilter'] = { ref: `A3:J${data.length + 3}` };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '未反映リスト');
+  const now = new Date(), p2 = n => String(n).padStart(2, '0');
+  XLSX.writeFile(wb, `未反映リスト_週間予定_${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.xlsx`);
+  return list.length;
+}
+async function tpExportClick(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '作成中…'; }
+  try { const n = await tpExportUnreflected(); puToast(`未反映リスト（${n}件）をExcelで書き出しました`, '#0369a1'); }
+  catch (e) { alert('未反映リストの作成に失敗しました：' + e.message); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = '📄 未反映リスト'; } }
+}
+function tpPartsOpen(i) { const c = (window._tpParts || [])[i]; if (c) twdOpen(c.key, c.evs, c.title); }
 function twClosePop() { document.getElementById('tw-pop')?.remove(); }
 function twShowPop(cx, cy, key, word, evs, near) {
   twClosePop();
@@ -19090,6 +19341,7 @@ function _topweekRedrawMarks() {
   if (!mcv) return;
   const ctx = mcv.getContext('2d');
   ctx.clearRect(0, 0, mcv.width, mcv.height);
+  TOPWEEK.markerOn = false; return;   // マーカー機能は廃止（書き込みは表示しない）
   const sc = TOPWEEK.scale;
   TOPWEEK.marks.forEach(m => {
     if (!m.points || m.points.length < 2) return;
@@ -22836,6 +23088,7 @@ function isNearDeadline(dateStr) {
 function closeDetail() {
   document.getElementById('detail-overlay').classList.remove('open');
   if (typeof cdmRestoreAfterDetail === 'function') cdmRestoreAfterDetail();   // カレンダーの日別一覧から開いたときは一覧に戻る
+  if (window._twdReturn) { window._twdReturn = false; const t = document.getElementById('twd-overlay'); if (t && t.innerHTML) { t.classList.add('open'); document.body.style.overflow = 'hidden'; } }   // 週間予定の明細から開いたときも戻る
 }
 function closeDetailIfBg(e) {
   if (e.target === document.getElementById('detail-overlay')) closeDetail();
@@ -25337,9 +25590,42 @@ async function tsEnsureJyuchu(from, to) {
     });
   })();
   try { await _tsJyBusy; } finally { _tsJyBusy = null; }
+  if (typeof tpRenderHero === 'function') tpRenderHero();
   return true;
 }
 // その日の出荷予定：受注データを優先し、無い日は受注管理（注文書登録分）を使う
+// 取込のあと：読み込み済みの受注データを捨てて読み直す
+function tsResetJyuchu() { calJyuchuEvents = {}; _tsJyLoaded.clear(); if (typeof _psPlanCache !== 'undefined') _psPlanCache = null; tsRender(); tpInit(); }
+async function tsImport(ev) {
+  if (typeof swImportExcel !== 'function') { alert('取込機能が見つかりません'); return; }
+  await swImportExcel(ev);
+  if (typeof swImportProgress === 'function') swImportProgress(null);
+  tsResetJyuchu();
+}
+// TOPの見出し：あいさつ・今日の日付・出荷予定の台数（受注データ）
+function tpRenderHero() {
+  const WD = '日月火水木金土'; const d = new Date();
+  const el = document.getElementById('tp-today'); if (el) el.textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+  const g = document.getElementById('tp-greet');
+  const nm = (typeof currentUser !== 'undefined' && currentUser && currentUser.loginname) || '';
+  const h = d.getHours();
+  if (g) g.textContent = `${h < 11 ? 'おはようございます' : h < 18 ? 'おつかれさまです' : '遅くまでおつかれさまです'}${nm ? '、' + nm + 'さん' : ''}`;
+  const st = document.getElementById('tp-stats'); if (!st) return;
+  const mon = psMonday(d), today = psYmd(d);
+  const next = new Date(d); do { next.setDate(next.getDate() + 1); } while (next.getDay() === 0);
+  const sum = (from, to) => { let n = 0; for (let x = new Date(from + 'T00:00:00'); psYmd(x) <= to; x.setDate(x.getDate() + 1)) n += tsEventsOf(psYmd(x)).length; return n; };
+  const wkEnd = new Date(mon); wkEnd.setDate(wkEnd.getDate() + 6);
+  const nwS = new Date(mon); nwS.setDate(nwS.getDate() + 7); const nwE = new Date(mon); nwE.setDate(nwE.getDate() + 13);
+  const card = (lbl, n, sub, cls) => `<div class="tp-stat ${cls || ''}"><small>${lbl}</small><b>${n.toLocaleString('ja-JP')}<i>台</i></b><span>${sub}</span></div>`;
+  st.innerHTML = card('今日の出荷', sum(today, today), `${d.getMonth() + 1}/${d.getDate()}`, 'hl')
+    + card('次の出荷日', sum(psYmd(next), psYmd(next)), `${next.getMonth() + 1}/${next.getDate()}(${WD[next.getDay()]})`)
+    + card('今週', sum(psYmd(mon), psYmd(wkEnd)), `${mon.getMonth() + 1}/${mon.getDate()}〜`)
+    + card('来週', sum(psYmd(nwS), psYmd(nwE)), `${nwS.getMonth() + 1}/${nwS.getDate()}〜`);
+}
+async function tpInit() {
+  tpRenderHero();
+  try { const mon = psMonday(new Date()); const e = new Date(mon); e.setDate(e.getDate() + 13); await tsEnsureJyuchu(psYmd(mon), psYmd(e)); tpRenderHero(); } catch (e) { console.warn(e); }
+}
 function tsEventsOf(key) { const j = calJyuchuEvents[key]; return (j && j.length) ? j : ((typeof calShipEvents !== 'undefined' && calShipEvents[key]) || []); }
 function tsSetView(v) {
   const data = v === 'data';
@@ -25348,7 +25634,8 @@ function tsSetView(v) {
   document.getElementById('ts-tab-data')?.classList.toggle('on', data);
   const set = (id, show, disp) => { const e = document.getElementById(id); if (e) e.style.display = show ? disp : 'none'; };
   set('ts-tools', data, 'flex'); set('topweek-tools', !data, 'flex'); set('ts-wrap', data, 'block'); set('topweek-wrap', !data, 'block');
-  if (data) tsRender();
+  if (typeof tpPartsShow === 'function') tpPartsShow(false);
+  if (data) tsRender(); else if (typeof topweekFit === 'function') topweekFit();
 }
 function tsShift(n) {
   if (!n || !_tsStart) _tsStart = psMonday(new Date());
@@ -25448,7 +25735,7 @@ function twdOpen(key, evs, title) {
     if (!g.has(ot)) g.set(ot, { ot, name, client: psShort(ev.client), dno: ev.drawingno || '', orders: new Map(), units: [] });
     const x = g.get(ot);
     x.orders.set(ev.orderno || '—', (x.orders.get(ev.orderno || '—') || 0) + 1);
-    x.units.push({ seal: (kid ? kid.seal : ev.sealno) || '', orderno: ev.orderno || '', id: kid ? kid.id : '' });
+    x.units.push({ seal: (kid ? kid.seal : ev.sealno) || '', orderno: ev.orderno || '', dno: ev.drawingno || '', order_id: ev.order_id, id: kid ? kid.id : '' });
   });
   const groups = [...g.values()].sort((a, b) => a.ot < b.ot ? -1 : 1);
   groups.forEach(x => x.units.sort((a, b) => (parseInt(a.seal) || Infinity) - (parseInt(b.seal) || Infinity)));
@@ -25461,7 +25748,6 @@ function twdOpen(key, evs, title) {
       <div class="twd-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WD[d.getDay()]}</span></div>
       <div class="twd-ttl"><small>${esc(clients)}　出荷予定</small><h3>${esc(title || '')}</h3></div>
       <div class="twd-stats"><div><b>${groups.length}</b><small>品目</small></div><div><b>${total}</b><small>台</small></div><div><b>${nOrders}</b><small>受注</small></div></div>
-      <button type="button" class="twd-all" onclick="twdDoneAll()" title="この画面の全品目・全台">すべて完了</button>
       <button type="button" class="twd-x" onclick="twdClose()" aria-label="閉じる">×</button>
     </div>
     <div class="twd-body">${groups.map((x, gi) => `
@@ -25471,16 +25757,69 @@ function twdOpen(key, evs, title) {
           <div class="twd-cnt"><b>${x.units.length}</b>台</div>
           <button type="button" class="twd-card-all" onclick="twdDoneGroup(${gi}, this)">まとめて完了</button>
         </div>
+        <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
         <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, key }) - 1; return `
           <div class="twd-unit" data-i="${i}">
-            <div class="twd-seal"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
+            <div class="twd-seal" onclick="twdOpenOrder(${i})" title="クリックで注文詳細を開く（注文No ${esc(u.orderno)}）"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
             <button type="button" class="twd-done" onclick="twdDone(${i}, this)">製作完了</button>
           </div>`; }).join('')}</div>
       </section>`).join('')}
     </div>
   </div>`;
   ov.classList.add('open'); document.body.style.overflow = 'hidden';
+  twdFillDocs(ov);
+}
+// 製品マスタの承認図・図面・構成パーツ・子図面があれば、カードにボタンを出す
+const _twdPdCache = new Map();   // OT番号 → 製品マスタ（なし＝null）
+async function twdFillDocs(ov) {
+  const boxes = [...ov.querySelectorAll('.twd-docs')]; if (!boxes.length) return;
+  const cols = 'ot_number,customer_drawing_no,approved_url,drawing_url,component_url,child_drawing_url';
+  const local = (typeof allProductdate !== 'undefined' && allProductdate.length) ? allProductdate : null;
+  const baseOf = o => (String(o).match(/OT-?\d+/i) || [o])[0];
+  const otsOf = p => String(p.ot_number || '').split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(Boolean);
+  const need = [...new Set(boxes.map(b => b.dataset.ot).filter(o => o && o !== '-' && !_twdPdCache.has(o)))];
+  let pds = local || [];
+  if (need.length && !local) {
+    try {
+      const bases = [...new Set(need.map(baseOf))];
+      const dnos = [...new Set(boxes.map(b => b.dataset.dno).filter(Boolean))];
+      const orq = [...bases.map(b => `ot_number.ilike.*${b}*`), ...dnos.map(d => `customer_drawing_no.eq."${d}"`)].map(encodeURIComponent).join(',');
+      pds = await pnFetchAll(`productdate?select=${cols}&or=(${orq})`);
+    } catch (e) { console.warn('[明細] 製品マスタの取得に失敗', e); pds = []; }
+  }
+  need.forEach(ot => {
+    const hit = pds.find(p => otsOf(p).includes(ot)) || pds.find(p => otsOf(p).includes(baseOf(ot)));
+    _twdPdCache.set(ot, hit || null);
+  });
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const DOCS = [
+    ['approved_url', '承認図', 'ap', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/>'],
+    ['drawing_url', '図面', 'dw', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>'],
+    ['component_url', '構成パーツ', 'cp', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+    ['child_drawing_url', '子図面', 'ch', '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M8.6 7.5l6.8 3M8.6 16.5l6.8-3"/>'],
+  ];
+  boxes.forEach(b => {
+    let p = _twdPdCache.get(b.dataset.ot);
+    if (!p && b.dataset.dno) p = pds.find(x => x.customer_drawing_no === b.dataset.dno) || null;
+    const btns = p ? DOCS.filter(([k]) => p[k]).map(([k, lbl, cls, ic]) =>
+      `<a class="twd-doc ${cls}" href="${esc(p[k])}" target="_blank" rel="noopener" title="${esc(lbl)}を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${lbl}</a>`).join('') : '';
+    b.innerHTML = btns; b.style.display = btns ? '' : 'none';
+  });
+}
+// シールNoをクリック → 受注管理の注文詳細
+function twdOpenOrder(i) {
+  const u = (window._twdUnits || [])[i]; if (!u) return;
+  let id = u.order_id;
+  if (!(typeof id === 'number' && id > 0)) {   // 取得時に未登録でも、今は受注管理に入っているかもしれない
+    const o = (typeof allOrders !== 'undefined' ? allOrders : []).find(o => o.orderno === u.orderno && (!u.dno || o.drawingno === u.dno))
+      || (typeof allOrders !== 'undefined' ? allOrders : []).find(o => o.orderno === u.orderno);
+    id = o ? o.id : null;
+  }
+  if (!id) { puToast(`注文No ${u.orderno || '—'} は受注管理に未登録です（受注データのみ）`, '#64748b'); document.body.lastElementChild.style.zIndex = 9000; return; }
+  const ov = document.getElementById('twd-overlay'); if (ov) ov.classList.remove('open');
+  window._twdReturn = true;
+  openOrderDetail(id);
 }
 function twdClose() { const ov = document.getElementById('twd-overlay'); if (ov) ov.classList.remove('open'); document.body.style.overflow = ''; }
 // 製作完了・まとめて完了：機能はあとで設定（いまはボタンだけ）
