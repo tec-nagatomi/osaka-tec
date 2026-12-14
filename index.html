@@ -22542,6 +22542,42 @@ function doLogout() {
 }
 
 const SUPABASE_URL_LOGIN = 'https://qmyvsuhuoikimwktfufb.supabase.co';
+// リロード後に「最新データに更新しました」を表示（右上からスッと出て、数秒で消える）
+function reloadNotice() {
+  document.getElementById('reload-notice')?.remove();
+  if (!document.getElementById('reload-notice-css')) {
+    const st = document.createElement('style'); st.id = 'reload-notice-css';
+    st.textContent = `
+#reload-notice{position:fixed;top:72px;right:24px;z-index:9500;display:flex;align-items:center;gap:14px;min-width:300px;padding:14px 18px 16px 14px;
+  background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(3,105,161,.18),0 2px 6px rgba(0,0,0,.06);border:1px solid #e0f2fe;overflow:hidden;
+  font-family:inherit;animation:rnIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+#reload-notice.out{animation:rnOut .35s ease-in both}
+#reload-notice .rn-ic{flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#0284c7);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(2,132,199,.35)}
+#reload-notice .rn-ic svg{width:22px;height:22px;animation:rnSpin .9s ease-out both}
+#reload-notice .rn-t{font-size:14px;font-weight:700;color:#0c4a6e;letter-spacing:.02em}
+#reload-notice .rn-s{font-size:12px;color:#64748b;margin-top:2px}
+#reload-notice .rn-x{margin-left:auto;align-self:flex-start;border:none;background:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0 0 0 6px;line-height:1}
+#reload-notice .rn-x:hover{color:#0369a1}
+#reload-notice .rn-bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#38bdf8,#0284c7);animation:rnBar 4s linear both}
+@keyframes rnIn{from{opacity:0;transform:translateX(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rnOut{to{opacity:0;transform:translateX(40px)}}
+@keyframes rnSpin{from{transform:rotate(-200deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes rnBar{from{width:100%}to{width:0}}`;
+    document.head.appendChild(st);
+  }
+  const now = new Date(), p2 = n => String(n).padStart(2, '0');
+  const el = document.createElement('div'); el.id = 'reload-notice';
+  el.innerHTML = `<div class="rn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></div>
+    <div><div class="rn-t">最新のデータに更新しました</div><div class="rn-s">${now.getMonth() + 1}/${now.getDate()} ${p2(now.getHours())}:${p2(now.getMinutes())} 時点の内容を表示しています</div></div>
+    <button class="rn-x" title="閉じる">×</button><div class="rn-bar"></div>`;
+  document.body.appendChild(el);
+  let t;
+  const close = () => { clearTimeout(t); el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+  el.querySelector('.rn-x').onclick = close;
+  el.onmouseenter = () => { clearTimeout(t); el.querySelector('.rn-bar').style.animationPlayState = 'paused'; };
+  el.onmouseleave = () => { el.querySelector('.rn-bar').style.animationPlayState = 'running'; t = setTimeout(close, 1500); };
+  t = setTimeout(close, 4000);
+}
 // リロード時：同じタブでログイン済みなら、ログイン画面を出さずに入り直す
 window.addEventListener('load', () => { let id = ''; try { id = sessionStorage.getItem('tec_login') || ''; } catch (e) {} if (id) doLogin(id); });
 // 開いているページを覚える（リロード後に戻すため）
@@ -22616,6 +22652,7 @@ async function doLogin(restoreId) {
     // 許可されたユーザー以外は発注管理のみ利用可能にする
     applyAccessRestriction();
     // リロード前に開いていたページに戻す
+    if (restoring) reloadNotice();
     if (restoring) { try { const pg = sessionStorage.getItem('tec_page'); const el = pg && document.querySelector(`[data-page="${pg}"]`); if (el && pg !== 'top' && el.offsetParent !== null) el.click(); } catch (e) {} }
 
   } catch (e) {
