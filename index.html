@@ -1092,6 +1092,15 @@
   #page-top .tp-parts-btn.on { background:#0369a1; color:#fff; border-color:#0369a1; }
   #page-top .tp-parts { flex:1; min-height:0; overflow:auto; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; padding:10px 12px; }
   #page-top .tpp-head { font-size:13px; font-weight:800; color:#0f172a; margin:2px 2px 10px; } #page-top .tpp-head b { color:#0369a1; font-size:16px; }
+  #page-top .tpp-table { background:#fff; }
+  #page-top .tpp-table th { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
+  #page-top .tpp-table .ts-d, #page-top .tpp-table .ts-w { background:#fffbeb; }
+  #page-top .tpp-table .ts-d.today, #page-top .tpp-table .ts-w.today { background:#fde68a; }
+  #page-top .tpp-table .ts-d.past, #page-top .tpp-table .ts-w.past { background:#f1f5f9; color:#94a3b8; }
+  #page-top .tpp-chip { font-size:11.5px; }
+  #page-top .tpp-chip b { font-weight:700; }
+  #page-top .tpp-chip.unl { box-shadow:inset 3px 0 0 #f97316; padding-left:7px; background:#fff7ed; }
+  #page-top .tpp-leg { font-size:11px; font-weight:700; color:#c2410c; margin-left:10px; } #page-top .tpp-leg .dot { display:inline-block; width:8px; height:8px; border-radius:2px; background:#f97316; margin-right:4px; vertical-align:0; }
   #page-top .tpp-head small { font-weight:500; color:#94a3b8; font-size:11px; }
   #page-top .tpp-day { display:flex; gap:10px; padding:8px 0; border-top:1px solid #e2e8f0; }
   #page-top .tpp-date { width:46px; flex:0 0 46px; text-align:center; line-height:1.1; padding-top:4px; } #page-top .tpp-date b { display:block; font-size:15px; font-weight:900; color:#0f172a; } #page-top .tpp-date span { font-size:11px; color:#64748b; }
@@ -6334,12 +6343,13 @@ async function swImportExcel(ev) {
     for (let i = h + 1; i < rows.length; i++) {
       const r = rows[i]; if (!r) continue;
       const raw = g(r, 'seal');
-      if (raw == null || raw === '') continue;
+      // シール番号が空欄の行（パーツのみ等）も取り込む。品番も出荷日もない空行だけ飛ばす
+      if ((raw == null || raw === '') && g(r, 'pname') == null && g(r, 'ship') == null) continue;
       const key = swSealKey(raw);                                     // 6桁＋BK等を照合キーにする
       // 999 などシール番号のない行（ワイパー・スプリング等のパーツ）も、出荷予定として取り込む（シール照合には使わない）
       const q = g(r, 'qty');
       recs.push({
-        batch, seal_no: key || null, seal_raw: String(raw).trim(),
+        batch, seal_no: key || null, seal_raw: raw == null ? '' : String(raw).trim(),
         slip_no: swXlText(g(r, 'slip')), order_date: swXlDate(g(r, 'odate')),
         client: swXlText(g(r, 'client')), product_name: swXlText(g(r, 'pname')), drawing_no: swXlText(g(r, 'dno')),
         ot_number: swXlText(g(r, 'ot')), category: swXlText(g(r, 'cat')), order_no: swXlText(g(r, 'ono')),
@@ -19010,14 +19020,21 @@ function twDateAt(y) {
 // クリック位置の品目：同じ行の文字を左から並べ、広い隙間（品目と品目の間）で区切る
 //   例）「HCN-10800 Z軸左1台」「2SP-2500H 1SET,1500H 1SET」をそれぞれ1つの品目として扱う
 function twItemAt(x, y) {
-  const row = TWHIT.items.filter(it => y >= it.y - 2 && y <= it.y + it.h + 2 && it.x > TWHIT.colX + 4);
-  if (!row.length) return null;
+  // 同じ行の文字だけ（行の間隔が狭いので、文字の高さの中心から上下0.55文字分以内）
+  const cand = TWHIT.items.filter(it => Math.abs(it.y + it.h / 2 - y) <= it.h * 0.55 + 1 && it.x > TWHIT.colX + 4);
+  if (!cand.length) return null;
+  // いちばん近い文字の行（中心の高さ）にそろっている文字だけを同じ行とみなす
+  const near = cand.reduce((a, it) => Math.abs(it.y + it.h / 2 - y) < Math.abs(a.y + a.h / 2 - y) ? it : a);
+  const c0 = near.y + near.h / 2, tol = Math.max(2.5, Math.min(5, near.h * 0.3));
+  const row = cand.filter(it => Math.abs(it.y + it.h / 2 - c0) <= tol);
   row.sort((a, b) => a.x - b.x);
   const items = []; let cur = null;
   const push = () => { if (cur && cur.t.trim()) { cur.t = cur.t.trim(); items.push(cur); } cur = null; };
   row.forEach(it => {
     const gap = cur ? it.x - cur.x1 : 0;
     if (cur && gap > Math.max(6, it.h * 0.62)) push();
+    // 小さな隙間でも「…1台」「…SET」「…)」の後ろに機種名らしい語が続けば別の品目（30K Y軸左1台 25Ex Y軸左1台）
+    else if (cur && gap > 1.5 && /(台|SET|本|\)|一連)\s*$/.test(cur.t) && /^(旧)?[A-Za-z0-9][A-Za-z0-9\-\/]*[A-Za-z]/.test(it.str.trim()) && !/^[XYZWUB][A-C]?\d*(台|SET|本|軸|[前後左右上下])/.test(it.str.trim())) push();
     // 1つの文字列の中に全角空白・連続空白があれば、そこでも区切る
     const cw = it.w / Math.max(1, it.str.length);
     let pos = 0;
@@ -19106,7 +19123,7 @@ function twMatch(text, evs) {
   // 見つからないとき：略記の最後の1文字を外して「その文字で始まる機種」が1つだけならそれとみなす
   //   例）SKY X軸80台,Y軸40台 → SK で始まる機種 SK3 だけ → SK3
   if (!hit.length) {
-    for (const k of rawKeys) {
+    for (const k of rawKeys.filter(k => /^[A-Z]+$/.test(k))) {   // 英字だけの略記（SKY・VV など）に限る。5R-3 → 5R-5 のような取り違えを防ぐ
       for (const t of [k, k.slice(0, -1)]) {
         if (t.length < 2) continue;
         const c = evs.filter(ev => twKey(tsModel(twEvName(ev))).startsWith(t));
@@ -19167,6 +19184,28 @@ function twMatch(text, evs) {
     const add = evs.filter(ev => !hit.includes(ev) && ev.orderno && ks.has(keyOf(ev)));
     if (add.length) hit = hit.concat(add);
   }
+  // 「E04」「E03」のように、品名のカッコ内の型式コードで当たったセット：
+  //   同じ日・同じ機種（HCN-8800 など）の他の軸も、セット数（4SET なら各OT 4台）までセットの内訳として足す
+  //   例）E04 4SET → HCN-8800(E04)X ×4 ＋ HCN-8800(274) Y・Z前・Z後 ×4
+  if (!P.axes.size && !P.refs.length && keys.length) {
+    const viaCode = hit.length && hit.every(ev => { const n = twEvName(ev).normalize('NFKC'); const mk = twKey(tsModel(n));
+      return keys.every(k => !mk.includes(k)) && (n.match(/\(([^)]*)\)/g) || []).some(g => keys.some(k => twKey(g).includes(k))); });
+    if (viaCode) {
+      const setN = (() => { const m = String(text).normalize('NFKC').match(/(\d+)\s*SET/i); return m ? +m[1] : Infinity; })();
+      const models = new Set(hit.map(ev => twKey(tsModel(twEvName(ev)))));
+      const hitOts = new Set(hit.map(twEvOt));
+      // 品名の軸（X/Y/Z…）：セットに足すのは、まだ当たっていない軸だけ（E03 のように全軸そろっていれば足さない）
+      const axOf = ev => { const raw = twEvName(ev).normalize('NFKC'); const n = raw.replace(/\([^)]*\)/g, ' ');
+        const a = new Set((n.match(/([XYZWUB])(?=\s*(?:\d?軸|ｼﾞｸ|ジク|[前後左右上下]))/g) || []));
+        (raw.match(/(?:\)|\s)([XYZWUB])(?=\(|\s|$)/g) || []).forEach(g => a.add(g.slice(-1))); return a; };
+      const hitAx = new Set(); hit.forEach(ev => axOf(ev).forEach(a => hitAx.add(a)));
+      const byOt = new Map();
+      evs.forEach(ev => { if (hit.includes(ev) || hitOts.has(twEvOt(ev)) || !models.has(twKey(tsModel(twEvName(ev))))) return;
+        const ax = axOf(ev); if (!ax.size || [...ax].some(a => hitAx.has(a))) return;
+        const k = twEvOt(ev) || twEvName(ev); if (!byOt.has(k)) byOt.set(k, []); byOt.get(k).push(ev); });
+      byOt.forEach(list => { hit = hit.concat(list.slice(0, setN)); });
+    }
+  }
   return hit;
 }
 async function twOnClick(e) {
@@ -19220,32 +19259,45 @@ async function tpPartsToggle() {
   tpPartsShow(true);
   pv.innerHTML = '<div class="ts-empty">集計中…</div>';
   try {
-    const keys = [...new Set(TWHIT.dates.map(d => d.key))].sort();
-    if (!keys.length) { pv.innerHTML = '<div class="ts-empty">週間予定PDFの日付が読み取れません</div>'; return; }
-    await tsEnsureJyuchu(keys[0], keys[keys.length - 1]);
-    // 週間予定の品目に当たった受注
-    const used = new Set();
-    twAllItems().forEach(o => twMatch(o.t, tsEventsOf(o.d)).forEach(ev => used.add(ev)));
+    const R = await tpCalcUnreflected();
+    const unl = new Set(R.rows.filter(r => !r.tec).map(r => r.ev));   // 週間予定に記載なし
     const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    const WD = '日月火水木金土';
-    window._tpParts = []; let nAll = 0, nUnits = 0;
-    const days = [];
-    for (let d = new Date(keys[0] + 'T00:00:00'); psYmd(d) <= keys[keys.length - 1]; d.setDate(d.getDate() + 1)) {
+    const WD = '日月火水木金土'; const today = psYmd(new Date());
+    window._tpParts = []; let nItems = 0, nUnits = 0, nUnl = 0, html = '';
+    let first = true;
+    for (let d = new Date(R.from + 'T00:00:00'); psYmd(d) <= R.to; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() === 0) continue;
       const k = psYmd(d);
-      const evs = tsEventsOf(k).filter(ev => ev.cat === 'パーツ' && !used.has(ev));
-      if (!evs.length) continue;
-      const g = new Map();
-      evs.forEach(ev => { const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label, ot = (kid ? kid.ot : ev.ot) || '-';
-        const key = psShort(ev.client) + '|' + name + '|' + ot; if (!g.has(key)) g.set(key, { cl: psShort(ev.client), name, ot, evs: [] }); g.get(key).evs.push(ev); });
-      const list = [...g.values()].sort((a, b) => a.cl.localeCompare(b.cl, 'ja') || a.name.localeCompare(b.name, 'ja'));
-      nAll += list.length; nUnits += evs.length;
-      days.push(`<div class="tpp-day"><div class="tpp-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WD[d.getDay()]}</span></div><div class="tpp-items">${list.map(x => {
-        const i = window._tpParts.push({ key: k, evs: x.evs, title: x.name }) - 1;
-        return `<button type="button" class="tpp-it" onclick="tpPartsOpen(${i})"><span class="tpp-cl">${esc(x.cl)}</span><b>${esc(x.name)}</b><span class="tpp-ot">${esc(x.ot)}</span><em>${x.evs.length}台</em></button>`;
-      }).join('')}</div></div>`);
+      const evs = tsEventsOf(k).filter(ev => ev.cat === 'パーツ');
+      // 販売先 → 品名＋OT番号
+      const byCl = new Map();
+      evs.forEach(ev => {
+        const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label, ot = (kid ? kid.ot : ev.ot) || '-';
+        const cl = psShort(ev.client); if (!byCl.has(cl)) byCl.set(cl, new Map());
+        const m = byCl.get(cl), key = name + '|' + ot; if (!m.has(key)) m.set(key, { name, ot, evs: [], unl: 0 });
+        const x = m.get(key); x.evs.push(ev); if (unl.has(ev)) x.unl++;
+      });
+      const cls = [...byCl.keys()].sort((a, b) => { const ia = PS_ORDER.indexOf(a), ib = PS_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'ja'); });
+      const wk = !first && d.getDay() === 1 ? ' wk' : ''; first = false;
+      const dcls = k === today ? ' today' : k < today ? ' past' : '';
+      const rs = Math.max(1, cls.length);
+      const dateCell = `<td class="ts-d${dcls}" rowspan="${rs}">${d.getMonth() + 1}月${d.getDate()}日</td><td class="ts-w${dcls}${d.getDay() === 6 ? ' sat' : ''}" rowspan="${rs}">${WD[d.getDay()]}</td>`;
+      if (!cls.length) { html += `<tr class="ts-r${wk}">${dateCell}<td class="ts-c"></td><td class="ts-i"><span class="ts-none">—</span></td></tr>`; continue; }
+      cls.forEach((cl, ci) => {
+        const list = [...byCl.get(cl).values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+        const n = list.reduce((a, x) => a + x.evs.length, 0);
+        nItems += list.length; nUnits += n; nUnl += list.reduce((a, x) => a + x.unl, 0);
+        const chips = list.map(x => {
+          const i = window._tpParts.push({ key: k, evs: x.evs, title: x.name }) - 1;
+          return `<span class="ts-chip tpp-chip${x.unl ? ' unl' : ''}" onclick="tpPartsOpen(${i})" title="${esc(x.ot)}　${esc(x.name)}　${x.evs.length}台${x.unl ? '（週間予定に記載なし）' : '（週間予定の品目に含まれる）'}"><b>${esc(x.name)}</b>×${x.evs.length}</span>`;
+        }).join('');
+        html += `<tr class="ts-r${ci === 0 ? wk : ''}">${ci === 0 ? dateCell : ''}<td class="ts-c">${esc(cl)}<small>${n}台</small></td><td class="ts-i">${chips}</td></tr>`;
+      });
     }
-    pv.innerHTML = `<div class="tpp-head">週間予定に書かれていないパーツ <b>${nAll}</b>件・<b>${nUnits}</b>台 <small>（受注データの区分「パーツのみ」で、週間予定のどの品目にも当たらなかったもの　${keys[0].slice(5).replace('-', '/')}〜${keys[keys.length - 1].slice(5).replace('-', '/')}）</small></div>`
-      + (days.length ? days.join('') : '<div class="ts-empty">該当するパーツはありません</div>');
+    pv.innerHTML = `<div class="tpp-head">パーツのみの出荷予定 <b>${nItems}</b>件・<b>${nUnits}</b>台
+        <span class="tpp-leg"><i class="dot"></i>週間予定に記載なし ${nUnl}台</span>
+        <small>（受注データの区分「パーツのみ」　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
+      <table class="ts-table tpp-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>パーツ（品名×台数）</th></tr></thead><tbody>${html}</tbody></table>`;
   } catch (e) { pv.innerHTML = `<div class="ts-empty" style="color:#dc2626;">集計に失敗しました：${e.message}</div>`; }
 }
 // 週間予定PDFの期間の受注データのうち、週間予定のどの品目にも当たらなかったもの
@@ -19253,13 +19305,18 @@ async function tpCalcUnreflected() {
   if (!TWHIT.dates.length && TOPWEEK.doc) { try { await _topweekRenderPage(); } catch (e) {} }
   const keys = [...new Set(TWHIT.dates.map(d => d.key))].sort();
   if (!keys.length) throw new Error('週間予定PDFが読み込まれていません（TOP画面を開いてから取り込んでください）');
-  await tsEnsureJyuchu(keys[0], keys[keys.length - 1]);
+  const shift = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() + n); return psYmd(d); };
+  await tsEnsureJyuchu(shift(keys[0], -3), shift(keys[keys.length - 1], 3));
+  const items = twAllItems();
   const used = new Set();
-  twAllItems().forEach(o => twMatch(o.t, tsEventsOf(o.d)).forEach(ev => used.add(ev)));
+  items.forEach(o => twMatch(o.t, tsEventsOf(o.d)).forEach(ev => used.add(ev)));
+  // 同じ日に当たらなかったカバー：前後3日の同じ品目に当たれば「週間予定の日付ちがい」（パーツは機種名だけで決めつけない）
+  const near = new Map();   // イベント → 週間予定に書かれている日
+  for (const n of [1, -1, 2, -2, 3, -3]) items.forEach(o => twMatch(o.t, tsEventsOf(shift(o.d, -n)).filter(ev => !used.has(ev) && ev.cat !== 'パーツ')).forEach(ev => { if (!near.has(ev)) near.set(ev, o.d); }));
   const rows = [];
   for (let d = new Date(keys[0] + 'T00:00:00'); psYmd(d) <= keys[keys.length - 1]; d.setDate(d.getDate() + 1)) {
     const k = psYmd(d);
-    tsEventsOf(k).forEach(ev => { if (!used.has(ev)) rows.push({ key: k, ev }); });
+    tsEventsOf(k).forEach(ev => { if (!used.has(ev)) rows.push({ key: k, ev, tec: near.get(ev) || '' }); });
   }
   return { from: keys[0], to: keys[keys.length - 1], rows };
 }
@@ -19269,20 +19326,24 @@ async function tpExportUnreflected() {
   const r = await tpCalcUnreflected();
   const WD = '日月火水木金土';
   const g = new Map();
-  r.rows.forEach(({ key, ev }) => {
+  r.rows.forEach(({ key, ev, tec }) => {
     const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label, ot = (kid ? kid.ot : ev.ot) || '';
-    const gk = [key, ev.client, name, ot].join('|');
-    if (!g.has(gk)) g.set(gk, { key, client: psShort(ev.client), cat: ev.cat === 'パーツ' ? 'パーツのみ' : 'カバー', name, ot, orders: new Set(), dno: ev.drawingno || '', seals: [] });
+    const gk = [key, ev.client, name, ot, tec].join('|');
+    if (!g.has(gk)) g.set(gk, { key, tec, client: psShort(ev.client), cat: ev.cat === 'パーツ' ? 'パーツのみ' : 'カバー', name, ot, orders: new Set(), dno: ev.drawingno || '', seals: [] });
     const x = g.get(gk); x.seals.push(ev.sealno || ''); if (ev.orderno) x.orders.add(ev.orderno);
   });
-  const list = [...g.values()].sort((a, b) => a.key.localeCompare(b.key) || a.cat.localeCompare(b.cat, 'ja') || a.client.localeCompare(b.client, 'ja') || a.name.localeCompare(b.name, 'ja'));
-  const head = ['出荷日', '曜日', '区分', '販売先', '品名', 'OT番号', '注文No', '客先図番', '台数', 'シールNo'];
-  const data = list.map(x => { const d = new Date(x.key + 'T00:00:00'); return [x.key.replace(/-/g, '/'), WD[d.getDay()], x.cat, x.client, x.name, x.ot, [...x.orders].join(', '), x.dno, x.seals.length, x.seals.filter(Boolean).sort().join(', ')]; });
-  const nCover = list.filter(x => x.cat === 'カバー').reduce((a, x) => a + x.seals.length, 0), nParts = list.filter(x => x.cat !== 'カバー').reduce((a, x) => a + x.seals.length, 0);
+  const list = [...g.values()].sort((a, b) => a.key.localeCompare(b.key) || (a.tec ? 1 : 0) - (b.tec ? 1 : 0) || a.cat.localeCompare(b.cat, 'ja') || a.client.localeCompare(b.client, 'ja') || a.name.localeCompare(b.name, 'ja'));
+  const head = ['出荷日', '曜日', '週間予定', '区分', '販売先', '品名', 'OT番号', '注文No', '客先図番', '台数', 'シールNo'];
+  const tecTxt = x => { if (!x.tec) return '記載なし'; const t = new Date(x.tec + 'T00:00:00'); return `${t.getMonth() + 1}/${t.getDate()}(${WD[t.getDay()]})に記載`; };
+  const data = list.map(x => { const d = new Date(x.key + 'T00:00:00'); return [x.key.replace(/-/g, '/'), WD[d.getDay()], tecTxt(x), x.cat, x.client, x.name, x.ot, [...x.orders].join(', '), x.dno, x.seals.length, x.seals.filter(Boolean).sort().join(', ')]; });
+  const sumU = f => list.filter(f).reduce((a, x) => a + x.seals.length, 0);
+  const nNone = sumU(x => !x.tec), nShift = sumU(x => x.tec);
+  const nCover = sumU(x => x.cat === 'カバー'), nParts = sumU(x => x.cat !== 'カバー');
   const ws = XLSX.utils.aoa_to_sheet([
-    [`週間予定に未反映の受注（${r.from.replace(/-/g, '/')}〜${r.to.replace(/-/g, '/')}）　カバー ${nCover}台・パーツのみ ${nParts}台・計 ${data.length}件`], [], head, ...data]);
-  ws['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 10 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 28 }, { wch: 22 }, { wch: 6 }, { wch: 40 }];
-  ws['!autofilter'] = { ref: `A3:J${data.length + 3}` };
+    [`週間予定に未反映の受注（${r.from.replace(/-/g, '/')}〜${r.to.replace(/-/g, '/')}）　記載なし ${nNone}台・日付ちがい ${nShift}台（カバー ${nCover}台・パーツのみ ${nParts}台）・計 ${data.length}件`],
+    ['※「○/○に記載」は、週間予定では前後3日の別の日に書かれているもの（受注データの出荷日と週間予定の日付がちがう）'], head, ...data]);
+  ws['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 28 }, { wch: 22 }, { wch: 6 }, { wch: 40 }];
+  ws['!autofilter'] = { ref: `A3:K${data.length + 3}` };
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '未反映リスト');
   const now = new Date(), p2 = n => String(n).padStart(2, '0');
   XLSX.writeFile(wb, `未反映リスト_週間予定_${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.xlsx`);
