@@ -305,6 +305,7 @@
   .pp-sc-row .used-tag { font-style:normal; flex-shrink:0; font-size:10.5px; font-weight:700; color:#fff; background:#64748b; border-radius:3px; padding:0 5px; }
   .ps-pd { display:inline-block; margin:1px 8px 1px 0; font-size:9.5px; color:#444; white-space:nowrap; }
   .ps-pd em, .ps-legend em { font-style:normal; font-size:8.5px; background:#fee2e2; color:#b91c1c; border-radius:3px; padding:0 3px; margin-left:2px; }
+  .ps-pd.none { color:#64748b; } .ps-pd.none em, .ps-legend em.none { background:#e2e8f0; color:#475569; }
   .ps-pd.ex { color:#999; } .ps-pd.ex em, .ps-legend em.ex { background:#eee; color:#888; }
   .ps-none { color:#aaa; }
   .ps-legend { font-size:10px; color:#444; margin-top:6px; }
@@ -3524,6 +3525,13 @@
 </style>
 <style>html.auto-login #login-screen{display:none !important}</style>
 <script>/* リロード時：ログイン済みならログイン画面を最初から隠す（ちらつき防止） */try{if(sessionStorage.getItem('tec_login'))document.documentElement.classList.add('auto-login');}catch(e){}</script>
+<style>
+  td.ord-pr-ng { background:#fef2f2 !important; color:#b91c1c; font-weight:700; }
+  .ord-pr-reg { border:1px dashed #f59e0b; background:#fffbeb; color:#b45309; font-size:10.5px; font-weight:700; border-radius:10px; padding:1px 8px; cursor:pointer; white-space:nowrap; font-family:inherit; }
+  .ord-pr-reg:hover { background:#f59e0b; color:#fff; border-style:solid; }
+  .ord-pr-nopd { font-size:10px; color:#94a3b8; white-space:nowrap; }
+  .ord-pr-flag { display:inline-block; margin-right:4px; padding:0 5px; border-radius:8px; background:#dc2626; color:#fff; font-size:10px; font-weight:800; line-height:15px; }
+</style>
 </head>
 <body>
 <!-- ==================== LOGIN SCREEN ==================== -->
@@ -9556,17 +9564,30 @@ function openPantaSchedule() {
       <div class="ps-qsum" id="ps-qsum"></div>
       <div class="ps-body" id="ps-body"></div>`;
     document.body.appendChild(ov);
-    const mon = psMonday(new Date());
-    document.getElementById('ps-from').value = psYmd(mon);
-    const end = new Date(mon); end.setDate(end.getDate() + 18);   // 3週間（月〜3週目の金）
-    document.getElementById('ps-to').value = psYmd(end);
     document.getElementById('ps-from').onchange = document.getElementById('ps-to').onchange = psLoad;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('show') && !document.getElementById('pp-pop')?.classList.contains('show')) closePantaSchedule(); });
   }
+  // 週が変わっていたら（月曜になったら）、その週から3週間の表示に自動で切り替える
+  if (_psAutoMon !== psYmd(psMonday(new Date()))) psAutoRange();
   ov.classList.add('show');
   document.body.classList.add('ps-open');
   psLoad();
 }
+// 表示期間を「今週の月曜〜3週目の金曜」にする
+let _psAutoMon = '';
+function psAutoRange() {
+  const mon = psMonday(new Date());
+  const end = new Date(mon); end.setDate(end.getDate() + 18);   // 3週間（月〜3週目の金）
+  document.getElementById('ps-from').value = psYmd(mon);
+  document.getElementById('ps-to').value = psYmd(end);
+  _psAutoMon = psYmd(mon);
+}
+// 開いたまま月曜をまたいだときも、自動で新しい週に切り替える（10分ごとに確認）
+setInterval(() => {
+  const ov = document.getElementById('ps-overlay');
+  if (!ov || !ov.classList.contains('show') || !_psAutoMon) return;
+  if (_psAutoMon !== psYmd(psMonday(new Date()))) { psAutoRange(); psLoad(); }
+}, 10 * 60 * 1000);
 function closePantaSchedule() { document.getElementById('ps-overlay')?.classList.remove('show'); document.body.classList.remove('ps-open'); psCloseHist(); const m = document.getElementById('ps-master'); if (m) m.style.display = 'none'; }
 
 // ===== 製造履歴（製作済に登録したパンタプレート）：ドラッグで動かせるポップアップ =====
@@ -9838,7 +9859,9 @@ function psRender(rows, from, to) {
       if (!g.po.has(x.no)) g.po.set(x.no, new Set()); g.po.get(x.no).add(r.order_no || '');
     });
     else {
-      const tag = /パーツ/.test(r.category || '') ? 'パーツ' : 'P未登録';
+      // 製品マスタで「Pなし」（パンタを使わない）にした製品・品名にBS部品を含む製品は「Pなし」、それ以外は「P未登録」
+      const pNone = (pd && (pd.parts || []).some(x => x && x.cat === 'P' && x.none)) || /(BS|ＢＳ)\s*部品/i.test(r.product_name || '');
+      const tag = /パーツ/.test(r.category || '') ? 'パーツ' : pNone ? 'Pなし' : 'P未登録';
       const k = (r.product_name || r.drawing_no || '') + '\t' + tag;
       g.pend.set(k, (g.pend.get(k) || 0) + units);
     }
@@ -9866,7 +9889,7 @@ function psRender(rows, from, to) {
       }).join('') || '<span class="ps-none">－</span>';
       const pend = [...g.pend.entries()].sort((a, b) => a[0].split('\t')[1] < b[0].split('\t')[1] ? -1 : 1).map(([k, u]) => {
         const [nm, tag] = k.split('\t');
-        return `<span class="ps-pd${tag === 'パーツ' ? ' ex' : ''}">${pnEsc(nm)} ×${fmt(u)}<em>${tag}</em></span>`;
+        return `<span class="ps-pd${tag === 'パーツ' ? ' ex' : tag === 'Pなし' ? ' none' : ''}">${pnEsc(nm)} ×${fmt(u)}<em>${tag}</em></span>`;
       }).join('');
       const dc = i === 0 ? `<td class="ps-d" rowspan="${custs.length}" style="background:${col}">${dt.getMonth()+1}月${dt.getDate()}日</td><td class="ps-w" rowspan="${custs.length}" style="background:${col}">${WD[dt.getDay()]}</td>` : '';
       return `<tr class="${i === 0 ? 'ps-first' : ''}">${dc}<td class="ps-k">${pnEsc(c)}<br><small>${g.n}件</small></td><td>${chips}</td><td>${pend}</td></tr>`;
@@ -9880,7 +9903,7 @@ function psRender(rows, from, to) {
         <thead><tr><th>出荷日</th><th>曜日</th><th>納入場所</th><th>パンタプレート（P番号　サイズ　×必要本数）</th><th>P番号に置き換えられない製品</th></tr></thead>${html}</table>`
         : '<div class="pn-empty">この期間に出荷日のある受注データはありません（受注データを取り込んでください）</div>'}
       <div class="ps-legend">台数＝数量×（その日の行数／その注文の全行数）。製品は仕様のOT番号（なければ図番）で製品マスタを照合し、部品情報のP番号本数を掛けて合計。P番号を押すとカードを表示。
-        <em>P未登録</em> 製品マスタにP番号未登録の製品／<em class="ex">パーツ</em> 製品区分がパーツ。</div>
+        <em>P未登録</em> 製品マスタにP番号未登録の製品／<em class="none">Pなし</em> パンタを使わない製品（製品マスタでPなし）／<em class="ex">パーツ</em> 製品区分がパーツ。</div>
     </div>`;
   psFilter();
 }
@@ -20744,7 +20767,7 @@ async function loadOrders() {
     // ordersとproductdateを並行取得（両方ページネーション対応）
     const [rawOrders, pdList] = await Promise.all([
       fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc,id.desc`),
-      fetchAllRows(`${SUPABASE_URL}/rest/v1/productdate?select=designid,customer_drawing_no,client,product_name,ot_number,delivery_destination,product_category,second_category,part_number,part_number_url,parts`)
+      fetchAllRows(`${SUPABASE_URL}/rest/v1/productdate?select=designid,customer_drawing_no,client,product_name,ot_number,delivery_destination,product_category,second_category,part_number,part_number_url,parts,current_price`)
     ]);
 
     // productdateをcustomer_drawing_noでMapに変換（高速検索用）
@@ -20767,6 +20790,8 @@ async function loadOrders() {
         pd_part_number:           pd?.part_number             || '',
         pd_part_number_url:       pd?.part_number_url         || '',
         pd_parts:                 pd?.parts                   || [],
+        pd_current_price:         pd?.current_price ?? null,   // 製品マスタの現行価格（＝登録単価）
+        pd_designid:              pd?.designid ?? null,
         has_order_memo: false,
         has_pd_memo:    false,
         has_memo:       false,
@@ -22350,6 +22375,35 @@ async function importEditableExcel(ev) {
 // 設定は loginuser.orders_cols（jsonb: { order:[key...], hidden:[key...] }）に保存し、次回ログイン時・別のPCでも同じ表示にする。
 // 未設定（null）なら下の ORD_COLS の順・すべて表示＝これまでどおりの表示。
 // 列を増やすときは ORD_COLS に足すだけでよい（保存済みの設定には末尾に「表示」で自動追加される）。
+// 登録単価が未登録のとき：「未登録」バッジ。押すと単価を入力して製品マスタ（現行価格）に登録
+function ordPriceRegBtn(r) {
+  if (!r.pd_designid) return '<span class="ord-pr-nopd" title="製品マスタに未登録の図番です">製品未登録</span>';
+  return `<button type="button" class="ord-pr-reg" title="登録単価が未登録です。クリックして登録" onclick="event.stopPropagation();ordPriceRegister(${r.id})">＋ 未登録</button>`;
+}
+async function ordPriceRegister(orderId) {
+  const r = (allOrders || []).find(x => x.id === orderId); if (!r || !r.pd_designid) return;
+  if (typeof canEditPage === 'function' && !canEditPage('productdate')) { alert('登録単価の登録には製品登録/変更の編集権限が必要です'); return; }
+  const def = r.price != null && r.price !== '' && Number(r.price) > 0 ? String(r.price) : '';
+  const v = prompt(`登録単価を入力してください\n${r.pd_product_name || ''}（${r.drawingno || ''}）\n※製品マスタの「現行価格」に登録されます`, def);
+  if (v == null) return;
+  const n = Number(String(v).replace(/[,，¥￥\s]/g, ''));
+  if (!Number.isFinite(n) || n < 0) { alert('数字で入力してください'); return; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${r.pd_designid}`, {
+      method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify({ current_price: Math.round(n) })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    // 同じ製品の受注すべてに反映
+    (allOrders || []).forEach(x => { if (x.pd_designid === r.pd_designid) x.pd_current_price = Math.round(n); });
+    renderOrdersTable();
+    if (typeof puToast === 'function') puToast(`登録単価 ${Math.round(n).toLocaleString()} を登録しました`, '#0369a1');
+  } catch (e) { alert('登録単価の登録に失敗しました：' + e.message); }
+}
+// 受注の単価と登録単価（製品マスタの現行価格）が両方あって違うとき true
+function ordPriceMismatch(r) {
+  if (r.price == null || r.price === '' || r.pd_current_price == null || r.pd_current_price === '') return false;
+  return Number(r.price) !== Number(r.pd_current_price);
+}
 const ORD_COLS = [
   { key: 'orderdate',    label: '取込日',   sort: 'import_date',         td: r => `<td title="${r.orderdate ? '注文日（注文書）: ' + r.orderdate : ''}">${r.import_date || orderImportDate(r) || '-'}</td>` },
   { key: 'client',       label: '販売先',   sort: 'pd_client',           td: r => `<td><span style="display:inline-flex;align-items:center;gap:6px;"><span class="row-logo-box">${clientLogoHtml(r.pd_client, 'row-logo')}</span><span>${r.pd_client || '-'}</span></span></td>` },
@@ -22359,8 +22413,9 @@ const ORD_COLS = [
   { key: 'drawingno',    label: '図番',     sort: 'drawingno',           td: r => `<td class="mono" style="font-size:11px">${r.drawingno || '-'}</td>` },
   { key: 'orderno',      label: '受注番号', sort: 'orderno',             td: r => `<td class="mono" style="font-size:11px">${r.orderno || '-'}</td>` },
   { key: 'quantity',     label: '数量',     sort: 'quantity',            td: r => `<td style="text-align:right">${r.quantity != null ? r.quantity : '-'}</td>` },
-  { key: 'unit',         label: '単位',                                  td: r => `<td>${r.unit || '-'}</td>` },
-  { key: 'price',        label: '単価',     sort: 'price',               td: r => `<td style="text-align:right">${r.price != null ? Number(r.price).toLocaleString() : '-'}</td>` },
+  // 旧「単位」列の場所に登録単価（製品マスタの現行価格）を表示（保存済みの列設定を活かすため key は unit のまま）
+  { key: 'unit',         label: '登録単価', sort: 'pd_current_price',    td: r => { const m = ordPriceMismatch(r); return `<td style="text-align:right" class="${m ? 'ord-pr-ng' : ''}"${m ? ` title="注文書単価 ${Number(r.price).toLocaleString()} と登録単価が一致しません"` : ''}>${r.pd_current_price != null ? Number(r.pd_current_price).toLocaleString() : ordPriceRegBtn(r)}</td>`; } },
+  { key: 'price',        label: '注文書単価', sort: 'price',               td: r => { const m = ordPriceMismatch(r); return `<td style="text-align:right" class="${m ? 'ord-pr-ng' : ''}"${m ? ` title="登録単価 ${Number(r.pd_current_price).toLocaleString()} と一致しません"` : ''}>${m ? '<span class="ord-pr-flag">≠</span>' : ''}${r.price != null ? Number(r.price).toLocaleString() : '-'}</td>`; } },
   { key: 'deliverydate', label: '希望納期', sort: 'deliverydate',        td: r => `<td>${r.deliverydate || '-'}</td>` },
   { key: 'shippingdate', label: '出荷日',   sort: 'shippingdate',        td: r => `<td>${r.shippingdate || '-'}</td>` },
   { key: 'destination',  label: '出荷場所',                              td: r => `<td>${r.pd_delivery_destination || r.delivery_destination || '-'}</td>` },
