@@ -3578,7 +3578,15 @@
       <span>管理者</span>
       <span id="perm-mode-tag" class="perm-tag" style="display:none;"></span>
     </div>
-    <button class="btn-logout" id="userAdminBtn" style="display:none;margin-right:6px;" onclick="openUserAdmin()">👥 ユーザー</button>
+    <button class="btn-logout hdr-imp" id="userAdminBtn" style="display:none;margin-right:6px;" onclick="openUserAdmin()" title="ユーザーごとの権限を設定します">🔐 権限設定</button>
+    <style>
+  .btn-logout.hdr-imp{background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd;font-weight:700}
+  .btn-logout.hdr-imp:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+</style>
+    <!-- 永冨・山本将のみ：どの画面からでも週間予定PDF・受注データを差し替え（TOP・パンタ予定表・出荷作業などすべてに反映） -->
+    <button class="btn-logout hdr-imp" id="hdrPdfImportBtn" style="display:none;margin-right:6px;" onclick="hdrImportPdf()" title="週間予定のPDFを新しいファイルに差し替えます（全員のTOP画面に反映）">📄 週間予定インポート</button>
+    <button class="btn-logout hdr-imp" id="hdrJyuchuImportBtn" style="display:none;margin-right:6px;" onclick="hdrImportJyuchu()" title="受注データ.xlsm を取り込みます（TOP・パンタ予定表・出荷作業に加え、受注管理・進捗管理のシールNo・製番・出荷日も登録）">📥 受注データ取込</button>
+    <input type="file" id="hdr-jyuchu-file" accept=".xlsm,.xlsx,.xls" style="display:none;" onchange="hdrJyuchuSelected(event)">
     <button class="btn-logout" onclick="doLogout()">ログアウト</button>
   </div>
 </div>
@@ -3708,24 +3716,23 @@
       </aside>
       <section class="tp-card tp-week">
         <div class="tp-card-h tp-week-h">
-          <span class="tp-week-ttl">週間予定 <span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tsSetView('pdf')">PDF</button><button type="button" id="ts-tab-data" onclick="tsSetView('data')" title="受注データの出荷日から作る出荷予定表。品目を押すと受注・シールNo・検査表を表示">受注データ</button></span></span>
+          <span class="tp-week-ttl">週間予定 <span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button></span></span>
           <div id="ts-tools" style="display:none;align-items:center;gap:6px;">
             <button class="topweek-btn" onclick="tsShift(-7)">◀ 前週</button>
             <button class="topweek-btn" onclick="tsShift(0)">今週</button>
             <button class="topweek-btn" onclick="tsShift(7)">次週 ▶</button>
             <span id="ts-range" style="font-size:11px;color:#64748b;"></span>
             <input type="search" id="ts-q" class="ts-q" placeholder="機種・OT番号・品名で検索" oninput="tsRender()">
-            <button class="topweek-btn" onclick="document.getElementById('ts-file').click()" title="出荷作業と同じ「受注データ取込」。受注データ.xlsm を選んでください" style="color:#0369a1;border-color:#bae6fd;">📥 受注データ取込</button>
             <input type="file" id="ts-file" accept=".xlsm,.xlsx,.xls" style="display:none;" onchange="tsImport(event)">
           </div>
           <div id="topweek-tools" style="display:flex;align-items:center;gap:6px;">
+            <span id="tp-zoom-tools" style="display:flex;align-items:center;gap:6px;">
             <span class="tp-hint">品目をクリックすると明細を表示</span>
             <button id="topweek-zout" class="topweek-btn" onclick="topweekZoom(1/1.2)" title="縮小">−</button>
             <button id="topweek-zin" class="topweek-btn" onclick="topweekZoom(1.2)" title="拡大">＋</button>
             <button class="topweek-btn" onclick="topweekFit()" title="全体が収まる大きさに戻す">全体</button>
-            <button id="tp-parts-btn" class="topweek-btn tp-parts-btn" onclick="tpPartsToggle()" title="週間予定に書かれていないパーツ（ワイパー・スプリング・パンタ単品など）の受注だけを表示">パーツのみ</button>
+            </span>
             <button id="tp-unref-btn" class="topweek-btn" onclick="tpExportClick(this)" title="週間予定に反映されていない受注をExcelで書き出します" style="display:none;">📄 未反映リスト</button>
-            <button id="topweek-import" class="topweek-btn tp-import" onclick="topweekOpenImport()" title="週間予定のPDFを新しいファイルに差し替えます（管理者のみ）" style="display:none;">📥 PDFインポート</button>
             <input type="file" id="topweek-import-file" accept="application/pdf,.pdf" style="display:none;" onchange="topweekImportSelected(event)">
             <span id="topweek-savestatus" class="tp-status"></span>
           </div>
@@ -4058,10 +4065,6 @@
               <img class="xl-icon" src="data:image/png;base64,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" alt="Excel">取込
             </button>
             <input type="file" id="editable-excel-file" accept=".xlsx,.xls" style="display:none;" onchange="importEditableExcel(event)">
-            <button class="refresh-btn" onclick="document.getElementById('seal-import-file').click()" title="受注データ（受注データ1.xlsx 等）から、登録済み受注のシールNo・製番（伝票番号）・出荷日をまとめて登録します" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-              シールNo・製番・出荷日を取込
-            </button>
             <input type="file" id="seal-import-file" accept=".xlsx,.xlsm,.xls" style="display:none;" onchange="importSealShipdates(event)">
               </div>
             </div>
@@ -4155,8 +4158,6 @@
         </div>
         <div class="sw-import">
           <span class="sw-import-status" id="sw-import-status">受注データ：確認中…</span>
-          <button class="btn-sm sw-import-btn" onclick="document.getElementById('sw-import-file').click()"
-                  title="現場Excel「受注データ」(Sheet1／受注データ_T)を取り込みます。シール番号の照合に使います">📥 受注データ取込</button>
           <input type="file" id="sw-import-file" accept=".xlsm,.xlsx,.xls" style="display:none;" onchange="swImportExcel(event)">
         </div>
       </div>
@@ -6307,8 +6308,10 @@ async function importSealShipdates(ev) {
       XLSX.writeFile(out, `シール製番出荷日_取込結果_${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.xlsx`);
     } catch (e) { console.warn('[シール取込] 結果Excelの作成に失敗', e); }
     if (typeof loadOrders === 'function') loadOrders();
+    return total;
   } catch (e) {
     console.error('[シール取込] 失敗', e);
+    if (ev && ev._fromHeader) alert('シールNo・製番・出荷日の取込に失敗しました：' + e.message);
     showStatus('error', 'シールNo・製番・出荷日の取込に失敗しました：' + e.message);
   }
 }
@@ -6390,6 +6393,7 @@ async function swImportExcel(ev) {
       catch (e) { console.warn('[未反映リスト]', e); alert('未反映リストの作成に失敗しました：' + e.message); }
     }
     swShowResult('ok', '受注データを取り込みました', recs.length.toLocaleString() + '件', null, `${file.name}\nシールを読み取ってください`);
+    return true;
   } catch (e) {
     swImportProgress(null);
     console.error('[shipwork] 受注データ取込失敗', e);
@@ -9542,7 +9546,6 @@ function openPantaSchedule() {
         <button class="pn-btn ghost" onclick="psShift(7)">次週 ▶</button>
         <button class="pn-btn ghost" onclick="psLoad()">表示</button>
         <span class="ps-import" id="ps-import"></span>
-        <button class="pn-btn ghost" onclick="document.getElementById('ps-file').click()" title="出荷作業と同じ「受注データ」取込">受注データを取り込む</button>
         <input type="file" id="ps-file" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="psImport(event)">
         <span class="ps-search"><input type="search" id="ps-q" placeholder="サイズ・P番号で検索（例 6-22　295　4.5-13）" oninput="psFilter()" title="スペース区切りで複数（どれかに一致）"><label title="該当するプレートがある日だけ表示"><input type="checkbox" id="ps-qonly" onchange="psFilter()">該当日のみ</label></span>
         <button class="pn-btn ghost" onclick="psOpenHist()" title="製作済に登録したパンタプレートの履歴">製造履歴</button>
@@ -14855,6 +14858,43 @@ function applyAccessRestriction() {
   else permUpdateMode(cur);
   const uaBtn = document.getElementById('userAdminBtn');
   if (uaBtn) uaBtn.style.display = permIsAdmin() ? '' : 'none';
+  ['hdrPdfImportBtn', 'hdrJyuchuImportBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = hdrCanImport() ? '' : 'none'; });
+}
+// ヘッダーの「PDFインポート」「受注データ取込」：永冨（nagatomi）・山本将（masami）のみ
+function hdrCanImport() { return !!(currentUser && ['nagatomi', 'masami'].includes(currentUser.userid)); }
+function hdrImportPdf() {
+  if (!hdrCanImport()) return;
+  document.getElementById('topweek-import-file')?.click();
+}
+function hdrImportJyuchu() {
+  if (!hdrCanImport()) return;
+  document.getElementById('hdr-jyuchu-file')?.click();
+}
+// 1つの受注データ.xlsm で、
+//   ① 受注データ（jyuchu_data）の入れ替え … TOP・パンタ予定表・出荷作業・未反映リスト
+//   ② 受注管理のシールNo・製番・出荷日の登録（「シールNo・製番・出荷日を取込」と同じ） … 受注管理・進捗管理
+// をまとめて行う
+async function hdrJyuchuSelected(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  if (typeof swImportExcel !== 'function') { alert('取込機能が見つかりません'); return; }
+  const fake = () => ({ target: { files: [file], value: '' }, _fromHeader: true });
+  const ok = await swImportExcel(fake());
+  if (typeof swImportProgress === 'function') swImportProgress(null);
+  if (typeof tsResetJyuchu === 'function') tsResetJyuchu();
+  if (!ok) return;
+  try { if (typeof tsRender === 'function') tsRender(); } catch (e) {}
+  try { if (document.getElementById('ps-body') && document.getElementById('ps-from')?.value && typeof psLoad === 'function') psLoad(); } catch (e) {}
+  // ② 受注管理へ
+  let r = null;
+  if (typeof importSealShipdates === 'function') {
+    if (typeof swImportProgress === 'function') swImportProgress('受注管理のシールNo・製番・出荷日を照合中…', 0, 0, file.name);
+    try { r = await importSealShipdates(fake()); } finally { if (typeof swImportProgress === 'function') swImportProgress(null); }
+  }
+  if (typeof puToast === 'function') puToast(r
+    ? `取込完了：TOP・パンタ予定表・出荷作業に反映／受注管理のシールNo等 ${(r.children + r.new_children).toLocaleString()}件・製番 ${r.orders.toLocaleString()}件を登録`
+    : '受注データを取り込みました（TOP・パンタ予定表・出荷作業に反映）', '#0369a1');
 }
 
 // ==================== ユーザー管理（永冨のみ） ====================
@@ -18834,7 +18874,7 @@ async function _topweekFetchSourceBytes() {
 
 // ---- 週間予定PDFのインポート（永冨のみ） ----
 async function topweekOpenImport() {
-  if (!puIsAdmin()) { alert('この操作は永冨のみ実行できます'); return; }
+  if (!puIsAdmin() && !hdrCanImport()) { alert('この操作は永冨のみ実行できます'); return; }
   const inp = document.getElementById('topweek-import-file');
   if (inp) inp.click();
 }
@@ -18843,7 +18883,7 @@ async function topweekImportSelected(ev) {
   const file = ev.target.files && ev.target.files[0];
   ev.target.value = ''; // 同じファイルを連続選択しても発火するようにリセット
   if (!file) return;
-  if (!puIsAdmin()) { alert('この操作は永冨のみ実行できます'); return; }
+  if (!puIsAdmin() && !hdrCanImport()) { alert('この操作は永冨・山本将のみ実行できます'); return; }
   if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
     alert('PDFファイルを選択してください'); return;
   }
@@ -19263,10 +19303,17 @@ function twAllItems() {
 }
 // ===== パーツのみ：週間予定のどの品目にも当たらない「パーツのみ」の受注 =====
 function tpPartsShow(on) {
-  const pv = document.getElementById('tp-parts'), pw = document.getElementById('topweek-wrap'), b = document.getElementById('tp-parts-btn');
+  const pv = document.getElementById('tp-parts'), pw = document.getElementById('topweek-wrap');
   if (pv) pv.style.display = on ? 'block' : 'none';
-  if (pw) pw.style.display = on ? 'none' : (document.getElementById('ts-tab-data')?.classList.contains('on') ? 'none' : 'block');
-  if (b) b.classList.toggle('on', !!on);
+  if (pw) pw.style.display = on ? 'none' : 'block';
+  document.getElementById('ts-tab-pdf')?.classList.toggle('on', !on);
+  document.getElementById('tp-tab-parts')?.classList.toggle('on', !!on);
+  const z = document.getElementById('tp-zoom-tools'); if (z) z.style.display = on ? 'none' : 'flex';
+}
+// 週間予定の見出しタブ：週間予定（PDF）／パーツのみ
+function tpTab(v) {
+  const shown = document.getElementById('tp-parts')?.style.display === 'block';
+  if ((v === 'parts') !== shown) tpPartsToggle();
 }
 async function tpPartsToggle() {
   const pv = document.getElementById('tp-parts'); if (!pv) return;
@@ -22307,7 +22354,7 @@ const ORD_COLS = [
   { key: 'orderdate',    label: '取込日',   sort: 'import_date',         td: r => `<td title="${r.orderdate ? '注文日（注文書）: ' + r.orderdate : ''}">${r.import_date || orderImportDate(r) || '-'}</td>` },
   { key: 'client',       label: '販売先',   sort: 'pd_client',           td: r => `<td><span style="display:inline-flex;align-items:center;gap:6px;"><span class="row-logo-box">${clientLogoHtml(r.pd_client, 'row-logo')}</span><span>${r.pd_client || '-'}</span></span></td>` },
   { key: 'product_name', label: '製品名',   sort: 'pd_product_name',     td: r => `<td>${r.pd_product_name || '-'}</td>` },
-  { key: 'category',     label: '品目区分', sort: 'pd_product_category', td: r => `<td>${categoryBadgeHtml(r.pd_product_category)}${secondCategoryBadgeHtml(r.pd_second_category, r.pd_part_number, r.pd_part_number_url, r.pd_parts)}</td>` },
+  { key: 'category',     label: '品目区分', sort: 'pd_product_category', td: r => `<td>${categoryBadgeHtml(r.pd_product_category)}${secondCategoryBadgeHtml(r.pd_second_category, r.pd_part_number, r.pd_part_number_url, ppAutoNone(r.pd_product_name, r.pd_parts))}</td>` },
   { key: 'ot',           label: 'OT番号',   sort: 'pd_ot_number',        td: r => `<td class="mono" style="font-size:11px;color:${categoryTextColor(r.pd_product_category)};font-weight:700;">${r.pd_ot_number || '-'}</td>` },
   { key: 'drawingno',    label: '図番',     sort: 'drawingno',           td: r => `<td class="mono" style="font-size:11px">${r.drawingno || '-'}</td>` },
   { key: 'orderno',      label: '受注番号', sort: 'orderno',             td: r => `<td class="mono" style="font-size:11px">${r.orderno || '-'}</td>` },
@@ -23529,6 +23576,12 @@ function categoryTextColor(cat) {
 // part_number_url が登録されている場合はクリックでそのURLを新規タブで開く。
 // 品目区分バッジ(categoryBadgeHtml)の直後に並べて使う想定。
 // parts（複数の部品情報）があればそれを優先して全件バッジ表示する
+// 品名に「BS部品」を含む製品はパンタを使わない：P番号が登録されていなければ「Pなし」として扱う
+function ppAutoNone(name, parts) {
+  const list = Array.isArray(parts) ? parts : [];
+  if (!/(BS|ＢＳ)\s*部品/i.test(String(name || '')) || list.some(x => x && x.cat === 'P')) return parts;
+  return list.concat([{ cat: 'P', none: true }]);
+}
 function secondCategoryBadgeHtml(secondCat, partNo, partNoUrl, parts) {
   if (Array.isArray(parts) && parts.length) {
     const list = parts.filter(x => x && x.cat);
@@ -25963,7 +26016,7 @@ function twdDoneAll() {
   const n = (window._twdUnits || []).length;
   puToast(`すべて完了（${n}台）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
 }
-document.addEventListener('DOMContentLoaded', () => { try { if (localStorage.getItem('ts_view') === 'data') tsSetView('data'); } catch (e) {} });
+// 受注データタブは廃止（週間予定／パーツのみ のタブに変更）
 
 function renderCalendar() {
   const grid = document.getElementById('cal-grid');
@@ -27883,7 +27936,7 @@ function renderProductdateTable() {
 
   document.getElementById('pd-tbody').innerHTML = slice.map(r => `
     <tr onclick="openPdDetail(${r.designid})" title="クリックして詳細を表示" style="cursor:pointer;">
-      <td>${categoryBadgeHtml(r.product_category)}${secondCategoryBadgeHtml(r.second_category, r.part_number, r.part_number_url, r.parts)}</td>
+      <td>${categoryBadgeHtml(r.product_category)}${secondCategoryBadgeHtml(r.second_category, r.part_number, r.part_number_url, ppAutoNone(r.product_name, r.parts))}</td>
       <td><div style="display:flex;align-items:center;gap:6px;"><span class="row-logo-box">${clientLogoHtml(r.client, 'row-logo')}</span><div>${r.client||'-'}${r.maker && r.maker !== r.client ? `<div style="font-size:10.5px;color:#6b7280;margin-top:1px;">→ ${r.maker}</div>` : ''}</div></div></td>
       <td>${r.product_name||'-'}</td>
       <td class="mono" style="font-size:11px;color:${categoryTextColor(r.product_category)};font-weight:700;">${r.ot_number||'-'}</td>
