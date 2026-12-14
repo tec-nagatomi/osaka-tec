@@ -19327,6 +19327,8 @@ async function tpExportUnreflected() {
   const WD = '日月火水木金土';
   const g = new Map();
   r.rows.forEach(({ key, ev, tec }) => {
+    if (ev.cat === 'パーツ') return;   // 区分パーツのみは「パーツのみ」カレンダーで見るので、未反映リストには入れない
+    if (/BK$/i.test(String(ev.sealno || '').trim())) return;   // シールNoにBKが付くもの（BK品）は入れない
     const kid = ev.kids && ev.kids[0]; const name = kid ? kid.name : ev.label, ot = (kid ? kid.ot : ev.ot) || '';
     const gk = [key, ev.client, name, ot, tec].join('|');
     if (!g.has(gk)) g.set(gk, { key, tec, client: psShort(ev.client), cat: ev.cat === 'パーツ' ? 'パーツのみ' : 'カバー', name, ot, orders: new Set(), dno: ev.drawingno || '', seals: [] });
@@ -19338,10 +19340,9 @@ async function tpExportUnreflected() {
   const data = list.map(x => { const d = new Date(x.key + 'T00:00:00'); return [x.key.replace(/-/g, '/'), WD[d.getDay()], tecTxt(x), x.cat, x.client, x.name, x.ot, [...x.orders].join(', '), x.dno, x.seals.length, x.seals.filter(Boolean).sort().join(', ')]; });
   const sumU = f => list.filter(f).reduce((a, x) => a + x.seals.length, 0);
   const nNone = sumU(x => !x.tec), nShift = sumU(x => x.tec);
-  const nCover = sumU(x => x.cat === 'カバー'), nParts = sumU(x => x.cat !== 'カバー');
   const ws = XLSX.utils.aoa_to_sheet([
-    [`週間予定に未反映の受注（${r.from.replace(/-/g, '/')}〜${r.to.replace(/-/g, '/')}）　記載なし ${nNone}台・日付ちがい ${nShift}台（カバー ${nCover}台・パーツのみ ${nParts}台）・計 ${data.length}件`],
-    ['※「○/○に記載」は、週間予定では前後3日の別の日に書かれているもの（受注データの出荷日と週間予定の日付がちがう）'], head, ...data]);
+    [`週間予定に未反映の受注（${r.from.replace(/-/g, '/')}〜${r.to.replace(/-/g, '/')}）　記載なし ${nNone}台・日付ちがい ${nShift}台・計 ${data.length}件`],
+    ['※「○/○に記載」は、週間予定では前後3日の別の日に書かれているもの（受注データの出荷日と週間予定の日付がちがう）。区分パーツのみ・シールNoにBKが付くものは含めない'], head, ...data]);
   ws['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 28 }, { wch: 22 }, { wch: 6 }, { wch: 40 }];
   ws['!autofilter'] = { ref: `A3:K${data.length + 3}` };
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '未反映リスト');
