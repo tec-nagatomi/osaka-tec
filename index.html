@@ -3522,6 +3522,8 @@
   .odd-info .pdg { flex:0 0 38%; min-width:220px; max-width:360px; }
   @media (max-width: 1200px) { .odd-info { flex-direction:column; } .odd-info .pdg { flex:none; max-width:none; border-right:0; border-bottom:1px solid #f3f4f6; } .odd-info .pdg-main { aspect-ratio:16/9; } }
 </style>
+<style>html.auto-login #login-screen{display:none !important}</style>
+<script>/* リロード時：ログイン済みならログイン画面を最初から隠す（ちらつき防止） */try{if(sessionStorage.getItem('tec_login'))document.documentElement.classList.add('auto-login');}catch(e){}</script>
 </head>
 <body>
 <!-- ==================== LOGIN SCREEN ==================== -->
@@ -22542,13 +22544,13 @@ function doLogout() {
 }
 
 const SUPABASE_URL_LOGIN = 'https://qmyvsuhuoikimwktfufb.supabase.co';
-// リロード後に「最新データに更新しました」を表示（右上からスッと出て、数秒で消える）
+// リロード後に「最新データに更新しました」を画面中央に表示（ふわっと出て、数秒で消える）
 function reloadNotice() {
   document.getElementById('reload-notice')?.remove();
   if (!document.getElementById('reload-notice-css')) {
     const st = document.createElement('style'); st.id = 'reload-notice-css';
     st.textContent = `
-#reload-notice{position:fixed;top:72px;right:24px;z-index:9500;display:flex;align-items:center;gap:14px;min-width:300px;padding:14px 18px 16px 14px;
+#reload-notice{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9500;display:flex;align-items:center;gap:14px;min-width:300px;padding:14px 18px 16px 14px;
   background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(3,105,161,.18),0 2px 6px rgba(0,0,0,.06);border:1px solid #e0f2fe;overflow:hidden;
   font-family:inherit;animation:rnIn .45s cubic-bezier(.2,.9,.3,1.2) both}
 #reload-notice.out{animation:rnOut .35s ease-in both}
@@ -22559,8 +22561,8 @@ function reloadNotice() {
 #reload-notice .rn-x{margin-left:auto;align-self:flex-start;border:none;background:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0 0 0 6px;line-height:1}
 #reload-notice .rn-x:hover{color:#0369a1}
 #reload-notice .rn-bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#38bdf8,#0284c7);animation:rnBar 4s linear both}
-@keyframes rnIn{from{opacity:0;transform:translateX(40px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes rnOut{to{opacity:0;transform:translateX(40px)}}
+@keyframes rnIn{from{opacity:0;transform:translate(-50%,-44%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes rnOut{to{opacity:0;transform:translate(-50%,-50%) scale(.94)}}
 @keyframes rnSpin{from{transform:rotate(-200deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes rnBar{from{width:100%}to{width:0}}`;
     document.head.appendChild(st);
@@ -22579,7 +22581,7 @@ function reloadNotice() {
   t = setTimeout(close, 4000);
 }
 // リロード時：同じタブでログイン済みなら、ログイン画面を出さずに入り直す
-window.addEventListener('load', () => { let id = ''; try { id = sessionStorage.getItem('tec_login') || ''; } catch (e) {} if (id) doLogin(id); });
+document.addEventListener('DOMContentLoaded', () => { let id = ''; try { id = sessionStorage.getItem('tec_login') || ''; } catch (e) {} if (id) doLogin(id); });
 // 開いているページを覚える（リロード後に戻すため）
 document.addEventListener('click', ev => { const el = ev.target.closest && ev.target.closest('[data-page]'); if (el) { try { sessionStorage.setItem('tec_page', el.getAttribute('data-page')); } catch (e) {} } }, true);
 const SUPABASE_KEY_LOGIN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFteXZzdWh1b2lraW13a3RmdWZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNTQ3NDcsImV4cCI6MjA5NTgzMDc0N30.6NE3RDRS91gahTH1cP2dgjd0sQ7ku_7e28Jk9vPc7go';
@@ -22618,7 +22620,7 @@ async function doLogin(restoreId) {
     const rows = await res.json();
 
     if (rows.length === 0 || (!restoring && rows[0].password !== password)) {
-      if (restoring) { try { sessionStorage.removeItem('tec_login'); } catch (e) {} btn.disabled = false; btn.textContent = 'ログイン'; return; }
+      if (restoring) { try { sessionStorage.removeItem('tec_login'); } catch (e) {} document.documentElement.classList.remove('auto-login'); btn.disabled = false; btn.textContent = 'ログイン'; return; }
       errMsg.textContent = 'ユーザーIDまたはパスワードが正しくありません';
       errBox.classList.add('show');
       btn.disabled = false;
@@ -22652,11 +22654,12 @@ async function doLogin(restoreId) {
     // 許可されたユーザー以外は発注管理のみ利用可能にする
     applyAccessRestriction();
     // リロード前に開いていたページに戻す
+    document.documentElement.classList.remove('auto-login');
     if (restoring) reloadNotice();
     if (restoring) { try { const pg = sessionStorage.getItem('tec_page'); const el = pg && document.querySelector(`[data-page="${pg}"]`); if (el && pg !== 'top' && el.offsetParent !== null) el.click(); } catch (e) {} }
 
   } catch (e) {
-    if (restoring) { btn.disabled = false; btn.textContent = 'ログイン'; return; }
+    if (restoring) { document.documentElement.classList.remove('auto-login'); btn.disabled = false; btn.textContent = 'ログイン'; return; }
     let msg = e.message;
     if (msg === 'Failed to fetch' || msg.includes('fetch')) {
       if (location.protocol === 'file:') {
