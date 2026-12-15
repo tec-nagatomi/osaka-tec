@@ -972,7 +972,7 @@
   .top-main.top-main-simple { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; max-width: 1800px; }
   #twd-overlay { position:fixed; inset:0; z-index:4800; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; padding:24px; }
   #twd-overlay.open { display:flex; }
-  .twd-modal { width:min(980px, 100%); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:#f4f8fb; border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,.35); overflow:hidden; }
+  .twd-modal { width:min(1160px, 100%); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:#f4f8fb; border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,.35); overflow:hidden; }
   .twd-head { display:flex; align-items:center; gap:16px; padding:16px 18px; background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; }
   .twd-date { display:flex; flex-direction:column; align-items:center; justify-content:center; width:62px; height:62px; flex:0 0 62px; background:rgba(255,255,255,.18); border-radius:12px; line-height:1.05; }
   .twd-date b { font-size:20px; font-weight:900; } .twd-date span { font-size:12px; font-weight:700; opacity:.9; }
@@ -988,6 +988,12 @@
   .twd-body { overflow:auto; padding:14px 18px 18px; display:flex; flex-direction:column; gap:12px; }
   .twd-card { background:#fff; border-radius:12px; border:1px solid #e2e8f0; border-left:5px solid var(--c); padding:12px 14px; }
   .twd-card-h { display:flex; align-items:flex-start; gap:12px; }
+  .twd-card.twd-has-ph { display:flex; gap:14px; align-items:flex-start; }
+  .twd-card-main { flex:1; min-width:0; }
+  .twd-card .twd-pdg { flex:0 0 250px; width:250px; min-width:0; max-width:none; padding:0; border-right:0; background:none; }
+  .twd-card .twd-pdg .pdg-main { aspect-ratio:4/3; }
+  .twd-card .twd-pdg .pdg-thumbs { margin-top:6px; }
+  @media (max-width: 760px) { .twd-card.twd-has-ph { flex-direction:column; } .twd-card .twd-pdg { flex:none; width:100%; } }
   .twd-pn { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
   .twd-pn b { font-size:15.5px; font-weight:800; color:#0f172a; } .twd-pn small { font-size:11px; color:#94a3b8; }
   .twd-ot { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:800; color:#fff; background:var(--c); border-radius:6px; padding:2px 8px; }
@@ -1017,7 +1023,6 @@
   .twd-unit.done { border-color:#9ca3af !important; background:#f3f4f6 !important; }
   #tw-done-layer { position:absolute; inset:0; pointer-events:none; z-index:3; }
   .tw-done-mark { position:absolute; border:2px solid #4b5563; border-radius:4px; background:rgba(55,65,81,.38); box-sizing:border-box; }
-  .tw-done-mark.part { border-color:#9ca3af; background:rgba(156,163,175,.22); }
   .tw-done-mark i { position:absolute; top:-9px; right:-9px; min-width:18px; height:18px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#374151; color:#fff; font-style:normal; font-size:11px; font-weight:900; line-height:18px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.3); }
   #tw-hl { position:absolute; display:none; pointer-events:none; z-index:3; border-radius:3px; background:rgba(56,189,248,.18); box-shadow:0 0 0 1.5px #0ea5e9; }
   #tw-pop { position:fixed; z-index:5000; width:420px; max-height:60vh; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,.22); padding:10px 12px; font-size:12px; }
@@ -1077,6 +1082,38 @@
   #page-top .tp-card-h { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:800; color:#0f172a; margin-bottom:12px; }
   #page-top .tp-card-h > span:first-child::before { content:''; display:inline-block; width:4px; height:15px; border-radius:2px; background:#0ea5e9; margin-right:8px; vertical-align:-2px; }
   #page-top .tp-menu { align-self:start; }
+  #page-top .tp-left { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  #page-top .tp-left .tp-menu { flex:0 0 auto; align-self:stretch; }
+  #page-top .tp-left .func-btn.tp-mi { padding-top:7px; padding-bottom:7px; }
+  #page-top .tp-left .tp-list { gap:3px; }
+  #page-top .tp-mywork { flex:1 1 auto; min-height:140px; display:flex; flex-direction:column; overflow:hidden; padding-bottom:10px; }
+  #page-top .tp-mywork .tp-card-h { margin-bottom:8px; }
+  #page-top .tpw-rl { margin-left:auto; border:none; background:#f1f5f9; color:#475569; width:24px; height:24px; border-radius:50%; cursor:pointer; font-size:13px; }
+  #page-top .tpw-rl:hover { background:#e0f2fe; color:#0369a1; }
+  #page-top .tpw-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+  #page-top .tpw-stats div { background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; text-align:center; padding:5px 2px; line-height:1.1; }
+  #page-top .tpw-stats div.hl { background:#374151; border-color:#374151; color:#fff; }
+  #page-top .tpw-stats small { display:block; font-size:10px; font-weight:700; opacity:.8; }
+  #page-top .tpw-stats b { font-size:18px; font-weight:900; font-variant-numeric:tabular-nums; } #page-top .tpw-stats b i { font-style:normal; font-size:10px; margin-left:1px; }
+  #page-top .tpw-list { flex:1; min-height:0; overflow:auto; margin:0 -6px; padding:0 6px; }
+  #page-top .tpw-day { font-size:11px; font-weight:800; color:#64748b; margin:8px 0 4px; display:flex; justify-content:space-between; }
+  #page-top .tpw-day:first-child { margin-top:0; }
+  #page-top .tpw-it { display:flex; align-items:center; gap:6px; padding:5px 7px; border-radius:8px; background:#f8fafc; margin-bottom:4px; font-size:11.5px; }
+  #page-top .tpw-it .tx { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3; }
+  #page-top .tpw-it .n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; color:#1e293b; }
+  #page-top .tpw-it .o { font-size:10.5px; color:#0369a1; font-family:monospace; font-weight:700; }
+  #page-top .tpw-it .q { font-weight:900; color:#374151; white-space:nowrap; }
+  #page-top .tp-fold-h { cursor:pointer; user-select:none; }
+  #page-top .tp-fold-ic { margin-left:auto; width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#64748b; transition:transform .2s, background .15s; }
+  #page-top .tpw-rl + .tp-fold-ic { margin-left:4px; }
+  #page-top .tp-fold-ic::before { content:''; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); }
+  #page-top .tp-fold-h:hover .tp-fold-ic { background:#f1f5f9; color:#0369a1; }
+  #page-top .tp-card.folded .tp-fold-ic { transform:rotate(-90deg); }
+  #page-top .tp-card.folded > :not(.tp-card-h) { display:none !important; }
+  #page-top .tp-card.folded .tp-card-h { margin-bottom:0; }
+  #page-top .tp-card.folded .tpw-rl { display:none; }
+  #page-top .tp-mywork.folded { flex:0 0 auto; min-height:0; padding-bottom:14px; }
+  #page-top .tpw-none { font-size:12px; color:#94a3b8; text-align:center; padding:14px 0; }
   #page-top .tp-list { display:flex; flex-direction:column; gap:6px; }
   #page-top .func-btn.tp-mi { display:flex; flex-direction:row; align-items:center; gap:12px; text-align:left; padding:10px 10px 10px 10px; border-radius:11px; background:#fff; border:1px solid transparent; transform:none; }
   #page-top .func-btn.tp-mi::before { display:none; }
@@ -3614,6 +3651,7 @@
   .ord-pr-reg { border:1px dashed #f59e0b; background:#fffbeb; color:#b45309; font-size:10.5px; font-weight:700; border-radius:10px; padding:1px 8px; cursor:pointer; white-space:nowrap; font-family:inherit; }
   .ord-pr-reg:hover { background:#f59e0b; color:#fff; border-style:solid; }
   .ord-pr-nopd { font-size:10px; color:#94a3b8; white-space:nowrap; }
+  .ord-del-more { display:inline-block; margin-left:3px; padding:0 6px; border-radius:8px; background:#e0e7ff; color:#3730a3; font-size:10px; font-weight:800; line-height:15px; cursor:help; }
   .ord-pr-flag { display:inline-block; margin-right:4px; padding:0 5px; border-radius:8px; background:#dc2626; color:#fff; font-size:10px; font-weight:800; line-height:15px; }
 </style>
 </head>
@@ -3767,8 +3805,9 @@
       <button type="button" class="pu-ticker-x" onclick="puTickerDismiss('top-req-ticker-wrap')" title="閉じる（新しい依頼が来たらまた表示します）">×</button>
     </div>
     <div class="tp-grid">
-      <aside class="tp-card tp-menu">
-        <div class="tp-card-h"><span>メニュー</span></div>
+      <div class="tp-left">
+      <aside class="tp-card tp-menu" id="tp-menu-card">
+        <div class="tp-card-h tp-fold-h" onclick="tpFold('tp-menu-card')" title="クリックで折りたたむ／開く"><span>メニュー</span><i class="tp-fold-ic"></i></div>
         <div class="func-grid tp-list">
             <div class="func-btn tp-mi orders" onclick="showPage('orders', document.querySelector('[data-page=orders]'))">
               <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span>
@@ -3807,6 +3846,12 @@
             </div>
         </div>
       </aside>
+      <aside class="tp-card tp-mywork" id="tp-mywork">
+        <div class="tp-card-h tp-fold-h" onclick="tpFold('tp-mywork')" title="クリックで折りたたむ／開く"><span>自分の製作実績</span><button type="button" class="tpw-rl" onclick="event.stopPropagation();tpMyWorkRender(true)" title="最新にする">↻</button><i class="tp-fold-ic"></i></div>
+        <div class="tpw-stats" id="tpw-stats"></div>
+        <div class="tpw-list" id="tpw-list"><div class="tpw-none">読み込み中…</div></div>
+      </aside>
+      </div>
       <section class="tp-card tp-week">
         <div class="tp-card-h tp-week-h">
           <span class="tp-week-ttl">週間予定 <span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button></span></span>
@@ -4086,7 +4131,7 @@
             </select>
             <!-- 出荷日フィルター -->
             <div class="ord-range">
-              <span class="ord-lbl">出荷日</span>
+              <span class="ord-lbl">製造納期</span>
               <input type="date" id="filter-shipping-from" class="ord-ctl ord-date" onchange="applyListFilters()">
               <span class="ord-tilde">〜</span>
               <input type="date" id="filter-shipping-to" class="ord-ctl ord-date" onchange="applyListFilters()">
@@ -5350,7 +5395,7 @@
 <div class="pd-modal-overlay" id="delivery-overlay" onclick="if(event.target===this)closeDeliveryDialog()" style="z-index:500;">
   <div class="pd-modal" style="width:min(560px,96vw);max-height:90vh;display:flex;flex-direction:column;">
     <div class="pd-modal-header" style="background:#2563eb;border-bottom:none;">
-      <span class="pd-modal-title" style="color:#fff;">出荷日登録<span id="delivery-subtitle" style="font-size:12px;color:#dbeafe;font-weight:400;margin-left:8px;"></span></span>
+      <span class="pd-modal-title" style="color:#fff;">製造納期登録<span id="delivery-subtitle" style="font-size:12px;color:#dbeafe;font-weight:400;margin-left:8px;"></span></span>
       <button class="pd-modal-close" onclick="closeDeliveryDialog()" style="color:#fff;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -5358,7 +5403,7 @@
     <div class="pd-modal-body" style="overflow-y:auto;flex:1;">
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div>
-          <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">出荷日</label>
+          <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:5px;">製造納期</label>
           <input type="date" id="delivery-date" class="pd-form-input" style="height:38px;font-size:14px;" onchange="renderDeliveryPreview()">
         </div>
         <div id="delivery-batch-wrap" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
@@ -5384,7 +5429,7 @@
     </div>
     <div class="pd-modal-footer">
       <button class="pd-cancel-btn" onclick="closeDeliveryDialog()">キャンセル</button>
-      <button class="pd-save-btn" style="background:#ef4444;" id="delivery-save-btn" onclick="saveDelivery()">出荷日を登録</button>
+      <button class="pd-save-btn" style="background:#ef4444;" id="delivery-save-btn" onclick="saveDelivery()">製造納期を登録</button>
     </div>
   </div>
 </div>
@@ -19046,6 +19091,7 @@ async function loadTopWeeklyPdf() {
   const cv = document.getElementById('topweek-cv');
   if (!cv) return;
   if (typeof tpInit === 'function') tpInit();
+  tpMyWorkRender(true).catch(() => {});
   const importBtn = document.getElementById('topweek-import');
   if (importBtn) importBtn.style.display = puIsAdmin() ? '' : 'none';
   const unrefBtn = document.getElementById('tp-unref-btn');
@@ -20973,10 +21019,13 @@ async function loadOrders() {
       const unsetSet = new Set();
       const hasChildSet = new Set();
       const sealMap = new Map();   // order_id → シールNoの一覧（検索用）
+      const delMap = new Map();    // order_id → 子データの製造納期の一覧（未定は ''）
       childRows.forEach(k => {
         hasChildSet.add(k.order_id);
         if (!k.delivery) unsetSet.add(k.order_id);
         if (k.sealno) { if (!sealMap.has(k.order_id)) sealMap.set(k.order_id, []); sealMap.get(k.order_id).push(String(k.sealno)); }
+        if (!delMap.has(k.order_id)) delMap.set(k.order_id, []);
+        delMap.get(k.order_id).push(k.delivery ? String(k.delivery).slice(0, 10) : '');
       });
 
       allOrders = allOrders.map(r => ({
@@ -20988,6 +21037,9 @@ async function loadOrders() {
         has_unset_delivery: unsetSet.has(r.id),
         import_date:        orderImportDate(r),   // 取込日（受注日として表示・集計に使う）
         seal_text:          (sealMap.get(r.id) || []).join(' ').toLowerCase(),   // シールNoで検索するため
+        child_dels:         delMap.get(r.id) || [],
+        // 一覧の「製造納期」：子データの製造納期のいちばん早い日（並べ替え用）
+        child_del_first:    (delMap.get(r.id) || []).filter(Boolean).sort()[0] || '',
       }));
     } catch(e) { console.warn('[loadOrders] メモ取得失敗', e); }
     buildClientSelect(); // 販売先セレクトを更新
@@ -21086,7 +21138,7 @@ function updateOrdActiveChips() {
   if (q) chips.push({ label: '検索: ' + q, clear: "document.getElementById('search-input').value='';filterOrders()" });
   if (typeof clientFilterValue !== 'undefined' && clientFilterValue) chips.push({ label: '販売先: ' + clientFilterValue, clear: "document.getElementById('filter-client-select').value='';setClientFilter('')", f: 1 });
   const range = (a, b) => (a || '…') + ' 〜 ' + (b || '…');
-  if (v('filter-shipping-from') || v('filter-shipping-to')) chips.push({ label: '出荷日: ' + range(v('filter-shipping-from'), v('filter-shipping-to')), clear: "document.getElementById('filter-shipping-from').value='';document.getElementById('filter-shipping-to').value='';applyListFilters()", f: 1 });
+  if (v('filter-shipping-from') || v('filter-shipping-to')) chips.push({ label: '製造納期: ' + range(v('filter-shipping-from'), v('filter-shipping-to')), clear: "document.getElementById('filter-shipping-from').value='';document.getElementById('filter-shipping-to').value='';applyListFilters()", f: 1 });
   if (v('filter-order-from') || v('filter-order-to')) chips.push({ label: '取込日: ' + range(v('filter-order-from'), v('filter-order-to')), clear: "document.getElementById('filter-order-from').value='';document.getElementById('filter-order-to').value='';applyListFilters()", f: 1 });
   if (typeof deliveryStatusFilter !== 'undefined' && deliveryStatusFilter) chips.push({ label: deliveryStatusFilter === 'unset' ? '未納期' : '納期確定', clear: "setDeliveryStatusFilter('')", f: 1 });
   if (typeof categoryFilter !== 'undefined' && categoryFilter) chips.push({ label: categoryFilter, clear: "setCategoryFilter('')", f: 1 });
@@ -21969,11 +22021,10 @@ function filterOrders() {
       if (r.pd_client) return false; // pd_clientが空＝productdate未登録の受注のみ表示
     }
     // 出荷日フィルター（未設定(null/空)はフィルター指定時に除外）
+    // 製造納期フィルター：子データの製造納期のどれか1つでも範囲に入れば表示（未定のみは除外）
     if (shipFrom || shipTo) {
-      const sd = r.shippingdate || '';
-      if (!sd) return false;                       // 出荷日未設定は範囲指定時に除外
-      if (shipFrom && sd < shipFrom) return false;
-      if (shipTo   && sd > shipTo)   return false;
+      const ds = (r.child_dels || []).filter(Boolean);
+      if (!ds.some(sd => (!shipFrom || sd >= shipFrom) && (!shipTo || sd <= shipTo))) return false;
     }
     // 取込日フィルター（取込日で絞り込む）
     if (orderFrom || orderTo) {
@@ -22528,6 +22579,17 @@ async function ordPriceRegister(orderId) {
     if (typeof puToast === 'function') puToast(`登録単価 ${Math.round(n).toLocaleString()} を登録しました`, '#0369a1');
   } catch (e) { alert('登録単価の登録に失敗しました：' + e.message); }
 }
+function ordChildDelHtml(r) {
+  const list = r.child_dels || [];
+  if (!list.length) return '<td>-</td>';
+  const cnt = new Map(); list.forEach(d => cnt.set(d, (cnt.get(d) || 0) + 1));
+  const dates = [...cnt.keys()].filter(Boolean).sort();
+  const unset = cnt.get('') || 0;
+  if (!dates.length) return '<td><span style="color:#94a3b8;">未定</span></td>';
+  const tip = dates.map(d => `${d} ×${cnt.get(d)}台`).concat(unset ? [`未定 ×${unset}台`] : []).join('\n');
+  const more = dates.length - 1 + (unset ? 1 : 0);
+  return `<td title="${tip}" style="white-space:nowrap;">${dates[0]}${more ? ` <span class="ord-del-more">+${more}</span>` : ''}</td>`;
+}
 // 受注の単価と登録単価（製品マスタの現行価格）が両方あって違うとき true
 function ordPriceMismatch(r) {
   if (r.price == null || r.price === '' || r.pd_current_price == null || r.pd_current_price === '') return false;
@@ -22546,7 +22608,8 @@ const ORD_COLS = [
   { key: 'unit',         label: '登録単価', sort: 'pd_current_price',    td: r => { const m = ordPriceMismatch(r); return `<td style="text-align:right" class="${m ? 'ord-pr-ng' : ''}"${m ? ` title="注文書単価 ${Number(r.price).toLocaleString()} と登録単価が一致しません"` : ''}>${r.pd_current_price != null ? Number(r.pd_current_price).toLocaleString() : ordPriceRegBtn(r)}</td>`; } },
   { key: 'price',        label: '注文書単価', sort: 'price',               td: r => { const m = ordPriceMismatch(r); return `<td style="text-align:right" class="${m ? 'ord-pr-ng' : ''}"${m ? ` title="登録単価 ${Number(r.pd_current_price).toLocaleString()} と一致しません"` : ''}>${m ? '<span class="ord-pr-flag">≠</span>' : ''}${r.price != null ? Number(r.price).toLocaleString() : '-'}</td>`; } },
   { key: 'deliverydate', label: '希望納期', sort: 'deliverydate',        td: r => `<td>${r.deliverydate || '-'}</td>` },
-  { key: 'shippingdate', label: '出荷日',   sort: 'shippingdate',        td: r => `<td>${r.shippingdate || '-'}</td>` },
+  // 製造納期：子データの製造納期（いちばん早い日＋ほかの日付の数。マウスを乗せると内訳）
+  { key: 'shippingdate', label: '製造納期', sort: 'child_del_first',     td: r => ordChildDelHtml(r) },
   { key: 'destination',  label: '出荷場所',                              td: r => `<td>${r.pd_delivery_destination || r.delivery_destination || '-'}</td>` },
   { key: 'imported',     label: '取込',     sort: 'created_at', thClass: 'ob-imp-th', title: 'この受注をシステムに取り込んだ日時（時刻つき）', td: r => `<td>${importedAtHtml(r)}</td>` },
 ];
@@ -23069,7 +23132,7 @@ function renderDetailModal(p, children) {
     ? '<span class="dm-tag amber">分納</span>'
     : '<span class="dm-tag green">全納</span>';
   const unsetBadge = hasUnsetDelivery
-    ? '<span class="dm-tag gray">出荷日未設定あり</span>'
+    ? '<span class="dm-tag gray">製造納期未設定あり</span>'
     : '';
   const deliveryStatusHtml = totalCount > 0 ? (splitBadge + unsetBadge) : '';
 
@@ -23126,7 +23189,7 @@ function renderDetailModal(p, children) {
         ${f('数量', p.quantity != null ? `<b>${esc(p.quantity)}</b>${p.unit ? ' <small>' + esc(p.unit) + '</small>' : ''}` : dash(null), 'big')}
         ${f('注文書単価', p.price != null ? '¥' + Number(p.price).toLocaleString() : dash(null), 'num')}
         ${f('希望納期', p.deliverydate ? esc(p.deliverydate) + (near ? ' <span class="dm-warn-tag">間近</span>' : '') : dash(null), near ? 'warn' : '')}
-        ${f('出荷日（子データ）', childDeliveryDatesHtml)}
+        ${f('製造納期（子データ）', childDeliveryDatesHtml)}
         ${f('出荷場所', dash(p.delivery_destination))}
         ${f('注文書原本', sourceHtml, '', 1)}
         ${f('検査表', '<span id="dm-inspection-files" class="dm-muted">確認中…</span>', '', 1)}
@@ -23154,7 +23217,7 @@ function renderDetailModal(p, children) {
             <tr>
               <th style="width:36px;">#</th>
               <th>シールNo</th>
-              <th>出荷日</th>
+              <th>製造納期</th>
               <th>製品名</th>
               <th>OT番号</th>
               <th>図面</th>
@@ -23301,14 +23364,14 @@ function renderEditContent(p, children) {
     + '<div class="edit-field"><label>数量</label><input class="edit-input" id="edit-quantity" type="number" min="0" value="' + (p.quantity || '') + '"></div>'
     + '<div class="edit-field"><label>注文書単価</label><input class="edit-input" id="edit-price" type="number" min="0" value="' + (p.price || '') + '"></div>'
     + '<div class="edit-field"><label>希望納期</label><input class="edit-input" id="edit-deliverydate" type="date" value="' + (p.deliverydate || '') + '"></div>'
-    + '<div class="edit-field"><label>出荷日</label><input class="edit-input" id="edit-shippingdate" type="date" value="' + (p.shippingdate || '') + '"></div>'
+    + '<div class="edit-field"><label>製造納期</label><input class="edit-input" id="edit-shippingdate" type="date" value="' + (p.shippingdate || '') + '"></div>'
     + '</div></div>'
     + '<div class="edit-section child-edit">'
     + '<div class="edit-section-title child">子データの編集 — ' + children.length + '件</div>'
     + '<div style="display:grid;grid-template-columns:40px 120px 1fr 1fr;gap:10px;padding:6px 0 8px;border-bottom:1px solid #d1fae5;margin-bottom:4px;">'
     + '<div style="font-size:10px;font-weight:700;color:#059669;text-align:center;">#</div>'
     + '<div style="font-size:10px;font-weight:700;color:#059669;">シールNo</div>'
-    + '<div style="font-size:10px;font-weight:700;color:#059669;">出荷日</div>'
+    + '<div style="font-size:10px;font-weight:700;color:#059669;">製造納期</div>'
     + '<div style="font-size:10px;font-weight:700;color:#059669;">検査シート</div>'
     + '</div>'
     + '<div class="child-edit-scroll">' + childRows + '</div>'
@@ -23786,7 +23849,7 @@ function printWorkOrder() {
 
 // 納期未登録バッジ（子データに納期未設定がある親に表示）
 function deliveryBadgeHtml() {
-  return '<span class="ob-dl unset" title="出荷日未登録の子データあり">出荷日未定</span>';
+  return '<span class="ob-dl unset" title="製造納期が未登録の子データあり">製造納期未定</span>';
 }
 
 // 登録から12時間以内かどうか判定（created_at 基準）
@@ -25497,9 +25560,9 @@ function buildChildRows(children) {
     if (c.id == null) {
       deliveryCell = '<span class="dm-muted">' + (c.delivery || '未設定') + '</span>';
     } else if (c.delivery) {
-      deliveryCell = '<button class="ct-date" onclick="openDeliveryDialog(' + c.id + ')" title="クリックで出荷日を再設定">' + c.delivery + '</button>';
+      deliveryCell = '<button class="ct-date" onclick="openDeliveryDialog(' + c.id + ')" title="クリックで製造納期を再設定">' + c.delivery + '</button>';
     } else {
-      deliveryCell = '<button class="ct-date unset" onclick="openDeliveryDialog(' + c.id + ')" title="クリックで出荷日を登録">＋ 出荷日登録</button>';
+      deliveryCell = '<button class="ct-date unset" onclick="openDeliveryDialog(' + c.id + ')" title="クリックで製造納期を登録">＋ 製造納期登録</button>';
     }
     return '<tr>'
       + '<td class="seq-num">' + (i + 1) + '</td>'
@@ -25706,7 +25769,7 @@ async function showOrderChangelog(orderno, orderId) {
     { label: '数量',     key: 'quantity' },
     { label: '単価',     key: 'price',     fmt: function(v){ return v != null ? '¥' + Number(v).toLocaleString() : '-'; } },
     { label: '希望納期', key: 'deliverydate' },
-    { label: '出荷日',   key: 'shippingdate' },
+    { label: '製造納期', key: 'shippingdate' },
     { label: '図番',     key: 'drawingno' },
     { label: '原番',     key: 'originalno' },
     { label: '出荷場所', key: 'delivery_destination' },
@@ -26253,7 +26316,9 @@ function twdOpen(key, evs, title) {
       <button type="button" class="twd-x" onclick="twdClose()" aria-label="閉じる">×</button>
     </div>
     <div class="twd-body">${groups.map((x, gi) => `
-      <section class="twd-card" style="--c:${['#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#ec4899', '#84cc16'][gi % 6]}">
+      <section class="twd-card twd-has-ph" style="--c:${['#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#ec4899', '#84cc16'][gi % 6]}">
+        <div class="pdg twd-pdg" id="twg${gi}" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}"><div class="pdg-main"><div class="pdg-empty"><div>読み込み中…</div></div></div></div>
+        <div class="twd-card-main">
         <div class="twd-card-h">
           <div class="twd-pn"><span class="twd-ot">${esc(x.ot)}</span><b>${esc(x.name)}</b>${x.dno ? `<small>客先図番 ${esc(x.dno)}</small>` : ''}</div>
           <div class="twd-cnt"><b>${x.units.length}</b>台</div>
@@ -26261,17 +26326,39 @@ function twdOpen(key, evs, title) {
         </div>
         <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
-        <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, key }) - 1; return `
+        <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, client: x.client, key }) - 1; return `
           <div class="twd-unit" data-i="${i}">
             <div class="twd-seal" onclick="twdOpenOrder(${i})" title="クリックで注文詳細を開く（注文No ${esc(u.orderno)}）"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
             <button type="button" class="twd-done" data-i="${i}" onclick="twdDone(${i}, this)">製作完了</button>
           </div>`; }).join('')}</div>
+        </div>
       </section>`).join('')}
     </div>
   </div>`;
   ov.classList.add('open'); document.body.style.overflow = 'hidden';
   twdFillDocs(ov);
+  twdFillPhotos(ov);
   twDoneLoad().then(() => twdSyncButtons());
+}
+// カードの左に製品写真（受注詳細と同じギャラリー。写真の追加・削除・代表写真の変更もできる）
+async function twdFillPhotos(ov) {
+  const boxes = [...ov.querySelectorAll('.twd-pdg')]; if (!boxes.length) return;
+  const baseOf = o => (String(o).match(/OT-?\d+/i) || [o])[0];
+  const otsOf = p => String(p.ot_number || '').split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(Boolean);
+  let pds = (typeof allProductdate !== 'undefined' && allProductdate.length) ? allProductdate : null;
+  if (!pds) {
+    try {
+      const bases = [...new Set(boxes.map(b => b.dataset.ot).filter(o => o && o !== '-').map(baseOf))];
+      const dnos = [...new Set(boxes.map(b => b.dataset.dno).filter(Boolean))];
+      const orq = [...bases.map(b => `ot_number.ilike.*${b}*`), ...dnos.map(d => `customer_drawing_no.eq."${d}"`)].map(encodeURIComponent).join(',');
+      pds = orq ? await pnFetchAll(`productdate?select=designid,ot_number,customer_drawing_no,product_name,photos&or=(${orq})`) : [];
+    } catch (e) { console.warn('[明細] 製品写真の取得に失敗', e); pds = []; }
+  }
+  boxes.forEach(b => {
+    const ot = b.dataset.ot, dno = b.dataset.dno;
+    const rec = pds.find(p => otsOf(p).includes(ot)) || (dno && pds.find(p => p.customer_drawing_no === dno)) || pds.find(p => otsOf(p).includes(baseOf(ot))) || null;
+    pdgMount(b.id, () => rec);
+  });
 }
 // 製品マスタの承認図・図面・構成パーツ・子図面があれば、カードにボタンを出す
 const _twdPdCache = new Map();   // OT番号 → 製品マスタ（なし＝null）
@@ -26347,7 +26434,7 @@ async function twDoneSave(units, on) {
   const uid = currentUser && currentUser.userid; if (!uid || !units.length) return false;
   try {
     if (on) {
-      const body = units.map(u => ({ userid: uid, unit_key: u.ukey, ot: u.ot || null, ship_date: u.key || null }));
+      const body = units.map(u => ({ userid: uid, unit_key: u.ukey, ot: u.ot || null, ship_date: u.key || null, product_name: u.name || null, seal: u.seal || null, client: u.client || null }));
       const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_done?on_conflict=userid,unit_key`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       units.forEach(u => TWDONE.set.add(u.ukey));
@@ -26384,7 +26471,7 @@ async function twdDone(i, btn) {
   const ok = await twDoneSave([u], on);
   if (btn) btn.disabled = false;
   if (!ok) return;
-  twdSyncButtons(); twDoneDraw();
+  twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true);
 }
 // カードごとの「まとめて完了」（そのOT番号の全台）。全部完了済みなら取り消し
 async function twdDoneGroup(gi, btn) {
@@ -26397,10 +26484,49 @@ async function twdDoneGroup(gi, btn) {
   const ok = await twDoneSave(all ? units : units.filter(u => !TWDONE.set.has(u.ukey)), !all);
   if (btn) btn.disabled = false;
   if (!ok) return;
-  twdSyncButtons(); twDoneDraw();
+  twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true);
   if (!all && typeof puToast === 'function') { puToast(`${x.ot}　${units.length}台を製作完了にしました`, '#4b5563'); document.body.lastElementChild.style.zIndex = 9000; }
 }
 function twdDoneAll() {}
+// TOPのメニュー・製作実績の折りたたみ（開閉の状態はこのパソコンに覚える）
+function tpFold(id, set) {
+  const el = document.getElementById(id); if (!el) return;
+  const on = set === undefined ? !el.classList.contains('folded') : !!set;
+  el.classList.toggle('folded', on);
+  if (set === undefined) { try { localStorage.setItem('tpFold:' + id, on ? '1' : ''); } catch (e) {} }
+}
+document.addEventListener('DOMContentLoaded', () => { ['tp-menu-card', 'tp-mywork'].forEach(id => { let v = ''; try { v = localStorage.getItem('tpFold:' + id) || ''; } catch (e) {} if (v) tpFold(id, true); }); });
+// ==================== TOP：自分の製作実績（メニューの下） ====================
+//   tw_done（製作完了を押した記録）を、完了した日ごとに「品名×台数」で表示。今日・今週・今月の台数も出す
+async function tpMyWorkRender(force) {
+  const st = document.getElementById('tpw-stats'), ls = document.getElementById('tpw-list');
+  if (!st || !ls) return;
+  const uid = currentUser && currentUser.userid; if (!uid) return;
+  if (!force && ls.dataset.loaded === uid) return;
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const now = new Date(), today = ymd(now);
+  const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7)); const wk = ymd(mon);
+  const mo = today.slice(0, 8) + '01';
+  const since = new Date(now); since.setDate(now.getDate() - 60);
+  let rows = [];
+  try {
+    rows = await pnFetchAll(`tw_done?userid=eq.${encodeURIComponent(uid)}&done_at=gte.${since.toISOString()}&select=unit_key,ot,product_name,client,seal,done_at&order=done_at.desc`);
+  } catch (e) { ls.innerHTML = '<div class="tpw-none">読み込めませんでした</div>'; return; }
+  ls.dataset.loaded = uid;
+  const dayOf = r => ymd(new Date(r.done_at));
+  const cnt = f => rows.filter(r => f(dayOf(r))).length;
+  st.innerHTML = `<div class="hl"><small>今日</small><b>${cnt(d => d === today)}<i>台</i></b></div><div><small>今週</small><b>${cnt(d => d >= wk)}<i>台</i></b></div><div><small>今月</small><b>${cnt(d => d >= mo)}<i>台</i></b></div>`;
+  if (!rows.length) { ls.innerHTML = '<div class="tpw-none">まだ実績はありません<br><small>週間予定の品目から「製作完了」を押すと、ここに残ります</small></div>'; return; }
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const WD = '日月火水木金土';
+  const byDay = new Map();
+  rows.forEach(r => { const d = dayOf(r); if (!byDay.has(d)) byDay.set(d, new Map()); const g = byDay.get(d); const k = (r.ot || '') + '|' + (r.product_name || ''); if (!g.has(k)) g.set(k, { ot: r.ot, name: r.product_name, n: 0 }); g.get(k).n++; });
+  ls.innerHTML = [...byDay.entries()].map(([d, g]) => {
+    const dt = new Date(d + 'T00:00:00'); const tot = [...g.values()].reduce((a, x) => a + x.n, 0);
+    return `<div class="tpw-day"><span>${d === today ? '今日' : `${dt.getMonth() + 1}/${dt.getDate()}(${WD[dt.getDay()]})`}</span><span>${tot}台</span></div>`
+      + [...g.values()].map(x => `<div class="tpw-it" title="${esc(x.ot || '')} ${esc(x.name || '')}"><span class="tx"><span class="n">${esc(x.name || '（品名なし）')}</span><span class="o">${esc(x.ot || '-')}</span></span><span class="q">×${x.n}</span></div>`).join('');
+  }).join('');
+}
 // 週間予定PDFの上に、自分が製作完了にした品目の印（緑の枠＋✓、途中なら「2/4」）を重ねる
 let _twDoneSeq = 0;
 async function twDoneDraw() {
@@ -26427,7 +26553,7 @@ async function twDoneDraw() {
       const d = twDateAt(r.y + r.h / 2); if (!d) continue;
       const evs = twMatch(r.t, tsEventsOf(d)); if (!evs.length) continue;
       const keys = [...new Set(evs.map(twUnitKey))];
-      // 全台完了＝濃い灰色＋✓、1台でも完了＝薄い灰色の地に灰色の枠
+      // 1台でも製作完了なら、濃い灰色の地に濃い灰色の枠を重ねる
       const n = keys.filter(k2 => TWDONE.set.has(k2)).length; if (!n) continue;
       const all = n === keys.length;
       html += `<div class="tw-done-mark${all ? '' : ' part'}" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：製作完了 ${n}/${keys.length}台"></div>`;
@@ -29947,7 +30073,7 @@ function openDeliveryDialog(childId) {
     batchWrap.style.display = 'block';
     const unset = _deliverySiblings.filter(x => !x.delivery).length;
     document.getElementById('delivery-batch-info').textContent =
-      '同製品 全' + _deliverySiblings.length + '件（出荷日未設定 ' + unset + '件 / 設定済み ' + (_deliverySiblings.length - unset) + '件）';
+      '同製品 全' + _deliverySiblings.length + '件（製造納期未設定 ' + unset + '件 / 設定済み ' + (_deliverySiblings.length - unset) + '件）';
     // 既定の適用件数：未設定があればその件数、なければ1
     document.getElementById('delivery-count').value = unset > 0 ? unset : 1;
   } else {
@@ -30104,7 +30230,7 @@ async function saveDelivery() {
   } catch (e) {
     alert('出荷日の登録に失敗しました: ' + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = '出荷日を登録';
+    btn.disabled = false; btn.textContent = '製造納期を登録';
   }
 }
 
