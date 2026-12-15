@@ -22640,6 +22640,11 @@ function gotoPage(p) {
   if (p < 1 || p > pages) return;
   currentPage = p;
   renderOrdersTable();
+  // ページを変えたら、そのページの先頭（一覧の一番上）を表示する
+  const wrap = document.querySelector('#page-orders .orders-table-wrap');
+  if (wrap) wrap.scrollTop = 0;
+  const tbl = document.getElementById('page-orders');
+  if (tbl && tbl.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tbl.getBoundingClientRect().top - 70, behavior: 'auto' });
 }
 
 // ==================== LOGIN ====================
