@@ -3713,7 +3713,7 @@
   .btn-logout.hdr-imp{background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd;font-weight:700}
   .btn-logout.hdr-imp:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
 </style>
-    <!-- 永冨・山本将のみ：どの画面からでも週間予定PDF・受注データを差し替え（TOP・パンタ予定表・出荷作業などすべてに反映） -->
+    <!-- フルアクセス権限者のみ：どの画面からでも週間予定PDF・受注データを差し替え（TOP・パンタ予定表・出荷作業などすべてに反映） -->
     <button class="btn-logout hdr-imp" id="hdrPdfImportBtn" style="display:none;margin-right:6px;" onclick="hdrImportPdf()" title="週間予定のPDFを新しいファイルに差し替えます（全員のTOP画面に反映）">📄 週間予定インポート</button>
     <button class="btn-logout hdr-imp" id="hdrJyuchuImportBtn" style="display:none;margin-right:6px;" onclick="hdrImportJyuchu()" title="受注データ.xlsm を取り込みます（TOP・パンタ予定表・出荷作業に加え、受注管理・進捗管理のシールNo・製番・出荷日も登録）">📥 受注データ取込</button>
     <input type="file" id="hdr-jyuchu-file" accept=".xlsm,.xlsx,.xls" style="display:none;" onchange="hdrJyuchuSelected(event)">
@@ -15028,8 +15028,8 @@ function applyAccessRestriction() {
   if (uaBtn) uaBtn.style.display = permIsAdmin() ? '' : 'none';
   ['hdrPdfImportBtn', 'hdrJyuchuImportBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = hdrCanImport() ? '' : 'none'; });
 }
-// ヘッダーの「PDFインポート」「受注データ取込」：永冨（nagatomi）・山本将（masami）のみ
-function hdrCanImport() { return !!(currentUser && ['nagatomi', 'masami'].includes(currentUser.userid)); }
+// ヘッダーの「週間予定インポート」「受注データ取込」：フルアクセス権限のある人のみ
+function hdrCanImport() { return !!(currentUser && permIsAdmin()); }
 function hdrImportPdf() {
   if (!hdrCanImport()) return;
   document.getElementById('topweek-import-file')?.click();
@@ -19042,7 +19042,7 @@ async function _topweekFetchSourceBytes() {
 
 // ---- 週間予定PDFのインポート（永冨のみ） ----
 async function topweekOpenImport() {
-  if (!puIsAdmin() && !hdrCanImport()) { alert('この操作は永冨のみ実行できます'); return; }
+  if (!puIsAdmin() && !hdrCanImport()) { alert('この操作はフルアクセス権限のある人のみ実行できます'); return; }
   const inp = document.getElementById('topweek-import-file');
   if (inp) inp.click();
 }
@@ -19051,7 +19051,7 @@ async function topweekImportSelected(ev) {
   const file = ev.target.files && ev.target.files[0];
   ev.target.value = ''; // 同じファイルを連続選択しても発火するようにリセット
   if (!file) return;
-  if (!puIsAdmin() && !hdrCanImport()) { alert('この操作は永冨・山本将のみ実行できます'); return; }
+  if (!puIsAdmin() && !hdrCanImport()) { alert('この操作はフルアクセス権限のある人のみ実行できます'); return; }
   if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
     alert('PDFファイルを選択してください'); return;
   }
