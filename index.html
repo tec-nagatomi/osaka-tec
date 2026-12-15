@@ -28261,7 +28261,14 @@ async function pdgUpload(files, k = 'pdg') {
 // ==== 製品写真の一括登録（フォルダー名＝OT番号 → 製品マスタの製品写真） ====
 // 選んだフォルダー直下の各フォルダー名（"(…)" 以降は無視）を製品マスタの OT番号 と照合し、中の JPG を登録する。
 // 完全一致がなければ同じ6桁番号の製品を候補として表示し、確認画面で選んでもらう。登録済みの同じファイルはスキップ。
-const PB = { groups: [], running: false, stop: false };
+const PB = { groups: [], running: false, stop: false, onlyEmpty: true };
+// 「写真がまだ1枚もない製品だけ」に登録する（既定ON）。OFFにすると写真がある製品にも追加する
+function pbHasPhoto(did) { const r = (allProductdate || []).find(x => x.designid === did); return pdgPhotos(r).length > 0; }
+function pbSetOnlyEmpty(on) {
+  PB.onlyEmpty = !!on;
+  PB.groups.forEach(g => { g.sel = new Set((g.checked || []).filter(did => !PB.onlyEmpty || !pbHasPhoto(did))); });
+  pbRenderModal();
+}
 function pbNorm(s) { return String(s || '').normalize('NFKC').replace(/\s/g, '').toUpperCase(); }
 function pbEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function pbMatchFolder(folder) {
@@ -28288,14 +28295,20 @@ function pbOnFolderPicked(ev) {
   for (const f of files) {
     if (!/\.jpe?g$/i.test(f.name)) continue;
     const parts = String(f.webkitRelativePath || f.name).split('/');
-    const folder = parts.length >= 3 ? parts[1] : parts[0];   // 選んだフォルダー直下のフォルダー名（サブフォルダー内の写真も含む）
+    // 選んだフォルダー直下のフォルダー名（サブフォルダー内の写真も含む）。
+    // 写真が選んだフォルダーに直接置かれているときは、ファイル名のOT番号（"OT-012345-1_2.jpg" → "OT-012345-1"）で分ける
+    let folder = parts.length >= 3 ? parts[1] : parts[0];
+    if (parts.length === 2) {
+      const m = pbNorm(f.name.replace(/\.[^.]+$/, '')).match(/^OT-\d{6}(-\d+)?/);
+      folder = m ? m[0] : parts[0];
+    }
     if (!map.has(folder)) map.set(folder, []);
     map.get(folder).push({ file: f, src: parts.slice(parts.length >= 3 ? 1 : 0).join('/') + ':' + f.size });
   }
   if (!map.size) { alert('JPGファイルが見つかりませんでした'); return; }
   PB.groups = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([folder, items]) => {
     const mt = pbMatchFolder(folder);
-    return { folder, items, ...mt, sel: new Set(mt.checked || []) };
+    return { folder, items, ...mt, sel: new Set((mt.checked || []).filter(did => !PB.onlyEmpty || !pbHasPhoto(did))) };
   });
   pbOpenModal();
 }
@@ -28321,6 +28334,7 @@ function pbPlan() {
   const byProd = new Map();
   for (const g of PB.groups) for (const did of g.sel) {
     const r = allProductdate.find(x => x.designid === did); if (!r) continue;
+    if (PB.onlyEmpty && pdgPhotos(r).length) continue;   // 写真がある製品は対象外
     const have = new Set(pdgPhotos(r).map(p => p.src).filter(Boolean));
     if (!byProd.has(did)) byProd.set(did, { rec: r, items: [], skip: 0, folders: new Set() });
     const e = byProd.get(did); e.folders.add(g.folder);
@@ -28352,7 +28366,12 @@ function pbRenderModal() {
   ov.innerHTML = `<div style="background:#fff;border-radius:12px;width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);">
     <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px;"><div style="font-weight:700;font-size:15px;">製品写真の一括登録</div><div style="font-size:12px;color:#64748b;">フォルダー名（OT番号）と製品マスタを照合しました</div><button onclick="pbCloseModal()" style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;">×</button></div>
     <div style="padding:4px 18px 12px;overflow:auto;flex:1;">
-      ${sec('OT番号が一致', '#ecfdf5', ex, false, '')}
+      <label style="display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:8px 12px;background:#ecfeff;border:1px solid #a5f3fc;border-radius:8px;font-size:13px;font-weight:700;color:#0e7490;cursor:pointer;">
+        <input type="checkbox" ${PB.onlyEmpty ? 'checked' : ''} onchange="pbSetOnlyEmpty(this.checked)" style="width:16px;height:16px;">
+        写真がまだ1枚も登録されていない製品だけに登録する
+        <span style="font-weight:400;color:#475569;">（外すと、写真がある製品にも追加します）</span>
+      </label>
+      ${sec('OT番号が一致', '#ecfdf5', ex, true, PB.onlyEmpty ? '写真なしの製品だけチェックしています' : '')}
       ${sec('番号の枝番が異なる候補', '#fffbeb', nr, true, '登録する製品にチェックしてください')}
       ${sec('一致する製品なし（登録されません）', '#f1f5f9', no, false, '')}
     </div>
