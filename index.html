@@ -22932,7 +22932,7 @@ function renderDetailModal(p, children) {
         ${f('取込日', dash(orderImportDate(p)))}
         ${f('注文日', dash(p.orderdate))}
         ${f('数量', p.quantity != null ? `<b>${esc(p.quantity)}</b>${p.unit ? ' <small>' + esc(p.unit) + '</small>' : ''}` : dash(null), 'big')}
-        ${f('単価', p.price != null ? '¥' + Number(p.price).toLocaleString() : dash(null), 'num')}
+        ${f('注文書単価', p.price != null ? '¥' + Number(p.price).toLocaleString() : dash(null), 'num')}
         ${f('希望納期', p.deliverydate ? esc(p.deliverydate) + (near ? ' <span class="dm-warn-tag">間近</span>' : '') : dash(null), near ? 'warn' : '')}
         ${f('出荷日（子データ）', childDeliveryDatesHtml)}
         ${f('出荷場所', dash(p.delivery_destination))}
@@ -22986,7 +22986,7 @@ function renderDetailModal(p, children) {
         ${f('販売先', `<span class="dm-client-inline">${clientLogoHtml(pd.client, 'dfield-logo')}<span>${dash(pd.client)}</span></span>`, '', 2)}
         ${pd.maker && pd.maker !== pd.client ? f('客先名', `<span class="dm-client-inline">${clientLogoHtml(pd.maker, 'dfield-logo')}<span>${dash(pd.maker)}</span></span>`, '', 2) : ''}
         ${f('客先図番', dash(pd.customer_drawing_no), 'mono')}
-        ${f('現行価格', pd.current_price != null ? '¥' + Number(pd.current_price).toLocaleString() : dash(null), 'num')}
+        ${f('登録単価（現行価格）', pd.current_price != null ? '¥' + Number(pd.current_price).toLocaleString() : dash(null), 'num')}
         ${f('最新見積日', dash(pd.latest_quote_date))}
         ${f('承認返却日', dash(pd.approval_return_date))}
         ${f('納入先', dash(pd.delivery_destination))}
@@ -23046,7 +23046,7 @@ function renderEditContent(p, children) {
       +   inp('ot_number', 'OT番号', pd.ot_number, { ph: 'OT-000000' })
       +   inp('customer_drawing_no', '客先図番', pd.customer_drawing_no)
       +   inp('product_name', '品名', pd.product_name, { full: true })
-      +   inp('current_price', '現行価格', pd.current_price, { type: 'number', ph: '0' })
+      +   inp('current_price', '登録単価（現行価格）', pd.current_price, { type: 'number', ph: '0' })
       +   inp('delivery_destination', '納入先', pd.delivery_destination)
       +   inp('latest_quote_date', '最新見積日', pd.latest_quote_date, { ph: 'YYYY/MM/DD' })
       +   inp('approval_return_date', '承認返却日', pd.approval_return_date, { type: 'date' })
@@ -23106,7 +23106,7 @@ function renderEditContent(p, children) {
     + '<div class="edit-field"><label>原番</label><input class="edit-input" id="edit-originalno" value="' + (p.originalno || '') + '"></div>'
     + '<div class="edit-field"><label>注文日（注文書）</label><input class="edit-input" id="edit-orderdate" type="date" value="' + (p.orderdate || '') + '"></div>'
     + '<div class="edit-field"><label>数量</label><input class="edit-input" id="edit-quantity" type="number" min="0" value="' + (p.quantity || '') + '"></div>'
-    + '<div class="edit-field"><label>単価</label><input class="edit-input" id="edit-price" type="number" min="0" value="' + (p.price || '') + '"></div>'
+    + '<div class="edit-field"><label>注文書単価</label><input class="edit-input" id="edit-price" type="number" min="0" value="' + (p.price || '') + '"></div>'
     + '<div class="edit-field"><label>希望納期</label><input class="edit-input" id="edit-deliverydate" type="date" value="' + (p.deliverydate || '') + '"></div>'
     + '<div class="edit-field"><label>出荷日</label><input class="edit-input" id="edit-shippingdate" type="date" value="' + (p.shippingdate || '') + '"></div>'
     + '</div></div>'
@@ -23169,7 +23169,7 @@ async function saveAllEdits() {
         ot_number:            document.getElementById('pdedit-ot_number')?.value.trim() || null,
         customer_drawing_no:  document.getElementById('pdedit-customer_drawing_no')?.value.trim() || null,
         product_name:         document.getElementById('pdedit-product_name')?.value.trim() || null,
-        current_price:        parseInt(document.getElementById('pdedit-current_price')?.value) || null,
+        current_price:        (() => { const v = document.getElementById('pdedit-current_price')?.value; return v === undefined ? (pd.current_price ?? null) : (parseInt(v) || null); })(),
         latest_quote_date:    document.getElementById('pdedit-latest_quote_date')?.value.trim() || null,
         approval_return_date: document.getElementById('pdedit-approval_return_date')?.value || null,
         delivery_destination: document.getElementById('pdedit-delivery_destination')?.value.trim() || null,
@@ -23229,7 +23229,8 @@ async function saveAllEdits() {
       originalno:   document.getElementById('edit-originalno').value.trim() || null,
       orderdate:    document.getElementById('edit-orderdate').value || null,
       quantity:     parseInt(document.getElementById('edit-quantity').value) || null,
-      price:        parseFloat(document.getElementById('edit-price').value) || null,
+      // 注文書単価：入力欄を書き換えたときだけ保存（製品マスタの登録単価とは別物。マスタを変えても受注の単価は変えない）
+      ...(() => { const v = document.getElementById('edit-price').value; const nv = parseFloat(v) || null; const ov = p.price != null && p.price !== '' ? Number(p.price) : null; return nv !== ov ? { price: nv } : {}; })(),
       deliverydate: document.getElementById('edit-deliverydate').value || null,
       shippingdate: document.getElementById('edit-shippingdate').value || null,
       updated_at:   new Date().toISOString()
