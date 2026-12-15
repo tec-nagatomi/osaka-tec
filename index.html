@@ -884,6 +884,8 @@
   .pu-ticker-wrap { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding:8px 14px;
     background:linear-gradient(90deg, #fff7ed, #fffbeb); border:1px solid #fde68a; border-radius:10px;
     overflow:hidden; }
+  .pu-ticker-x { flex-shrink:0; width:22px; height:22px; border:none; border-radius:50%; background:transparent; color:#b45309; font-size:16px; font-weight:700; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .pu-ticker-x:hover { background:#fde68a; color:#78350f; }
   .pu-ticker-label { flex-shrink:0; font-size:12px; font-weight:800; color:#b45309; white-space:nowrap; }
   .pu-ticker-track { flex:1; overflow:hidden; position:relative; height:22px; }
   .pu-ticker-content { position:absolute; white-space:nowrap; font-size:13px; font-weight:700; color:#92400e;
@@ -2132,8 +2134,8 @@
   .xm-holly { position: absolute; top: -22px; right: -16px; width: 74px; height: 64px; pointer-events: none; transform: rotate(12deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
   .xm-title {
     text-align: center; margin: 2px 0 -4px;
-    font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
-    font-size: 30px; line-height: 1.1; color: #b91c1c; letter-spacing: .01em;
+    font-family: Georgia, 'Times New Roman', 'Yu Mincho', serif; font-weight: 700; font-style: italic;
+    font-size: 26px; line-height: 1.2; color: #b91c1c; letter-spacing: .04em;
     text-shadow: 0 1px 0 #fff;
   }
   .xm-title span { color: #15803d; }
@@ -3755,6 +3757,7 @@
       <div class="pu-ticker-track">
         <div id="top-req-ticker" class="pu-ticker-content"></div>
       </div>
+      <button type="button" class="pu-ticker-x" onclick="puTickerDismiss('top-req-ticker-wrap')" title="閉じる（新しい依頼が来たらまた表示します）">×</button>
     </div>
     <div class="tp-grid">
       <aside class="tp-card tp-menu">
@@ -4993,6 +4996,7 @@
         <div class="pu-ticker-track">
           <div id="pu-req-ticker" class="pu-ticker-content"></div>
         </div>
+        <button type="button" class="pu-ticker-x" onclick="puTickerDismiss('pu-req-ticker-wrap')" title="閉じる（新しい依頼が来たらまた表示します）">×</button>
       </div>
       <div style="margin-bottom:14px;">
         <input id="pu-req-search" class="pu-input" type="text" style="width:320px;"
@@ -11914,6 +11918,11 @@ function puRenderTickerInto(wrapId, trackId, pendingCount) {
     track.style.animation = 'none';
     return;
   }
+  // ×で閉じたときの内容と同じなら出さない（依頼が増えた・変わったときは再表示）
+  const sig = entries.map(([c, n]) => c + ':' + n).join('|');
+  wrap.dataset.sig = sig;
+  let dis = ''; try { dis = sessionStorage.getItem('tickerDismiss:' + wrapId) || ''; } catch (e) {}
+  if (dis === sig) { wrap.style.display = 'none'; track.style.animation = 'none'; return; }
   wrap.style.display = 'flex';
   const itemHtml = entries.map(([c, n]) =>
     '<span class="pu-ticker-item">"' + puEsc(c) + '"に現場から' + n + '件の依頼があります。</span>'
@@ -11927,6 +11936,15 @@ function puRenderTickerInto(wrapId, trackId, pendingCount) {
     track.style.animationDuration = duration + 's';
     track.style.animationName = 'puTickerScroll';
   });
+}
+
+// テロップを×で閉じる（このタブを開いている間。依頼の内容が変われば再表示）
+function puTickerDismiss(wrapId) {
+  const wrap = document.getElementById(wrapId); if (!wrap) return;
+  try { sessionStorage.setItem('tickerDismiss:' + wrapId, wrap.dataset.sig || ''); } catch (e) {}
+  wrap.style.display = 'none';
+  if (wrapId === 'top-req-ticker-wrap' && typeof tpLayout === 'function') { try { tpLayout(); } catch (e) {} }
+  window.dispatchEvent(new Event('resize'));
 }
 
 // ---- TOP画面の依頼ありテロップ ----
@@ -19030,7 +19048,7 @@ async function loadTopWeeklyPdf() {
   TOPWEEK.srcBytes = await _topweekFetchSourceBytes();
   TOPWEEK.doc = await pdfjsLib.getDocument({ data: TOPWEEK.srcBytes.slice() }).promise;
   await _topweekCalcFit();
-  TOPWEEK.scale = TOPWEEK.fitScale;
+  TOPWEEK.scale = TOPWEEK.defScale;   // 最初は「標準の大きさ」（横幅の約85%。下はスクロールで見る）
   await _topweekRenderPage();
 }
 
@@ -19043,6 +19061,8 @@ async function _topweekCalcFit() {
   const avail = (wrap ? wrap.clientWidth : 900) - 20;
   const availH = (wrap ? wrap.clientHeight : 600) - 20;
   TOPWEEK.fitScale = Math.max(0.2, Math.min(avail / vp.width, availH / vp.height));
+  // 標準の大きさ：枠の横幅の125%で表示（文字が読みやすい大きさ。横・縦はスクロールで見る）
+  TOPWEEK.defScale = Math.max(TOPWEEK.fitScale, avail * 1.25 / vp.width);
 }
 // TOP画面をウィンドウの高さぴったりにする（ページ自体のスクロールを出さない）
 function tpLayout() {
@@ -19061,7 +19081,7 @@ if (window.ResizeObserver) {
     const w = document.getElementById('topweek-wrap'); if (!w || !TOPWEEK.doc || w.offsetParent === null) return;
     const k = w.clientWidth + 'x' + w.clientHeight; if (k === _twLast) return; _twLast = k;
     clearTimeout(_twRoT);
-    _twRoT = setTimeout(async () => { const fitted = Math.abs(TOPWEEK.scale - TOPWEEK.fitScale) < 1e-6; await _topweekCalcFit(); if (fitted) { TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); } }, 150);
+    _twRoT = setTimeout(async () => { const fitted = Math.abs(TOPWEEK.scale - TOPWEEK.fitScale) < 1e-6, isDef = Math.abs(TOPWEEK.scale - (TOPWEEK.defScale || 0)) < 1e-6; await _topweekCalcFit(); if (isDef) { TOPWEEK.scale = TOPWEEK.defScale; _topweekRenderPage(); } else if (fitted) { TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); } }, 150);
   });
   document.addEventListener('DOMContentLoaded', () => { const w = document.getElementById('topweek-wrap'); if (w) ro.observe(w); });
 }
@@ -19073,11 +19093,13 @@ window.addEventListener('resize', () => {
     tpLayout();
     const w = document.getElementById('topweek-wrap');
     if (!TOPWEEK.doc || !w || w.offsetParent === null) return;
-    const fitted = Math.abs(TOPWEEK.scale - TOPWEEK.fitScale) < 1e-6;
-    await _topweekCalcFit(); if (fitted) { TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); }
+    const fitted = Math.abs(TOPWEEK.scale - TOPWEEK.fitScale) < 1e-6, isDef = Math.abs(TOPWEEK.scale - (TOPWEEK.defScale || 0)) < 1e-6;
+    await _topweekCalcFit(); if (isDef) { TOPWEEK.scale = TOPWEEK.defScale; _topweekRenderPage(); } else if (fitted) { TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); }
   }, 200);
 });
 async function topweekFit() { if (!TOPWEEK.doc) return; await _topweekCalcFit(); TOPWEEK.scale = TOPWEEK.fitScale; _topweekRenderPage(); }
+// 標準の大きさ（初期表示と同じ）に戻す
+async function topweekDefault() { if (!TOPWEEK.doc) return; await _topweekCalcFit(); TOPWEEK.scale = TOPWEEK.defScale; _topweekRenderPage(); }
 
 async function _topweekRenderPage() {
   // 前の描画が終わっていなければ止めてから描き直す（同じキャンバスへの同時描画エラーを防ぐ）
@@ -19415,7 +19437,7 @@ function tpTab(v) {
 }
 async function tpPartsToggle() {
   const pv = document.getElementById('tp-parts'); if (!pv) return;
-  if (pv.style.display !== 'none') { tpPartsShow(false); topweekFit(); return; }
+  if (pv.style.display !== 'none') { tpPartsShow(false); topweekDefault(); return; }
   tpPartsShow(true);
   pv.innerHTML = '<div class="ts-empty">集計中…</div>';
   try {
