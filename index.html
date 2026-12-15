@@ -1012,6 +1012,14 @@
   .twd-seal b { font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:800; color:#0f172a; letter-spacing:.03em; }
   .twd-done { height:30px; padding:0 10px; border:none; border-radius:8px; background:#0ea5e9; color:#fff; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .twd-done:hover { background:#0284c7; }
+  .twd-done.on { background:#16a34a; } .twd-done.on:hover { background:#15803d; }
+  .twd-card-all.on { background:#16a34a; box-shadow:0 2px 6px rgba(22,163,74,.3); } .twd-card-all.on:hover { background:#15803d; }
+  .twd-unit.done { border-color:#86efac !important; background:#f0fdf4 !important; }
+  #tw-done-layer { position:absolute; inset:0; pointer-events:none; z-index:3; }
+  .tw-done-mark { position:absolute; border:2px solid #16a34a; border-radius:4px; background:rgba(34,197,94,.13); box-sizing:border-box; }
+  .tw-done-mark.all { background:rgba(34,197,94,.22); }
+  .tw-done-mark i { position:absolute; top:-9px; right:-9px; min-width:18px; height:18px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#16a34a; color:#fff; font-style:normal; font-size:11px; font-weight:900; line-height:18px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .tw-done-mark i.p { background:#f59e0b; }
   #tw-hl { position:absolute; display:none; pointer-events:none; z-index:3; border-radius:3px; background:rgba(56,189,248,.18); box-shadow:0 0 0 1.5px #0ea5e9; }
   #tw-pop { position:fixed; z-index:5000; width:420px; max-height:60vh; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,.22); padding:10px 12px; font-size:12px; }
   #tw-pop .tw-head { display:flex; align-items:flex-start; gap:6px; color:#475569; line-height:1.5; }
@@ -19123,6 +19131,7 @@ async function _topweekRenderPage() {
 
   _topweekRedrawMarks();
   try { await twHitBuild(page, vp, cv, dpr); } catch (e) { console.warn('[週間予定] 品目クリック用の解析に失敗', e); }
+  twDoneDraw().catch(e => console.warn('[製作完了] 印の表示に失敗', e));
 }
 
 // ==================== 週間予定PDF：品目をクリック → 受注データの明細（シールNo・検査表） ====================
@@ -26229,7 +26238,7 @@ function twdOpen(key, evs, title) {
     if (!g.has(ot)) g.set(ot, { ot, name, client: psShort(ev.client), dno: ev.drawingno || '', orders: new Map(), units: [] });
     const x = g.get(ot);
     x.orders.set(ev.orderno || '—', (x.orders.get(ev.orderno || '—') || 0) + 1);
-    x.units.push({ seal: (kid ? kid.seal : ev.sealno) || '', orderno: ev.orderno || '', dno: ev.drawingno || '', order_id: ev.order_id, id: kid ? kid.id : '' });
+    x.units.push({ seal: (kid ? kid.seal : ev.sealno) || '', orderno: ev.orderno || '', dno: ev.drawingno || '', order_id: ev.order_id, id: kid ? kid.id : '', ukey: twUnitKey(ev) });
   });
   const groups = [...g.values()].sort((a, b) => a.ot < b.ot ? -1 : 1);
   groups.forEach(x => x.units.sort((a, b) => (parseInt(a.seal) || Infinity) - (parseInt(b.seal) || Infinity)));
@@ -26249,20 +26258,21 @@ function twdOpen(key, evs, title) {
         <div class="twd-card-h">
           <div class="twd-pn"><span class="twd-ot">${esc(x.ot)}</span><b>${esc(x.name)}</b>${x.dno ? `<small>客先図番 ${esc(x.dno)}</small>` : ''}</div>
           <div class="twd-cnt"><b>${x.units.length}</b>台</div>
-          <button type="button" class="twd-card-all" onclick="twdDoneGroup(${gi}, this)">まとめて完了</button>
+          <button type="button" class="twd-card-all" data-gi="${gi}" onclick="twdDoneGroup(${gi}, this)">まとめて完了</button>
         </div>
         <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
         <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, key }) - 1; return `
           <div class="twd-unit" data-i="${i}">
             <div class="twd-seal" onclick="twdOpenOrder(${i})" title="クリックで注文詳細を開く（注文No ${esc(u.orderno)}）"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
-            <button type="button" class="twd-done" onclick="twdDone(${i}, this)">製作完了</button>
+            <button type="button" class="twd-done" data-i="${i}" onclick="twdDone(${i}, this)">製作完了</button>
           </div>`; }).join('')}</div>
       </section>`).join('')}
     </div>
   </div>`;
   ov.classList.add('open'); document.body.style.overflow = 'hidden';
   twdFillDocs(ov);
+  twDoneLoad().then(() => twdSyncButtons());
 }
 // 製品マスタの承認図・図面・構成パーツ・子図面があれば、カードにボタンを出す
 const _twdPdCache = new Map();   // OT番号 → 製品マスタ（なし＝null）
@@ -26317,18 +26327,113 @@ function twdOpenOrder(i) {
 }
 function twdClose() { const ov = document.getElementById('twd-overlay'); if (ov) ov.classList.remove('open'); document.body.style.overflow = ''; }
 // 製作完了・まとめて完了：機能はあとで設定（いまはボタンだけ）
-function twdDone(i, btn) {
+// ==================== 製作完了の印（ユーザーごと。自分の週間予定だけに緑のチェックを重ねる） ====================
+//   tw_done（userid, unit_key）に1台ずつ記録。unit_key はシールNo（なければ受注・OTから作る）
+const TWDONE = { set: new Set(), user: '', loaded: false };
+function twUnitKey(ev) {
+  const kid = ev.kids && ev.kids[0];
+  const seal = String((kid ? kid.seal : ev.sealno) || '').trim();
+  if (seal) return 'S:' + seal;
+  return 'E:' + (kid && kid.id ? kid.id : (ev.order_id || ev.orderno || '')) + ':' + ((kid ? kid.ot : ev.ot) || '');
+}
+async function twDoneLoad(force) {
+  const uid = currentUser && currentUser.userid; if (!uid) return;
+  if (TWDONE.loaded && TWDONE.user === uid && !force) return;
+  try {
+    const rows = await pnFetchAll(`tw_done?userid=eq.${encodeURIComponent(uid)}&select=unit_key`);
+    TWDONE.set = new Set(rows.map(r => r.unit_key)); TWDONE.user = uid; TWDONE.loaded = true;
+  } catch (e) { console.warn('[製作完了] 読込失敗', e); }
+}
+async function twDoneSave(units, on) {
+  const uid = currentUser && currentUser.userid; if (!uid || !units.length) return false;
+  try {
+    if (on) {
+      const body = units.map(u => ({ userid: uid, unit_key: u.ukey, ot: u.ot || null, ship_date: u.key || null }));
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_done?on_conflict=userid,unit_key`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      units.forEach(u => TWDONE.set.add(u.ukey));
+    } else {
+      const list = units.map(u => '"' + String(u.ukey).replace(/"/g, '\\"') + '"').join(',');
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_done?userid=eq.${encodeURIComponent(uid)}&unit_key=in.(${encodeURIComponent(list)})`, { method: 'DELETE', headers: sbHeaders() });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      units.forEach(u => TWDONE.set.delete(u.ukey));
+    }
+    return true;
+  } catch (e) { alert('製作完了の保存に失敗しました：' + e.message); return false; }
+}
+// 明細画面のボタン表示を今の状態に合わせる
+function twdSyncButtons() {
+  const ov = document.getElementById('twd-overlay'); if (!ov) return;
+  ov.querySelectorAll('.twd-done').forEach(b => {
+    const u = (window._twdUnits || [])[+b.dataset.i]; const on = u && TWDONE.set.has(u.ukey);
+    b.classList.toggle('on', !!on); b.textContent = on ? '完了 ✓' : '製作完了';
+    b.title = on ? 'もう一度押すと取り消します' : '';
+    b.closest('.twd-unit')?.classList.toggle('done', !!on);
+  });
+  ov.querySelectorAll('.twd-card-all').forEach(b => {
+    const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
+    const n = x.units.filter(u => TWDONE.set.has(u.ukey)).length, all = n === x.units.length;
+    b.classList.toggle('on', all); b.textContent = all ? 'すべて完了 ✓' : (n ? `まとめて完了（${n}/${x.units.length}）` : 'まとめて完了');
+    b.title = all ? 'もう一度押すと、このOTの完了をすべて取り消します' : '';
+  });
+}
+async function twdDone(i, btn) {
   const u = (window._twdUnits || [])[i]; if (!u) return;
-  puToast(`製作完了（${u.ot}　シールNo ${u.seal || '—'}）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
+  await twDoneLoad();
+  const on = !TWDONE.set.has(u.ukey);
+  if (btn) btn.disabled = true;
+  const ok = await twDoneSave([u], on);
+  if (btn) btn.disabled = false;
+  if (!ok) return;
+  twdSyncButtons(); twDoneDraw();
 }
-// カードごとの「まとめて完了」（そのOT番号の全台）
-function twdDoneGroup(gi, btn) {
+// カードごとの「まとめて完了」（そのOT番号の全台）。全部完了済みなら取り消し
+async function twdDoneGroup(gi, btn) {
   const x = (window._twdGroups || [])[gi]; if (!x) return;
-  puToast(`まとめて完了（${x.ot}　${x.units.length}台）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
+  await twDoneLoad();
+  const units = (window._twdUnits || []).filter(u => u.ot === x.ot && x.units.some(v => v.ukey === u.ukey));
+  const all = units.every(u => TWDONE.set.has(u.ukey));
+  if (all && !confirm(`${x.ot} の製作完了（${units.length}台）をすべて取り消しますか？`)) return;
+  if (btn) btn.disabled = true;
+  const ok = await twDoneSave(all ? units : units.filter(u => !TWDONE.set.has(u.ukey)), !all);
+  if (btn) btn.disabled = false;
+  if (!ok) return;
+  twdSyncButtons(); twDoneDraw();
+  if (!all && typeof puToast === 'function') { puToast(`${x.ot}　${units.length}台を製作完了にしました`, '#15803d'); document.body.lastElementChild.style.zIndex = 9000; }
 }
-function twdDoneAll() {
-  const n = (window._twdUnits || []).length;
-  puToast(`すべて完了（${n}台）：機能はこれから設定します`, '#0369a1'); document.body.lastElementChild.style.zIndex = 9000;
+function twdDoneAll() {}
+// 週間予定PDFの上に、自分が製作完了にした品目の印（緑の枠＋✓、途中なら「2/4」）を重ねる
+let _twDoneSeq = 0;
+async function twDoneDraw() {
+  const st = document.getElementById('topweek-stage'); if (!st || !TWHIT.items.length) return;
+  const seq = ++_twDoneSeq;
+  await twDoneLoad();
+  let layer = document.getElementById('tw-done-layer');
+  if (!layer) { layer = document.createElement('div'); layer.id = 'tw-done-layer'; st.appendChild(layer); }
+  if (!TWDONE.set.size) { layer.innerHTML = ''; return; }
+  const ks = TWHIT.dates.map(d => d.key).sort();
+  try { await tsEnsureJyuchu(ks[0], ks[ks.length - 1]); } catch (e) {}
+  if (seq !== _twDoneSeq) return;
+  // 品目の位置（PDF上の四角）を集める
+  const its = TWHIT.items.filter(it => it.x > TWHIT.colX + 4);
+  const ys = [...new Set(its.map(it => Math.round(it.y + it.h / 2)))].sort((a, b) => a - b);
+  const maxX = Math.max(0, ...its.map(it => it.x + it.w));
+  const seen = new Set(); let html = '';
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  ys.forEach(y => {
+    for (let x = TWHIT.colX + 6; x < maxX; x += 3) {
+      const r = twItemAt(x, y); if (!r) continue;
+      const k = Math.round(r.y) + '@' + Math.round(r.x0); if (seen.has(k)) { x = Math.max(x, r.x1); continue; } seen.add(k);
+      x = Math.max(x, r.x1);
+      const d = twDateAt(r.y + r.h / 2); if (!d) continue;
+      const evs = twMatch(r.t, tsEventsOf(d)); if (!evs.length) continue;
+      const keys = [...new Set(evs.map(twUnitKey))];
+      const n = keys.filter(k2 => TWDONE.set.has(k2)).length; if (!n) continue;
+      const all = n === keys.length;
+      html += `<div class="tw-done-mark${all ? ' all' : ''}" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：製作完了 ${n}/${keys.length}台">${all ? '<i>✓</i>' : `<i class="p">${n}/${keys.length}</i>`}</div>`;
+    }
+  });
+  layer.innerHTML = html;
 }
 // 受注データタブは廃止（週間予定／パーツのみ のタブに変更）
 
