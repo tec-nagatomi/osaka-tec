@@ -20760,9 +20760,17 @@ async function autoBackfillMissingChildren() {
 }
 
 async function loadOrders() {
-  document.getElementById('orders-tbody').innerHTML = '<tr><td colspan="12"><div class="loading-state"><span class="spin"></span>読込中...</div></td></tr>';
-  document.getElementById('orders-count').textContent = '読込中...';
-  document.getElementById('pagination').style.display = 'none';
+  // 再読込の前に、今のページ番号と一覧のスクロール位置を覚えておく（保存後・他ユーザーの変更で再読込しても同じ場所に戻す）
+  const _keepPage = currentPage;
+  const _wrap = document.querySelector('#page-orders .orders-table-wrap');
+  const _keepScroll = _wrap ? { top: _wrap.scrollTop, left: _wrap.scrollLeft } : null;
+  const _keepWin = window.scrollY;
+  const _hadRows = allOrders.length > 0;
+  if (!_hadRows) document.getElementById('orders-tbody').innerHTML = '<tr><td colspan="12"><div class="loading-state"><span class="spin"></span>読込中...</div></td></tr>';
+  if (!_hadRows) {
+    document.getElementById('orders-count').textContent = '読込中...';
+    document.getElementById('pagination').style.display = 'none';
+  }
   try {
     // ordersとproductdateを並行取得（両方ページネーション対応）
     const [rawOrders, pdList] = await Promise.all([
@@ -20880,6 +20888,12 @@ async function loadOrders() {
     buildClientSelect(); // 販売先セレクトを更新
     updateUnregisteredBanner(); // 製品マスタ未登録の受注があれば警告バナー表示
     filterOrders(); // 現在選択中のフィルター（販売先・カバー/メンテ・未納期など）を再適用してから描画（件数表示・ページングもここで更新される）
+    // 再読込前のページ・スクロール位置に戻す
+    if (_hadRows && (_keepPage > 1 || _ordUserSorted)) { if (_ordUserSorted) sortOrdersApply(); currentPage = _keepPage; renderOrdersTable(); }
+    if (_hadRows) requestAnimationFrame(() => {
+      if (_wrap && _keepScroll) { _wrap.scrollTop = _keepScroll.top; _wrap.scrollLeft = _keepScroll.left; }
+      window.scrollTo(0, _keepWin);
+    });
     await loadCalendarEvents(); // allOrders確定後にカレンダー更新
     // 子データの無い受注を自動で補完（10分に1回まで）。作った場合はカレンダーだけ再集計する
     autoBackfillMissingChildren().then(n => { if (n) loadCalendarEvents(); }).catch(() => {});
@@ -21890,12 +21904,18 @@ function filterOrders() {
   }
 }
 
-function sortOrders(key) {
-  if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = true; }
+let _ordUserSorted = false;   // 見出しクリックで並べ替えたか（再読込後も同じ並びに戻すため）
+function sortOrdersApply() {
+  const key = sortKey;
   filteredOrders.sort((a,b) => {
     const av = a[key] ?? '', bv = b[key] ?? '';
     return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
   });
+}
+function sortOrders(key) {
+  if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = true; }
+  _ordUserSorted = true;
+  sortOrdersApply();
   renderOrdersTable();
 }
 
