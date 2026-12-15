@@ -1957,6 +1957,8 @@
   .cal-cell.sat .cal-date { color:#3b82f6; }
   .cal-count-btn { display:block; width:100%; font-size:10px; font-weight:700; padding:2px 0; border-radius:4px; background:#1d4ed8; color:#fff; border:none; cursor:pointer; text-align:center; line-height:1.4; }
   .cal-count-btn:hover { background:#1e40af; }
+  .cal-base-order .cal-count-btn { background:#ea580c; }
+  .cal-base-order .cal-count-btn:hover { background:#c2410c; }
   /* ポップオーバー */
   .cal-popover { display:none; position:absolute; z-index:9999; left:50%; transform:translateX(-50%); top:calc(100% + 4px); min-width:200px; max-width:280px; background:#fff; border:1px solid #e5e7eb; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.13); padding:10px; }
   .cal-popover.open { display:block; }
@@ -2099,6 +2101,51 @@
     font-size: 11px; color: #9ca3af; letter-spacing: 0.04em;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
+
+  /* ==================== LOGIN：クリスマス仕様（12/1〜12/25 に自動で切り替わる） ==================== */
+  #login-screen.xmas {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255,214,140,.10), transparent 60%),
+      linear-gradient(180deg, #0b1630 0%, #13284d 45%, #1d3a5f 75%, #2b4d6f 100%);
+  }
+  #login-screen.xmas .login-bg-glow { display: none; }
+  .xm-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  /* 星 */
+  .xm-star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .7; animation: xmTwinkle 3s ease-in-out infinite; }
+  @keyframes xmTwinkle { 0%,100% { opacity: .2; } 50% { opacity: .95; } }
+  /* 雪の丘と木のシルエット */
+  .xm-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; min-height: 200px; }
+  /* 上の電飾 */
+  .xm-lights { position: absolute; top: 0; left: 0; right: 0; height: 70px; }
+  .xm-bulb { position: absolute; width: 11px; height: 16px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: xmGlow 1.6s ease-in-out infinite alternate; }
+  .xm-bulb::before { content: ''; position: absolute; top: -4px; left: 3px; width: 5px; height: 5px; background: #4b5563; border-radius: 1px; }
+  @keyframes xmGlow { from { opacity: .45; filter: none; } to { opacity: 1; filter: drop-shadow(0 0 7px currentColor); } }
+  /* 雪 */
+  .xm-flake { position: absolute; top: -12px; color: #fff; user-select: none; animation-name: xmFall; animation-timing-function: linear; animation-iteration-count: infinite; text-shadow: 0 0 4px rgba(255,255,255,.6); }
+  @keyframes xmFall { to { transform: translate3d(var(--dx, 30px), 110vh, 0) rotate(360deg); } }
+  /* カード */
+  #login-screen.xmas .login-card {
+    background: rgba(255,255,255,.97); border: none; overflow: visible; z-index: 3;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.4);
+  }
+  .xm-cap { position: absolute; left: -8px; right: -8px; top: -18px; height: 34px; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(15,40,80,.15)); }
+  .xm-holly { position: absolute; top: -22px; right: -16px; width: 74px; height: 64px; pointer-events: none; transform: rotate(12deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+  .xm-title {
+    text-align: center; margin: 2px 0 -4px;
+    font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
+    font-size: 30px; line-height: 1.1; color: #b91c1c; letter-spacing: .01em;
+    text-shadow: 0 1px 0 #fff;
+  }
+  .xm-title span { color: #15803d; }
+  #login-screen.xmas .login-sys-label { color: #475569; margin-top: 8px; }
+  #login-screen.xmas .login-divider { height: 6px; background: repeating-linear-gradient(135deg, #dc2626 0 8px, #fff 8px 16px, #16a34a 16px 24px, #fff 24px 32px); border-radius: 3px; opacity: .85; }
+  #login-screen.xmas .login-input:focus { border-color: #b91c1c; box-shadow: 0 0 0 3px rgba(185,28,28,.12); }
+  #login-screen.xmas .login-btn { background: linear-gradient(180deg, #dc2626, #b91c1c); box-shadow: 0 4px 14px rgba(185,28,28,.35); position: relative; overflow: hidden; }
+  #login-screen.xmas .login-btn:hover:not(:disabled) { background: linear-gradient(180deg, #b91c1c, #991b1b); box-shadow: 0 6px 20px rgba(185,28,28,.45), 0 0 0 2px #fbbf24 inset; }
+  #login-screen.xmas .login-btn::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: xmShine 3.5s ease-in-out infinite; }
+  @keyframes xmShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+  #login-screen.xmas .login-footer { color: #64748b; }
+  @media (prefers-reduced-motion: reduce) { .xm-flake, .xm-star, .xm-bulb, #login-screen.xmas .login-btn::after { animation: none !important; } .xm-flake { display: none; } }
   @keyframes lspin { to { transform: rotate(360deg); } }
   .login-spinner {
     display: inline-block; width: 14px; height: 14px;
@@ -3974,7 +4021,7 @@
               <button id="cal-base-shipping" onclick="setCalBase('shipping')"
                 style="padding:3px 10px;font-size:11px;font-weight:600;border:none;background:#1d4ed8;color:#fff;cursor:pointer;">出荷日</button>
               <button id="cal-base-order" onclick="setCalBase('order')"
-                style="padding:3px 10px;font-size:11px;font-weight:600;border:none;background:#f9fafb;color:#6b7280;cursor:pointer;" title="システムに取り込んだ日で表示">取込日</button>
+                style="padding:3px 10px;font-size:11px;font-weight:600;border:none;background:#fff7ed;color:#c2410c;cursor:pointer;" title="システムに取り込んだ日で表示">取込日</button>
             </div>
             <button class="cal-inspect-btn" onclick="printInspectionSheets(null)" title="この月の検査表を全て印刷">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;vertical-align:middle;margin-right:3px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>検査表
@@ -21102,14 +21149,17 @@ function setCalBase(mode) {
   const shipBtn  = document.getElementById('cal-base-shipping');
   const orderBtn = document.getElementById('cal-base-order');
   if (shipBtn && orderBtn) {
+    // 出荷日＝青、取込日＝オレンジ（選んでいない方も薄い色で見分けられるようにする）
     if (mode === 'shipping') {
       shipBtn.style.background  = '#1d4ed8'; shipBtn.style.color  = '#fff';
-      orderBtn.style.background = '#f9fafb'; orderBtn.style.color = '#6b7280';
+      orderBtn.style.background = '#fff7ed'; orderBtn.style.color = '#c2410c';
     } else {
-      orderBtn.style.background = '#1d4ed8'; orderBtn.style.color  = '#fff';
-      shipBtn.style.background  = '#f9fafb'; shipBtn.style.color  = '#6b7280';
+      orderBtn.style.background = '#ea580c'; orderBtn.style.color  = '#fff';
+      shipBtn.style.background  = '#eff6ff'; shipBtn.style.color  = '#1d4ed8';
     }
   }
+  // カレンダーの件数バッジも同じ色に
+  document.getElementById('cal-grid')?.classList.toggle('cal-base-order', mode !== 'shipping');
   loadCalendarEvents();
 }
 
@@ -22676,6 +22726,64 @@ function gotoPage(p) {
   if (tbl && tbl.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tbl.getBoundingClientRect().top - 70, behavior: 'auto' });
 }
 
+
+// ==================== ログイン画面のクリスマス仕様 ====================
+// 12/1〜12/25 の間だけ自動で切り替える（星・電飾・雪・雪の丘とツリー・カードの雪とヒイラギ）
+(function loginXmasInit() {
+  const go = () => {
+    const now = new Date();
+    if (!(now.getMonth() === 11 && now.getDate() <= 25)) return;
+    const ls = document.getElementById('login-screen'); if (!ls || ls.classList.contains('xmas')) return;
+    ls.classList.add('xmas');
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const layer = document.createElement('div'); layer.className = 'xm-layer';
+    // 星
+    let h = '';
+    for (let i = 0; i < 70; i++) h += `<i class="xm-star" style="left:${rnd(0, 100)}%;top:${rnd(0, 55)}%;animation-delay:${rnd(0, 3).toFixed(2)}s;transform:scale(${rnd(.6, 1.6).toFixed(2)})"></i>`;
+    // 電飾（ゆるいカーブのコードに沿って電球）
+    const colors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'];
+    let bulbs = '';
+    for (let i = 0; i < 26; i++) {
+      const x = (i + .5) / 26 * 100, y = 18 + Math.sin(((i % 13) / 13) * Math.PI) * 26;
+      const c = colors[i % colors.length];
+      bulbs += `<i class="xm-bulb" style="left:calc(${x}% - 5px);top:${y}px;background:${c};color:${c};animation-delay:${(i % 5) * .3}s"></i>`;
+    }
+    h += `<div class="xm-lights"><svg width="100%" height="70" preserveAspectRatio="none" viewBox="0 0 1000 70" style="position:absolute;inset:0"><path d="M0 14 Q 250 52 500 14 Q 750 52 1000 14" fill="none" stroke="#1f2937" stroke-width="2"/></svg>${bulbs}</div>`;
+    // 雪の丘とツリー
+    const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -60 L22 -22 L12 -22 L30 6 L16 6 L36 36 L-36 36 L-16 6 L-30 6 L-12 -22 L-22 -22 Z" fill="${c}"/><rect x="-5" y="36" width="10" height="12" fill="#3f2d20"/></g>`;
+    let trees = '';
+    [[60, 170, 1.1], [150, 188, .8], [1230, 160, 1.25], [1330, 182, .85], [1400, 175, .7], [300, 200, .6], [1100, 196, .65]].forEach(([x, y, sc]) => trees += tree(x, y, sc, '#0f3d2e'));
+    h += `<svg class="xm-hills" viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <path d="M0 190 Q 240 120 480 170 T 960 160 T 1440 150 L1440 300 L0 300 Z" fill="#dbe7f3" opacity=".55"/>
+      ${trees}
+      <path d="M0 230 Q 300 180 620 225 T 1440 210 L1440 300 L0 300 Z" fill="#f1f6fb"/>
+      ${tree(1180, 236, .7, '#14532d')}${tree(240, 248, .55, '#14532d')}
+    </svg>`;
+    layer.innerHTML = h;
+    ls.insertBefore(layer, ls.firstChild);
+    // 雪（動きを減らす設定のときは降らせない）
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      const snow = document.createElement('div'); snow.className = 'xm-layer'; snow.style.zIndex = '2';
+      let f = '';
+      for (let i = 0; i < 90; i++) {
+        const size = rnd(6, 18), dur = rnd(9, 20);
+        f += `<span class="xm-flake" style="left:${rnd(-5, 100)}%;font-size:${size.toFixed(1)}px;opacity:${rnd(.45, .95).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${rnd(0, dur).toFixed(1)}s;--dx:${rnd(-60, 60).toFixed(0)}px">${Math.random() < .35 ? '❄' : '•'}</span>`;
+      }
+      snow.innerHTML = f;
+      ls.appendChild(snow);
+    }
+    // カード：上に積もった雪・ヒイラギ・Merry Christmas
+    const card = ls.querySelector('.login-card');
+    if (card) {
+      card.insertAdjacentHTML('afterbegin', `
+        <svg class="xm-cap" viewBox="0 0 440 34" preserveAspectRatio="none"><path d="M0 22 Q 10 6 30 12 Q 52 0 76 10 Q 100 2 122 12 Q 150 0 176 10 Q 205 2 228 13 Q 256 0 284 10 Q 310 2 334 12 Q 362 0 388 11 Q 414 3 440 18 L440 34 L0 34 Z" fill="#fff"/><path d="M0 22 Q 10 6 30 12 Q 52 0 76 10 Q 100 2 122 12 Q 150 0 176 10 Q 205 2 228 13 Q 256 0 284 10 Q 310 2 334 12 Q 362 0 388 11 Q 414 3 440 18" fill="none" stroke="#e2e8f0" stroke-width="1.5"/></svg>
+        <svg class="xm-holly" viewBox="0 0 74 64"><path d="M36 34 C26 18 10 22 4 12 C14 14 16 6 24 8 C22 16 34 20 36 34Z" fill="#15803d"/><path d="M38 34 C46 16 62 18 70 8 C62 12 58 4 50 8 C54 16 42 20 38 34Z" fill="#166534"/><path d="M36 30 L36 6" stroke="#14532d" stroke-width="1" opacity=".5"/><circle cx="30" cy="38" r="7" fill="#dc2626"/><circle cx="42" cy="40" r="7" fill="#b91c1c"/><circle cx="36" cy="30" r="6.5" fill="#ef4444"/><circle cx="34" cy="28" r="2" fill="#fff" opacity=".6"/><circle cx="28" cy="36" r="2" fill="#fff" opacity=".5"/></svg>`);
+      const sys = card.querySelector('.login-sys-label');
+      if (sys) sys.insertAdjacentHTML('beforebegin', '<div class="xm-title">Merry <span>Christmas</span></div>');
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 // ==================== LOGIN ====================
 function doLogout() {
   try { sessionStorage.removeItem('tec_login'); sessionStorage.removeItem('tec_page'); } catch (e) {}
