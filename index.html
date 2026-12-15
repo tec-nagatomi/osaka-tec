@@ -3405,6 +3405,34 @@
   .ct-name { font-size:12px; color:#374151; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ct-ot { font-size:12px; color:#7c3aed; font-family:'SF Mono','Consolas',monospace; white-space:nowrap; }
   .ct-ops { white-space:nowrap; text-align:right; }
+  .ct-docs { white-space:nowrap; }
+  .ct-doc { display:inline-block; margin:1px 3px 1px 0; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; text-decoration:none; border:1px solid; }
+  .ct-doc-approved { color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
+  .ct-doc-old_drawing { color:#6b7280; background:#f3f4f6; border-color:#d1d5db; }
+  .ct-doc-drawing { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
+  .ct-doc-component { color:#b45309; background:#fffbeb; border-color:#fde68a; }
+  .ct-doc-child_drawing { color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe; }
+  a.ct-doc:hover { filter:brightness(.95); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .ct-doc-edit { font-family:inherit; font-size:11px; color:#94a3b8; background:none; border:1px solid transparent; border-radius:10px; padding:1px 6px; cursor:pointer; }
+  .ct-doc-edit:hover { color:#1d4ed8; border-color:#bfdbfe; background:#eff6ff; }
+  .ct-doc-edit.empty { color:#64748b; border:1px dashed #cbd5e1; padding:2px 9px; font-weight:700; }
+  #ct-docs-ov { position:fixed; inset:0; z-index:9200; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; }
+  #ct-docs-ov .ctd-box { width:560px; max-width:94vw; background:#fff; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); overflow:hidden; }
+  #ct-docs-ov .ctd-head { display:flex; align-items:flex-start; justify-content:space-between; padding:14px 18px; background:linear-gradient(135deg,#1e40af,#3b82f6); color:#fff; }
+  #ct-docs-ov .ctd-t { font-size:15px; font-weight:800; }
+  #ct-docs-ov .ctd-s { font-size:12px; opacity:.9; margin-top:3px; }
+  #ct-docs-ov .ctd-x { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; line-height:1; }
+  #ct-docs-ov .ctd-body { padding:16px 18px 8px; display:flex; flex-direction:column; gap:9px; }
+  #ct-docs-ov .ctd-row { display:flex; align-items:center; gap:10px; }
+  #ct-docs-ov .ctd-l { flex:0 0 78px; text-align:center; padding:4px 0; border-radius:10px; font-size:11.5px; font-weight:700; border:1px solid; }
+  #ct-docs-ov .ctd-in { flex:1; font-family:inherit; font-size:12.5px; padding:7px 10px; border:1px solid #d1d5db; border-radius:7px; }
+  #ct-docs-ov .ctd-in:focus { outline:none; border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
+  #ct-docs-ov .ctd-note { font-size:11px; color:#64748b; margin-top:4px; }
+  #ct-docs-ov .ctd-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 18px 16px; }
+  #ct-docs-ov .ctd-cancel, #ct-docs-ov .ctd-save { font-family:inherit; font-size:13px; font-weight:700; padding:8px 18px; border-radius:8px; cursor:pointer; }
+  #ct-docs-ov .ctd-cancel { background:#fff; color:#475569; border:1px solid #cbd5e1; }
+  #ct-docs-ov .ctd-save { background:#1d4ed8; color:#fff; border:1px solid #1d4ed8; }
+  #ct-docs-ov .ctd-save:disabled { opacity:.6; }
   .ct-date { font-family:inherit; font-size:12px; font-weight:700; color:#111827; background:#fff; border:1px solid #d1d5db; border-radius:5px; padding:2px 8px; cursor:pointer; }
   .ct-date:hover { border-color:#1d4ed8; color:#1d4ed8; background:#eff6ff; }
   .ct-date.unset { color:#6b7280; background:#f3f4f6; border-color:#e5e7eb; font-size:11px; }
@@ -22991,6 +23019,7 @@ function renderDetailModal(p, children) {
               <th>出荷日</th>
               <th>製品名</th>
               <th>OT番号</th>
+              <th>図面</th>
               <th style="width:1%;">操作</th>
             </tr>
           </thead>
@@ -25293,7 +25322,7 @@ async function submitManualOrder() {
 
 function buildChildRows(children) {
   if (!children || children.length === 0) {
-    return '<tr><td colspan="6" style="text-align:center;padding:24px;color:#9ca3af;">子データがありません</td></tr>';
+    return '<tr><td colspan="7" style="text-align:center;padding:24px;color:#9ca3af;">子データがありません</td></tr>';
   }
   // productdate_childから製品名を取得（sealno順に対応）
   // 最小sealnoを基準にインデックスを計算（印刷ロジックと統一）
@@ -25340,9 +25369,82 @@ function buildChildRows(children) {
       + '<td>' + deliveryCell + '</td>'
       + '<td class="ct-name" title="' + productName + '">' + productName + '</td>'
       + '<td class="ct-ot">' + otNumber + '</td>'
+      + '<td class="ct-docs">' + ctDocsHtml(otNumber, pdChildren.length > 0) + '</td>'
       + '<td class="ct-ops">' + statusBtn + deleteBtn + '</td>'
       + '</tr>';
   }).join('');
+}
+
+// ==================== 子データのOT別図面 ====================
+// 製品マスタ（productdate.ot_docs）に OT ごとの図面URLを持たせ、受注詳細の子データの各行にボタンで出す
+//   ot_docs = { "OT-106873-1": { approved_url, old_drawing_url, drawing_url, component_url, child_drawing_url }, ... }
+const CT_DOC_KINDS = [
+  ['approved_url', '承認図'], ['old_drawing_url', '旧図面'], ['drawing_url', '図面'], ['component_url', '構成パーツ'], ['child_drawing_url', '子図面'],
+];
+// ctx: 'order'＝受注詳細（_detailProductdate）／'pd'＝製品登録の製品詳細（pdDetailCurrentId の製品）
+function ctDocsPd(ctx) {
+  return ctx === 'pd' ? (allProductdate || []).find(r => r.designid === pdDetailCurrentId) : _detailProductdate;
+}
+function ctDocsHtml(ot, isSet, ctx = 'order') {
+  const pd = ctDocsPd(ctx);
+  if (!pd || !ot || ot === '-' || !isSet) return '<span class="dm-muted">－</span>';
+  const d = (pd.ot_docs || {})[ot] || {};
+  const e = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const btns = CT_DOC_KINDS.filter(([k]) => d[k]).map(([k, label]) =>
+    `<a class="ct-doc ct-doc-${k.replace('_url', '')}" href="${e(d[k])}" target="_blank" rel="noopener" title="${e(ot)} の${label}を開く">${label}</a>`).join('');
+  const canEdit = typeof canEditPage !== 'function' || canEditPage('productdate');
+  const ot64 = encodeURIComponent(ot);
+  const edit = canEdit ? `<button type="button" class="ct-doc-edit${btns ? '' : ' empty'}" onclick="event.stopPropagation();ctDocsOpen(decodeURIComponent('${ot64}'),'${ctx}')" title="${e(ot)} の図面URLを登録・変更">${btns ? '✎' : '＋ 図面登録'}</button>` : '';
+  return (btns || (canEdit ? '' : '<span class="dm-muted">－</span>')) + edit;
+}
+function ctDocsOpen(ot, ctx = 'order') {
+  const pd = ctDocsPd(ctx); if (!pd) return;
+  const d = (pd.ot_docs || {})[ot] || {};
+  document.getElementById('ct-docs-ov')?.remove();
+  const ov = document.createElement('div'); ov.id = 'ct-docs-ov';
+  const e = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const name = (((ctx === 'pd' ? window._pddChildList : window._pdChildList) || []).find(x => x.ot_number === ot) || {}).product_name || '';
+  ov.innerHTML = `<div class="ctd-box" onclick="event.stopPropagation()">
+    <div class="ctd-head"><div><div class="ctd-t">OT別の図面を登録</div><div class="ctd-s"><b>${e(ot)}</b>　${e(name)}</div></div><button class="ctd-x" onclick="ctDocsClose()">×</button></div>
+    <div class="ctd-body">
+      ${CT_DOC_KINDS.map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
+      <div class="ctd-note">製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。</div>
+    </div>
+    <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">保存</button></div>
+  </div>`;
+  ov.onclick = ctDocsClose;
+  document.body.appendChild(ov);
+  setTimeout(() => ov.querySelector('.ctd-in')?.focus(), 30);
+}
+function ctDocsClose() { document.getElementById('ct-docs-ov')?.remove(); }
+async function ctDocsSave(ot, ctx = 'order') {
+  const pd = ctDocsPd(ctx); if (!pd) return;
+  const ov = document.getElementById('ct-docs-ov'); if (!ov) return;
+  const rec = {};
+  ov.querySelectorAll('.ctd-in').forEach(i => { const v = i.value.trim(); if (v) rec[i.dataset.k] = v; });
+  const btn = ov.querySelector('.ctd-save'); btn.disabled = true; btn.textContent = '保存中…';
+  try {
+    // 保存直前に最新の ot_docs を読み直してから、このOTの分だけ差し替える（他の人の登録を消さない）
+    const cur = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${pd.designid}&select=ot_docs`, { headers: sbHeaders() }).then(r => r.json());
+    const docs = Object.assign({}, (cur[0] && cur[0].ot_docs) || {});
+    if (Object.keys(rec).length) docs[ot] = rec; else delete docs[ot];
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${pd.designid}`, {
+      method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify({ ot_docs: docs })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    pd.ot_docs = docs;
+    // 受注詳細・製品一覧の両方の手元データにも反映
+    if (_detailProductdate && _detailProductdate.designid === pd.designid) _detailProductdate.ot_docs = docs;
+    const ap = (allProductdate || []).find(r => r.designid === pd.designid); if (ap) ap.ot_docs = docs;
+    ctDocsClose();
+    const tb = document.querySelector('#detail-view-content .child-table tbody');
+    if (tb && typeof buildChildRows === 'function' && _detailProductdate) tb.innerHTML = buildChildRows(_detailChildren || []);
+    if (ctx === 'pd' && typeof pddRenderChildren === 'function') pddRenderChildren();
+    if (typeof puToast === 'function') puToast(`${ot} の図面を保存しました`, '#0369a1');
+  } catch (err) {
+    alert('図面の保存に失敗しました：' + err.message);
+    btn.disabled = false; btn.textContent = '保存';
+  }
 }
 
 // 子データ（orders_child）を1件削除する。
@@ -28370,6 +28472,24 @@ function pdgOpenLightbox(i, k = 'pdg') {
   document.body.appendChild(lb);
 }
 
+// 製品詳細：構成品（内訳）の表。OTごとの図面ボタン（受注詳細の子データと同じ）も付ける
+function pddRenderChildren() {
+  const card = document.getElementById('pdd-children-card'), body = document.getElementById('pdd-children-body');
+  if (!card || !body) return;
+  const list = window._pddChildList || [];
+  if (!list.length) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  const e = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const total = list.reduce((a, c) => a + (Number(c.quantity) || 1), 0);
+  document.getElementById('pdd-children-count').textContent = `${list.length}種・計${total}個`;
+  body.innerHTML = list.map((c, i) => `<tr>
+      <td class="seq-num">${i + 1}</td>
+      <td class="ct-name" title="${e(c.product_name)}">${e(c.product_name || '-')}</td>
+      <td class="ct-ot">${e(c.ot_number || '-')}</td>
+      <td style="text-align:right;font-weight:700;">${c.quantity != null ? e(c.quantity) : '1'}</td>
+      <td class="ct-docs">${ctDocsHtml(c.ot_number, true, 'pd')}</td>
+    </tr>`).join('');
+}
 function openPdDetail(id) {
   const rec = allProductdate.find(r => r.designid === id);
   if (!rec) return;
@@ -28426,6 +28546,20 @@ function openPdDetail(id) {
           </div>
         </section>
 
+        <!-- 構成品（内訳）：セット製品のときだけ表示 -->
+        <section class="dm-card" id="pdd-children-card" style="display:none;">
+          <div class="dm-card-head">
+            <span class="dm-card-title">構成品（内訳）</span>
+            <span class="dm-muted" id="pdd-children-count" style="font-size:11px;margin-left:6px;"></span>
+          </div>
+          <div class="child-table-wrap">
+            <table class="child-table">
+              <thead><tr><th style="width:36px;">#</th><th>製品名</th><th>OT番号</th><th style="text-align:right;">数量</th><th>図面</th></tr></thead>
+              <tbody id="pdd-children-body"></tbody>
+            </table>
+          </div>
+        </section>
+
         <!-- ② 進捗ステータス（基本ルート） -->
         <section class="dm-card">
           <div class="dm-card-head">
@@ -28448,14 +28582,16 @@ function openPdDetail(id) {
   renderDetailRoute(id);
   // 変更履歴はヘッダーの「変更履歴」ボタンからポップアップで表示（ここでは件数だけ取得）
   pdChangelogCount(id);
-  // 検査表ファイル（製品のOT番号＋構成品のOT番号で照合）
+  // 構成品（内訳）を表示し、検査表ファイル（製品のOT番号＋構成品のOT番号で照合）も探す
+  window._pddChildList = [];
   (async () => {
     let childOts = [];
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/productdate_child?parent_designid=eq.${rec.designid ?? id}&select=ot_number`,
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/productdate_child?parent_designid=eq.${rec.designid ?? id}&order=sort_order.asc&select=*`,
         { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-      if (r.ok) childOts = (await r.json()).map(c => c.ot_number);
+      if (r.ok) { window._pddChildList = await r.json(); childOts = window._pddChildList.map(c => c.ot_number); }
     } catch (e) { /* 構成品が取れなくても製品のOT番号だけで照合する */ }
+    if (pdDetailCurrentId === id) pddRenderChildren();
     dmFillInspectionFiles([rec.ot_number, ...childOts], 'pdd-inspection-files');
   })();
   // 製品マスタメモパネルを描画（受注詳細と同じ機能を共有）
