@@ -21807,8 +21807,9 @@ function renderPartFilterSeg() {
   if (!cats.length) { grp.style.display = 'none'; if (partFilter) partFilter = ''; return; }
   grp.style.display = '';
   const btn = (v, label, n, title) => `<button type="button" class="delivery-seg-btn seg-part ${partFilter === v ? 'active' : ''}" onclick="setPartFilter('${v}')" title="${title}">${label}${n != null ? `<span class="pt-n">${n}</span>` : ''}</button>`;
-  seg.innerHTML = cats.map(c => btn(c, c, cnt.get(c), `部品タグ ${c} の付いた製品の受注だけ表示`)).join('')
-    + btn('-', 'なし', none, '部品タグの付いていない製品の受注だけ表示')
+  // 部品タグは P・BK・すべて の3つで絞り込む
+  if (partFilter && !['P', 'BK'].includes(partFilter)) partFilter = '';
+  seg.innerHTML = ['P', 'BK'].map(c => btn(c, c, cnt.get(c) || 0, `部品タグ ${c} の付いた製品の受注だけ表示`)).join('')
     + `<button type="button" class="delivery-seg-btn seg-all ${partFilter === '' ? 'active' : ''}" onclick="setPartFilter('')" title="部品タグで絞り込まない">すべて</button>`;
 }
 
