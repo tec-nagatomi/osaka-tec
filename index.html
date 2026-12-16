@@ -989,6 +989,23 @@
   .twd-card { background:#fff; border-radius:12px; border:1px solid #e2e8f0; border-left:5px solid var(--c); padding:12px 14px; }
   .twd-card-h { display:flex; align-items:flex-start; gap:12px; }
   .twd-card.twd-has-ph { display:flex; gap:14px; align-items:flex-start; }
+  .twd-meter { margin:8px 0 10px; }
+  .twm-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px; }
+  .twm-t { font-size:11.5px; font-weight:800; color:#475569; letter-spacing:.04em; }
+  .twm-c { font-size:11.5px; color:#64748b; } .twm-c b { font-size:15px; color:#0f172a; }
+  .twm-bar { display:flex; gap:3px; height:44px; padding:3px; background:#f1f5f9; border-radius:12px; box-shadow:inset 0 1px 2px rgba(15,23,42,.08); }
+  .twm-seg { flex:1 1 0; min-width:0; position:relative; border-radius:9px; background:var(--mc); color:#fff; display:flex; flex-direction:column; justify-content:center; padding:0 10px 0 28px; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,.18); animation:twmIn .45s ease-out both; }
+  .twm-seg:first-child { border-top-left-radius:10px; border-bottom-left-radius:10px; }
+  .twm-seg.same { margin-left:-2px; border-top-left-radius:3px; border-bottom-left-radius:3px; }
+  .twm-seg.samenext { border-top-right-radius:3px; border-bottom-right-radius:3px; }
+  .twm-seg.part { background:repeating-linear-gradient(-45deg, var(--mc) 0 8px, color-mix(in srgb, var(--mc) 70%, #fff) 8px 16px); }
+  .twm-seg.empty { background:transparent; border:1.5px dashed #cbd5e1; box-shadow:none; animation:none; }
+  .twm-no { position:absolute; left:6px; top:50%; transform:translateY(-50%); width:17px; height:17px; border-radius:50%; background:rgba(255,255,255,.95); color:var(--mc); font-size:10.5px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .twm-nm { font-size:12.5px; font-weight:900; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 1px rgba(0,0,0,.15); }
+  .twm-pt { position:absolute; right:7px; top:5px; font-size:10px; font-weight:900; background:rgba(0,0,0,.25); border-radius:6px; padding:0 5px; }
+  .twm-sub { font-size:9.5px; font-weight:700; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twm-none { font-size:11px; color:#94a3b8; margin-top:4px; }
+  @keyframes twmIn { from { opacity:0; transform:scaleX(.6); transform-origin:left; } to { opacity:1; transform:none; } }
   .twd-card-main { flex:1; min-width:0; }
   .twd-card .twd-pdg { flex:0 0 250px; width:250px; min-width:0; max-width:none; padding:0; border-right:0; background:none; }
   .twd-card .twd-pdg .pdg-main { aspect-ratio:4/3; }
@@ -11977,6 +11994,8 @@ function puRenderTickerInto(wrapId, trackId, pendingCount) {
     track.style.animation = 'none';
     return;
   }
+  // 依頼ありのテロップは山下（yamashita）さんだけに表示
+  if (!(currentUser && currentUser.userid === 'yamashita')) { wrap.style.display = 'none'; track.style.animation = 'none'; return; }
   // ×で閉じたときの内容と同じなら出さない（依頼が増えた・変わったときは再表示）
   const sig = entries.map(([c, n]) => c + ':' + n).join('|');
   wrap.dataset.sig = sig;
@@ -26333,6 +26352,7 @@ function twdOpen(key, evs, title) {
         </div>
         <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
+        <div class="twd-meter" id="twm${gi}" data-gi="${gi}"></div>
         <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, client: x.client, key }) - 1; return `
           <div class="twd-unit" data-i="${i}">
             <div class="twd-seal" onclick="twdOpenOrder(${i})" title="クリックで注文詳細を開く（注文No ${esc(u.orderno)}）"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
@@ -26344,8 +26364,70 @@ function twdOpen(key, evs, title) {
   </div>`;
   ov.classList.add('open'); document.body.style.overflow = 'hidden';
   twdFillDocs(ov);
-  twdFillPhotos(ov);
+  twdFillPhotos(ov).finally(() => twdFillMeters());
   twDoneLoad().then(() => twdSyncButtons());
+}
+// ==================== 製作進捗メーター（明細のカードごと） ====================
+//   そのOTの全台について、製作完了を押した人（ユーザー単位）を「終わった順」に左から並べた1本のメーター。
+//   目盛りの数＝製品マスタの進捗ステータス（基本ルート）の工程数（未登録なら完了した人数＋1）
+const TWM_COLORS = { 'レーザー': '#f97316', 'タレパン': '#0ea5e9', 'ブレーキ': '#8b5cf6', 'バフ': '#a16207', '溶接': '#ca8a04', '組立': '#10b981', '機械加工': '#64748b' };
+let _twmUsers = null;
+async function twdFillMeters() {
+  const ov = document.getElementById('twd-overlay'); if (!ov) return;
+  const groups = window._twdGroups || [], units = window._twdUnits || [];
+  const keys = [...new Set(units.map(u => u.ukey).filter(Boolean))];
+  if (!keys.length) return;
+  let rows = [];
+  try {
+    const list = keys.map(k => '"' + String(k).replace(/"/g, '\\"') + '"');
+    for (let i = 0; i < list.length; i += 80) {
+      const part = list.slice(i, i + 80).join(',');
+      rows = rows.concat(await pnFetchAll(`tw_done?unit_key=in.(${encodeURIComponent(part)})&select=userid,unit_key,done_at`));
+    }
+    if (!_twmUsers) {
+      const us = await pnFetchAll('loginuser?select=userid,loginname,department');
+      _twmUsers = new Map(us.map(u => [u.userid, u]));
+    }
+  } catch (e) { console.warn('[進捗メーター] 読込失敗', e); return; }
+  // 工程数（基本ルート）：写真欄で見つけた製品マスタの designid から
+  const routeN = {};
+  await Promise.all(groups.map(async (x, gi) => {
+    const rec = PDG['twg' + gi] && PDG['twg' + gi].get ? PDG['twg' + gi].get() : null;
+    if (rec && rec.designid && typeof fetchRoute === 'function') { try { routeN[gi] = (await fetchRoute(rec.designid)).length; } catch (e) {} }
+  }));
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const fmt = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  groups.forEach((x, gi) => {
+    const box = document.getElementById('twm' + gi); if (!box) return;
+    const gk = new Set(x.units.map(u => u.ukey));
+    const total = gk.size;
+    const per = new Map();
+    rows.filter(r => gk.has(r.unit_key)).forEach(r => {
+      if (!per.has(r.userid)) per.set(r.userid, { uid: r.userid, n: 0, first: r.done_at, last: '' });
+      const p = per.get(r.userid); p.n++; if (r.done_at > p.last) p.last = r.done_at; if (r.done_at < p.first) p.first = r.done_at;
+    });
+    // 並び順：同じ部署の人はまとめる。部署の順は「その部署で最初に製作完了を押した時刻」の早い順、
+    //         部署の中は各自の最後に押した時刻（終わった順）。途中の人も同じ部署の中に入る
+    const deptOf = u => ((_twmUsers.get(u.uid) || {}).department) || ('@' + u.uid);
+    // 1台でも製作完了した人をメーターに出す（仕掛中の表示はしない）
+    const dStart = new Map();
+    per.forEach(u => { const d = deptOf(u); if (!dStart.has(d) || u.first < dStart.get(d)) dStart.set(d, u.first); });
+    const users = [...per.values()].sort((a, b) => dStart.get(deptOf(a)).localeCompare(dStart.get(deptOf(b))) || deptOf(a).localeCompare(deptOf(b)) || a.last.localeCompare(b.last));
+    // 「工程 n/全体」の n＝全台を終えた人がいる部署の数（同じ部署の人は1工程として数える）
+    const fullN = new Set(users.map(deptOf)).size;
+    const slots = Math.max(routeN[gi] || 0, users.length + (routeN[gi] ? 0 : 1), 1);
+    const segs = users.map((u, i) => {
+      const info = _twmUsers.get(u.uid) || {}, name = info.loginname || u.uid, dept = info.department || '';
+      const col = TWM_COLORS[dept] || ['#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#ec4899'][i % 5];
+      const full = true;
+      const same = i > 0 && deptOf(users[i - 1]) === deptOf(u), samenext = i < users.length - 1 && deptOf(users[i + 1]) === deptOf(u);
+      return `<div class="twm-seg${full ? '' : ' part'}${same ? ' same' : ''}${samenext ? ' samenext' : ''}" style="--mc:${col}" title="${esc(name)}（${esc(dept)}）　${full ? '製作完了' : `途中 ${u.n}/${total}台`}　${fmt(u.last)}">
+        <span class="twm-no">${i + 1}</span><span class="twm-nm">${esc(name)}</span>${full ? '' : `<span class="twm-pt">${u.n}/${total}</span>`}
+        <span class="twm-sub">${esc(dept)}${dept ? '・' : ''}${fmt(u.last)}</span></div>`;
+    }).join('') + Array.from({ length: slots - users.length }, () => '<div class="twm-seg empty"></div>').join('');
+    box.innerHTML = `<div class="twm-head"><span class="twm-t">製作進捗</span><span class="twm-c">${routeN[gi] ? `工程 <b>${fullN}</b> / ${routeN[gi]}` : `完了 <b>${fullN}</b> 工程`}</span></div>
+      <div class="twm-bar">${segs}</div>${users.length ? '' : '<div class="twm-none">まだ誰も製作完了していません</div>'}`;
+  });
 }
 // カードの左に製品写真（受注詳細と同じギャラリー。写真の追加・削除・代表写真の変更もできる）
 async function twdFillPhotos(ov) {
@@ -26478,7 +26560,7 @@ async function twdDone(i, btn) {
   const ok = await twDoneSave([u], on);
   if (btn) btn.disabled = false;
   if (!ok) return;
-  twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true);
+  twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true); twdFillMeters();
 }
 // カードごとの「まとめて完了」（そのOT番号の全台）。全部完了済みなら取り消し
 async function twdDoneGroup(gi, btn) {
@@ -26491,7 +26573,7 @@ async function twdDoneGroup(gi, btn) {
   const ok = await twDoneSave(all ? units : units.filter(u => !TWDONE.set.has(u.ukey)), !all);
   if (btn) btn.disabled = false;
   if (!ok) return;
-  twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true);
+  twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true); twdFillMeters();
   if (!all && typeof puToast === 'function') { puToast(`${x.ot}　${units.length}台を製作完了にしました`, '#4b5563'); document.body.lastElementChild.style.zIndex = 9000; }
 }
 function twdDoneAll() {}
