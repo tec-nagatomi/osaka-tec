@@ -993,21 +993,63 @@
   .twm-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px; }
   .twm-t { font-size:11.5px; font-weight:800; color:#475569; letter-spacing:.04em; }
   .twm-c { font-size:11.5px; color:#64748b; } .twm-c b { font-size:15px; color:#0f172a; }
-  .twm-bar { display:flex; gap:3px; height:44px; padding:3px; background:#f1f5f9; border-radius:12px; box-shadow:inset 0 1px 2px rgba(15,23,42,.08); }
-  .twm-seg { flex:1 1 0; min-width:0; position:relative; border-radius:9px; background:var(--mc); color:#fff; display:flex; flex-direction:column; justify-content:center; padding:0 10px 0 28px; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,.18); animation:twmIn .45s ease-out both; }
-  .twm-seg:first-child { border-top-left-radius:10px; border-bottom-left-radius:10px; }
-  .twm-seg.same { margin-left:-2px; border-top-left-radius:3px; border-bottom-left-radius:3px; }
-  .twm-seg.samenext { border-top-right-radius:3px; border-bottom-right-radius:3px; }
-  .twm-seg.part { background:repeating-linear-gradient(-45deg, var(--mc) 0 8px, color-mix(in srgb, var(--mc) 70%, #fff) 8px 16px); }
-  .twm-seg:not(.empty) { cursor:pointer; transition:filter .15s, transform .15s; }
-  .twm-seg:not(.empty):hover { filter:brightness(1.08); transform:translateY(-1px); }
-  .twm-seg.empty { background:transparent; border:1.5px dashed #cbd5e1; box-shadow:none; animation:none; }
-  .twm-no { position:absolute; left:6px; top:50%; transform:translateY(-50%); width:17px; height:17px; border-radius:50%; background:rgba(255,255,255,.95); color:var(--mc); font-size:10.5px; font-weight:900; display:flex; align-items:center; justify-content:center; }
-  .twm-nm { font-size:12.5px; font-weight:900; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 1px rgba(0,0,0,.15); }
-  .twm-pt { position:absolute; right:7px; top:5px; font-size:10px; font-weight:900; background:rgba(0,0,0,.25); border-radius:6px; padding:0 5px; }
-  .twm-sub { font-size:9.5px; font-weight:700; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twm-grid { display:grid; grid-template-rows:auto auto auto; column-gap:0; row-gap:3px; padding:8px 10px 6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
+  .twm-band { grid-row:1; margin:0 3px; text-align:center; }
+  .twm-band span { display:block; font-size:10.5px; font-weight:800; color:var(--mc); background:color-mix(in srgb, var(--mc) 12%, #fff); border:1px solid color-mix(in srgb, var(--mc) 35%, #fff); border-radius:999px; padding:1px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twm-tr { grid-row:2; position:relative; height:26px; display:flex; align-items:center; justify-content:center; }
+  .twm-tr i { position:absolute; left:0; right:0; top:50%; height:8px; transform:translateY(-50%); background:var(--mc); }
+  .twm-tr i.first { left:8px; border-radius:4px 0 0 4px; }
+  .twm-tr i.gap { right:2px; }
+  .twm-tr.empty i { background:#e2e8f0; }
+  .twm-tr.empty:last-child i { right:8px; border-radius:0 4px 4px 0; }
+  .twm-tr b { position:relative; width:24px; height:24px; border-radius:50%; background:#fff; border:3px solid var(--mc); color:var(--mc); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(15,23,42,.2); cursor:pointer; transition:transform .15s; animation:twmIn .4s ease-out both; }
+  .twm-tr b:hover { transform:scale(1.15); }
+  .twm-tr.empty b { width:12px; height:12px; border:2px solid #cbd5e1; box-shadow:none; cursor:default; animation:none; }
+  .twm-lb { grid-row:3; text-align:center; line-height:1.2; padding:0 2px; cursor:pointer; min-width:0; }
+  .twm-lb b { display:block; font-size:12px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twm-lb small { display:block; font-size:10px; color:#64748b; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .twm-none { font-size:11px; color:#94a3b8; margin-top:4px; }
-  @keyframes twmIn { from { opacity:0; transform:scaleX(.6); transform-origin:left; } to { opacity:1; transform:none; } }
+  /* 積み上げ式の横棒 */
+  .tws-bar { position:relative; display:flex; height:30px; border-radius:15px; background:linear-gradient(180deg,#e2e8f0,#f8fafc 55%,#e2e8f0); box-shadow:inset 0 1px 3px rgba(15,23,42,.18), 0 1px 0 #fff; overflow:hidden; }
+  .tws-grp { position:relative; display:flex; min-width:0; height:100%; animation:twgIn .55s ease-out both; }
+  .tws-grp + .tws-grp { box-shadow:inset 2px 0 0 rgba(255,255,255,.9); }
+  .tws-seg { position:relative; min-width:0; height:100%; cursor:pointer;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.18) 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.12) 100%),
+      var(--mc);
+    transition:filter .15s; }
+  .tws-seg + .tws-seg { box-shadow:inset 1px 0 0 rgba(255,255,255,.45); }
+  .tws-seg:hover { filter:brightness(1.12) saturate(1.1); }
+  .tws-dl { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:900; color:#fff; letter-spacing:.06em; white-space:nowrap; overflow:hidden; pointer-events:none; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .tws-tick { position:absolute; top:0; bottom:0; width:0; border-left:1px dashed rgba(15,23,42,.25); pointer-events:none; }
+  .tws-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; }
+  .tws-lg { display:flex; align-items:center; gap:5px; font-size:11.5px; cursor:pointer; }
+  .tws-lg i { width:10px; height:10px; border-radius:3px; background:var(--mc); }
+  .tws-lg b { color:#0f172a; font-weight:800; }
+  .tws-lg small { color:#64748b; font-size:10.5px; }
+  /* ガントチャート風 */
+  .twg { border:1px solid #e2e8f0; border-radius:12px; background:#fff; overflow:hidden; }
+  .twg-row { display:flex; align-items:stretch; min-height:30px; }
+  .twg-row + .twg-row { border-top:1px solid #f1f5f9; }
+  .twg-row.dtop:not(:nth-child(2)) { border-top:1px solid #e2e8f0; }
+  .twg-lb { flex:0 0 150px; display:flex; align-items:center; gap:6px; padding:0 10px; border-right:1px solid #e2e8f0; background:#f8fafc; min-width:0; }
+  .twg-dp { flex:0 0 74px; font-size:10.5px; font-weight:800; color:var(--mc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twg-lb b { font-size:12px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .twg-tr { flex:1; position:relative; min-width:0; }
+  .twg-tk { position:absolute; top:0; bottom:0; border-left:1px solid #f1f5f9; box-sizing:border-box; }
+  .twg-tk.we { background:#fafafa; }
+  .twg-axis { min-height:24px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+  .twg-axis .twg-tk { border-left-color:#e2e8f0; }
+  .twg-axis .twg-tk span { position:absolute; left:4px; top:50%; transform:translateY(-50%); font-size:10.5px; font-weight:700; color:#475569; white-space:nowrap; }
+  .twg-axis .twg-tk span small { font-size:9.5px; color:#94a3b8; margin-left:1px; }
+  .twg-axis .twg-tk.we span { color:#b91c1c; }
+  .twg-now { position:absolute; top:0; bottom:0; width:0; border-left:2px dashed #ef4444; z-index:1; }
+  .twg-bar { position:absolute; top:50%; height:14px; transform:translateY(-50%); border-radius:7px; background:linear-gradient(180deg, color-mix(in srgb, var(--mc) 85%, #fff), var(--mc)); box-shadow:0 1px 3px rgba(15,23,42,.25); cursor:pointer; z-index:2; transition:filter .15s, height .15s; animation:twgIn .5s ease-out both; transform-origin:left; }
+  .twg-bar:hover { filter:brightness(1.1); height:18px; }
+  .twg-dt { position:absolute; top:50%; transform:translateY(-50%); font-size:10.5px; font-weight:700; color:#334155; white-space:nowrap; z-index:2; font-variant-numeric:tabular-nums; }
+  .twg-dt i { font-style:normal; font-weight:600; color:#94a3b8; margin-left:5px; }
+  @keyframes twgIn { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0 0 0 0); } }
+  @keyframes twmIn { from { opacity:0; transform:scale(.4); } to { opacity:1; transform:none; } }
   .twd-card-main { flex:1; min-width:0; }
   .twd-card .twd-pdg { flex:0 0 250px; width:250px; min-width:0; max-width:none; padding:0; border-right:0; background:none; }
   .twd-card .twd-pdg .pdg-main { aspect-ratio:4/3; }
@@ -26418,17 +26460,31 @@ async function twdFillMeters() {
     // 「工程 n/全体」の n＝全台を終えた人がいる部署の数（同じ部署の人は1工程として数える）
     const fullN = new Set(users.map(deptOf)).size;
     const slots = Math.max(routeN[gi] || 0, users.length + (routeN[gi] ? 0 : 1), 1);
-    const segs = users.map((u, i) => {
+    // 積み上げ式の横棒：1本のバー＝その製品の全工程×全台。各人が製作完了した台数の分だけ、終わった順（部署まとめ）に左から積む
+    const fmtD = iso => { const d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const deptCnt = new Set(users.map(deptOf)).size;
+    const steps = Math.max(routeN[gi] || 0, deptCnt, 1);
+    const whole = steps * total;                      // バー全体の量（工程数×台数）
+    const doneAll = users.reduce((a, u) => a + u.n, 0);
+    const rate = Math.min(100, Math.round(doneAll / whole * 100));
+    // 部署ごとにまとめた枠（中に各人の分）。バーの中の文字は部署名だけ
+    let segs = '', legend = '';
+    const grps = [];
+    users.forEach((u, i) => {
       const info = _twmUsers.get(u.uid) || {}, name = info.loginname || u.uid, dept = info.department || '';
       const col = TWM_COLORS[dept] || ['#0ea5e9', '#6366f1', '#14b8a6', '#f59e0b', '#ec4899'][i % 5];
-      const full = true;
-      const same = i > 0 && deptOf(users[i - 1]) === deptOf(u), samenext = i < users.length - 1 && deptOf(users[i + 1]) === deptOf(u);
-      return `<div class="twm-seg${full ? '' : ' part'}${same ? ' same' : ''}${samenext ? ' samenext' : ''}" style="--mc:${col}" title="${esc(name)}（${esc(dept)}）　${full ? '製作完了' : `途中 ${u.n}/${total}台`}　${fmt(u.last)}">
-        <span class="twm-no">${i + 1}</span><span class="twm-nm">${esc(name)}</span>${full ? '' : `<span class="twm-pt">${u.n}/${total}</span>`}
-        <span class="twm-sub">${esc(dept)}${dept ? '・' : ''}${fmt(u.last)}</span></div>`;
-    }).join('') + Array.from({ length: slots - users.length }, () => '<div class="twm-seg empty"></div>').join('');
-    box.innerHTML = `<div class="twm-head"><span class="twm-t">製作進捗</span><span class="twm-c">${routeN[gi] ? `工程 <b>${fullN}</b> / ${routeN[gi]}` : `完了 <b>${fullN}</b> 工程`}</span></div>
-      <div class="twm-bar">${segs}</div>${users.length ? '' : '<div class="twm-none">まだ誰も製作完了していません</div>'}`;
+      const dk = deptOf(u);
+      if (!grps.length || grps[grps.length - 1].dk !== dk) grps.push({ dk, dept, col, n: 0, parts: [] });
+      const g = grps[grps.length - 1];
+      const tip = esc(name) + '（' + esc(dept) + '）　' + u.n + '/' + total + '台　' + fmtD(u.last);
+      g.n += u.n; g.parts.push('<div class="tws-seg" style="flex:' + u.n + ' 1 0" title="' + tip + '"></div>');
+      legend += '<div class="tws-lg" style="--mc:' + col + '" title="' + tip + '"><i></i><b>' + esc(name) + '</b><small>' + esc(dept) + '・' + u.n + '台・' + fmtD(u.last) + '</small></div>';
+    });
+    segs = grps.map(g => '<div class="tws-grp" style="width:' + (g.n / whole * 100) + '%;--mc:' + g.col + '">' + g.parts.join('') + '<span class="tws-dl">' + esc(g.dept || '—') + '</span></div>').join('');
+    box.innerHTML = '<div class="twm-head"><span class="twm-t">製作進捗</span><span class="twm-c">' + (routeN[gi] ? '工程 <b>' + fullN + '</b> / ' + routeN[gi] + '　' : '') + '<b>' + rate + '</b>%</span></div>'
+      + '<div class="tws-bar">' + segs + '<div class="tws-rest" style="flex:1"></div>'
+      + Array.from({ length: steps - 1 }, (_, k) => '<i class="tws-tick" style="left:' + ((k + 1) / steps * 100) + '%"></i>').join('') + '</div>'
+      + (users.length ? '<div class="tws-legend">' + legend + '</div>' : '<div class="twm-none">まだ誰も製作完了していません</div>');
   });
 }
 // カードの左に製品写真（受注詳細と同じギャラリー。写真の追加・削除・代表写真の変更もできる）
