@@ -999,6 +999,8 @@
   .twm-seg.same { margin-left:-2px; border-top-left-radius:3px; border-bottom-left-radius:3px; }
   .twm-seg.samenext { border-top-right-radius:3px; border-bottom-right-radius:3px; }
   .twm-seg.part { background:repeating-linear-gradient(-45deg, var(--mc) 0 8px, color-mix(in srgb, var(--mc) 70%, #fff) 8px 16px); }
+  .twm-seg:not(.empty) { cursor:pointer; transition:filter .15s, transform .15s; }
+  .twm-seg:not(.empty):hover { filter:brightness(1.08); transform:translateY(-1px); }
   .twm-seg.empty { background:transparent; border:1.5px dashed #cbd5e1; box-shadow:none; animation:none; }
   .twm-no { position:absolute; left:6px; top:50%; transform:translateY(-50%); width:17px; height:17px; border-radius:50%; background:rgba(255,255,255,.95); color:var(--mc); font-size:10.5px; font-weight:900; display:flex; align-items:center; justify-content:center; }
   .twm-nm { font-size:12.5px; font-weight:900; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 1px rgba(0,0,0,.15); }
