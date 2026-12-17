@@ -9928,16 +9928,36 @@ function psShort(c) {
 // 製品マスタを OT番号 → 製品 で引けるようにする。
 //   OT番号欄に「OT-017142,OT-016557」のように複数書いたセット製品は、それぞれのOT番号でもこのセットを引く
 //   （XとYが同じ伝票・同じ注文Noで来る受注を、セットのP番号すべてで数えるため。単体の登録より優先）
+let _psPdBySet = new Map();   // SET品：「OT-106381-1|OT-106382」（並べ替えたOTの組み合わせ）→ 製品マスタ
+const psSetKey = ots => [...new Set(ots)].sort().join('|');
 function psIndexPdByOt(pds) {
-  _psPdByOt = new Map();
+  _psPdByOt = new Map(); _psPdBySet = new Map();
   const multi = [];
   pds.forEach(p => {
     const raw = String(p.ot_number || '').trim(); if (!raw) return;
-    const ots = raw.split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(x => /^OT-/i.test(x));
-    if (ots.length > 1) multi.push([ots, p]);
+    // 「OT-106381-1,106382」のように2つ目以降の「OT-」を省いた書き方も、それぞれのOT番号にする
+    const ots = typeof pdocOts === 'function' ? pdocOts(raw) : raw.split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(x => /^OT-/i.test(x));
+    if (ots.length > 1) { multi.push([ots, p]); const k = psSetKey(ots); const cur = _psPdBySet.get(k); if (!cur || String(p.ot_number) > String(cur.ot_number)) _psPdBySet.set(k, p); }
     if (!_psPdByOt.has(raw)) _psPdByOt.set(raw, p);
   });
-  multi.forEach(([ots, p]) => ots.forEach(o => _psPdByOt.set(o, p)));
+  multi.forEach(([ots, p]) => ots.forEach(o => { if (!_psPdByOt.has(o)) _psPdByOt.set(o, p); }));
+}
+// 受注データ（注文単位）→ 製品マスタ。1つの注文に複数のOT（XY軸SET＝X軸とY軸）があれば、SET品の製品を優先して
+//   SETの部品（X軸分＋Y軸分）で数える。以前はOTの若い方（X軸）だけで数えていたため、Y軸の分が抜けていた
+function psPdForRow(r) {
+  if (Number(r.n_ots) > 1) {
+    const ots = String(r.ots || '').split(',').filter(Boolean);
+    const setPd = _psPdBySet.get(psSetKey(ots))
+      || (typeof _psPdByDrawing !== 'undefined' && _psPdByDrawing.get((r.drawing_no || '').trim()))
+      || (typeof _pnPdByDrawing !== 'undefined' && _pnPdByDrawing.get((r.drawing_no || '').trim()));
+    if (setPd && psSetKey(pdocOts(setPd.ot_number || '')) === psSetKey(ots)) return setPd;
+    // SET品が見つからない：各OTの製品（X軸単体・Y軸単体）の部品を足し合わせる
+    const each = ots.map(o => _psPdByOt.get(o)).filter(Boolean);
+    if (each.length === ots.length && new Set(each).size === each.length)
+      return { ot_number: ots.join(','), product_name: r.product_name, parts: each.flatMap(p => p.parts || []) };
+    if (setPd) return setPd;
+  }
+  return _psPdByOt.get((r.ot_number || '').trim()) || (typeof _psPdByDrawing !== 'undefined' && _psPdByDrawing.get((r.drawing_no || '').trim())) || _pnPdByDrawing.get((r.drawing_no || '').trim());
 }
 function psYmd(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function psMonday(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
@@ -10253,7 +10273,7 @@ function psRender(rows, from, to) {
     if (!dm.has(c)) dm.set(c, { p: new Map(), pend: new Map(), n: 0, po: new Map() });
     const g = dm.get(c); g.n++;
     const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
-    const pd = _psPdByOt.get((r.ot_number || '').trim()) || _pnPdByDrawing.get((r.drawing_no || '').trim());
+    const pd = psPdForRow(r);
     const ps = pd ? (pd.parts || []).filter(x => x && x.cat === 'P' && x.no) : [];
     if (ps.length) ps.forEach(x => {
       const n = (Number(x.qty) || 0) * units; g.p.set(x.no, (g.p.get(x.no) || 0) + n); total += n;
@@ -10520,7 +10540,7 @@ async function psPlanRows(from, to) {
   _psPlanCache = { key, at: Date.now(), rows };
   return rows;
 }
-function psProductOf(r) { return _psPdByOt.get((r.ot_number || '').trim()) || _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null); }
+function psProductOf(r) { if (Number(r.n_ots) > 1) return psPdForRow(r); return _psPdByOt.get((r.ot_number || '').trim()) || _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null); }
 
 async function ppLoadSchedule(pno, pop, el) {
   const box = pop.querySelector('#pp-sched');
