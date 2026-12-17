@@ -5621,6 +5621,7 @@
               <option value="株式会社野村製作所">株式会社野村製作所</option>
               <option value="中村留精密工業株式会社">中村留精密工業株式会社</option>
               <option value="ユアサネオテック株式会社">ユアサネオテック株式会社</option>
+              <option value="日機株式会社">日機株式会社</option>
               <option value="エンシュウ株式会社">エンシュウ株式会社</option>
               <option value="ニッシンコーポレーション株式会社">ニッシンコーポレーション株式会社</option>
               <option value="株式会社ツガミ">株式会社ツガミ</option>
@@ -5642,7 +5643,7 @@
           </div>
           <div class="pd-form-group">
             <label class="pd-form-label">OT番号</label>
-            <input class="pd-form-input" id="pd-ot_number" type="text" placeholder="OT-000000">
+            <input class="pd-form-input" id="pd-ot_number" type="text" placeholder="OT-000000（複数は , 区切り）" onchange="pdOtToChildRows()">
           </div>
           <div class="pd-form-group">
             <label class="pd-form-label">客先図番</label>
@@ -5770,10 +5771,11 @@
       </div>
       <div style="font-size:10px; color:#9ca3af; margin-bottom:10px;">1つの製品が複数部位から成る場合の内訳（例: X軸用／Y軸用）を登録します</div>
       <!-- ヘッダー行 -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 80px 36px; gap:6px; padding:0 0 4px; border-bottom:1px solid #e5e7eb; margin-bottom:6px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr 64px minmax(120px,auto) 36px; gap:6px; padding:0 0 4px; border-bottom:1px solid #e5e7eb; margin-bottom:6px;">
         <span style="font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">OT番号</span>
         <span style="font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">内訳名称</span>
         <span style="font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">数量</span>
+        <span style="font-size:10px; font-weight:700; color:#6b7280; letter-spacing:0.05em;">図面</span>
         <span></span>
       </div>
       <div id="pd-child-rows" style="display:flex; flex-direction:column; gap:6px;">
@@ -16482,6 +16484,11 @@ function isTakisawaText(t) {
 }
 async function extractTakisawaRows(text) {
   const lines = String(text || '').split('\n').map(l => l.replace(/[_「」\[\]†]/g, ' ').replace(/[〜~ー―−－](?=\d)/g, '-'));
+  // 「注文一覧」（1枚に複数の注文が1行ずつ並ぶ一覧表）の形式
+  if (/注\s*文\s*一\s*覧/.test(text)) {
+    const li = takisawaParseList(lines);
+    if (li.length) { console.log('[TAKISAWA 注文一覧]', li); return yasdaFinalizeListRows('', li, 'ＴＡＫＩＳＡＷＡ'); }
+  }
   // 1ページに注文書が複数枚（例: 3枚）並んでいることがある → 注文Noの行（K＋数字と注文日がある行）ごとに区切る
   const isOrderRow = l => /K\s?[0-9O]{6}/.test(l) && /20\d{2}\s?\/\s?\d{1,2}\s?\/\s?\d{1,2}/.test(l);
   const starts = lines.map((l, i) => isOrderRow(l) ? i : -1).filter(i => i >= 0);
@@ -16492,6 +16499,53 @@ async function extractTakisawaRows(text) {
   console.log('[TAKISAWA]', items);
   if (!items.length) return [];
   return yasdaFinalizeListRows('', items, 'ＴＡＫＩＳＡＷＡ');
+}
+// 「注文一覧」：1件＝2行
+//   1行目: 新規 K00189724301  GM75982-316A  テレスコ カバー(TMX4000 Z1   26/12/16   1  JPY  628,870
+//   2行目: 13-2244            OT-046009-1   (手書きシールNo)  石原  27/04/07  628,870  26/12/16 13:10
+function takisawaParseList(lines) {
+  const ymd = (y, m, d) => `20${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+  const D6 = /(\d{2})\s?\/\s?(\d{1,2})\s?\/\s?(\d{1,2})/;
+  const num = v => parseInt(String(v).replace(/[^\d]/g, ''), 10);
+  const NUMS = /\d{1,3}(?:\s?[,.]\s?\d{3})+|\d+/g;
+  const items = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const om = l.replace(/\s/g, '').match(/K([0-9O]{11,12})/);
+    if (!om || !D6.test(l)) continue;
+    let d = om[1].replace(/O/g, '0'); if (d.length === 12 && d.startsWith('00')) d = d.slice(1);
+    const orderno = 'K' + d;
+    // 部品コード（=客先図番）と品名
+    const rest = l.slice(l.search(/K\s?[0-9O]/) + 1).replace(/^[\s0-9O]+/, ' ');
+    const dm = rest.match(/([A-Z]{2,5}\d{4,}[A-Z0-9]*(?:-[0-9A-Z]{1,5})*)/);
+    const drawingno = dm ? dm[1] : '';
+    const dt = l.match(D6);
+    const orderdate = dt ? ymd(dt[1], dt[2], dt[3]) : '';
+    let name = dm ? rest.slice(dm.index + dm[1].length) : '';
+    name = name.replace(D6, '\u0000').split('\u0000')[0].replace(/\s{2,}/g, ' ').trim();
+    // 受注数量・金額（日付のあと：数量 JPY 金額）
+    const after = l.slice(dt.index + dt[0].length);
+    const nums = (after.match(NUMS) || []).map(num).filter(v => !isNaN(v));
+    let qty = nums.length ? nums[0] : 1, amount = nums.length >= 2 ? nums[nums.length - 1] : 0;
+    if (qty > 9999) qty = 1;
+    // 2行目：OT番号・納期・単価
+    let otRead = '', deliverydate = '', price = 0;
+    const l2 = lines[i + 1] || '';
+    if (!/K\s?[0-9O]{6}/.test(l2)) {
+      const o = ocrNormalize(l2).match(/[0O]T\s?-\s?(\d{6}(?:-\d{1,2})?)/); if (o) otRead = 'OT-' + o[1];
+      const d2 = l2.match(D6);
+      if (d2) {
+        deliverydate = ymd(d2[1], d2[2], d2[3]);
+        const pn = (l2.slice(d2.index + d2[0].length).match(NUMS) || []).map(num).filter(v => !isNaN(v));
+        if (pn.length) price = pn[0];
+      }
+      i++;
+    }
+    if (!price && amount && qty) price = Math.round(amount / qty);
+    if (!amount && price) amount = price * qty;
+    items.push({ orderno, orderdate, qty, price, amount, drawingno, deliverydate, name, otRead });
+  }
+  return items;
 }
 function takisawaParseSegment(lines) {
   // 注文No: K＋11桁（例 K00181273101）。表の中とバーコード下の2か所にあるので多数決
@@ -16559,7 +16613,8 @@ async function extractNikkiRows(text) {
   const flat = lines.join('\n');
   const dateOf = re => { const m = flat.match(re); return m ? `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}` : ''; };
   const orderdate = dateOf(/発\s*注\s*日\s*(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/);
-  const deliverydate = dateOf(/納\s*期\s*[:：]?\s*(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/);
+  // 納期：「納期: 2027年02月25日 まで」。「納期」が読めなくても「…日 まで」で拾う
+  const deliverydate = dateOf(/納\s*期\s*[:：]?\s*(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/) || dateOf(/(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?\s*ま\s*で/);
   const om = flat.match(/発\s*注\s*N\s*[oO0]\.?\s*([0-9OoQ]{4,8})/);
   const orderno = om ? String(parseInt(om[1].replace(/[OoQ]/g, '0'), 10)) : '';
   // 納入場所 → 納入先（会社名だけ。例: 株式会社山崎技研 資材部(土佐山田工場) 御中 → 山崎技研）
@@ -16583,17 +16638,27 @@ async function extractNikkiRows(text) {
     const num = v => parseInt(String(v).replace(/[^\d]/g, ''), 10) || 0;
     let qty = num(m[2]), price = num(m[3]), amount = num(m[4]);
     if (amount && qty && price * qty !== amount && amount % qty === 0) price = amount / qty;
-    const o = head.match(/[0O]T\s?-\s?(\d{6})(?!\d)(?:\s?-\s?(\d{1,2})(?!\d))?/);
-    const ot = o ? `OT-${o[1]}${o[2] ? '-' + o[2] : ''}` : '';
+    // OT番号（例「OT - 004811-1」。OCRで 0T／O T／OT一／OT・ などに崩れることがある）
+    const o = head.match(/[0OQ]\s?T\s*[-ー－―‐一・.:：]?\s*(\d{6})(?!\d)(?:\s?[-ー－―‐一]\s?(\d{1,2})(?!\d))?/);
+    let ot = o ? `OT-${o[1]}${o[2] ? '-' + o[2] : ''}` : '';
     const rest = o ? head.slice(0, o.index) + ' ' + head.slice(o.index + o[0].length) : head;
-    const cands = (rest.toUpperCase().match(/[0-9A-Z][0-9A-Z\-]{5,}/g) || []).filter(t => /\d/.test(t) && /[-A-Z]/.test(t));
-    items.push({ ot, cands, qty, price, amount, remark: m[5] || '', name: head.replace(/[|]/g, ' ').trim() });
+    let cands = (rest.toUpperCase().match(/[0-9A-Z][0-9A-Z\-]{5,}/g) || []).filter(t => /\d/.test(t) && /[-A-Z]/.test(t));
+    // 「OT」が読めず「004811-1」だけ残ったとき → OT番号として扱う（6桁＋枝番の形）
+    if (!ot) {
+      const k = cands.findIndex(t => /^\d{6}(-\d{1,2})?$/.test(t));
+      if (k >= 0) { ot = 'OT-' + cands[k]; cands = cands.filter((_, j) => j !== k); }
+    }
+    // 品名：崩れたOT番号の部分は「OT-004811-1」に整える
+    let name = head.replace(/[|]/g, ' ');
+    if (o) name = name.slice(0, o.index) + ot + name.slice(o.index + o[0].length);
+    else if (ot) name = name.replace(ot.slice(3), ot);
+    items.push({ ot, cands, qty, price, amount, remark: m[5] || '', name: name.replace(/\s{2,}/g, ' ').trim() });
   }
   console.log('[日機]', { orderno, orderdate, deliverydate, dest, items });
   if (!items.length) return [];
   let list = [];
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?client=like.*${encodeURIComponent('日機')}*&select=customer_drawing_no,ot_number,product_name&limit=2000`,
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?client=like.*${encodeURIComponent('日機')}*&select=customer_drawing_no,ot_number,product_name,maker&limit=2000`,
       { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
     if (res.ok) list = await res.json();
   } catch (e) { console.warn('[日機] 製品マスタ取得失敗', e); }
@@ -16606,13 +16671,19 @@ async function extractNikkiRows(text) {
       if (!p) { const near = list.filter(x => x.customer_drawing_no && Math.abs(x.customer_drawing_no.length - c.length) <= 1 && ocrEditDistance(norm(x.customer_drawing_no), norm(c)) <= 1); if (near.length === 1) p = near[0]; }
       if (p) break;
     }
-    // 図番が書かれていない注文（例 YZ-501 OT-041254-3）→ OT番号で製品マスタを探す（OT番号そのものが図番の製品を優先）
+    // 図番が一致しない・書かれていない注文（例 カシフジ向け「巻き取りシート OT-004811-1」）→ OT番号で製品マスタを探す
+    // 枝番なし（OT-041528）でも一致させる。複数あれば：OT番号そのものが図番の製品 → 客先名が納入場所と同じ製品 → 1件だけならそれ
     if (!p && it.ot) {
-      const hits = list.filter(x => x.ot_number === it.ot);
-      p = hits.find(x => x.customer_drawing_no === it.ot) || (hits.length === 1 ? hits[0] : null);
+      const otKey = v => String(v || '').toUpperCase().replace(/\s/g, '').replace(/[－ー―‐]/g, '-');
+      let hits = list.filter(x => otKey(x.ot_number) === otKey(it.ot));
+      if (!hits.length && /-\d{1,2}$/.test(it.ot)) hits = list.filter(x => otKey(x.ot_number) === otKey(it.ot.replace(/-\d{1,2}$/, '')));
+      const byDest = dest ? hits.filter(x => x.maker && x.maker.includes(dest)) : [];
+      p = hits.find(x => x.customer_drawing_no === it.ot) || (byDest.length === 1 ? byDest[0] : null) || (hits.length === 1 ? hits[0] : null);
+      if (p) console.log('[日機] 図番が一致しないためOT番号で照合', it.ot, '→', p.customer_drawing_no);
     }
     if (!p) console.warn('[日機] 製品マスタと照合できませんでした', it);
     return {
+      // 製品マスタに無いとき：図番が書かれていなければ OT番号（例 OT-004811-1）を図番にする
       orderdate, orderno, drawingno: p ? p.customer_drawing_no : (it.cands[0] || it.ot), quantity: it.qty || 1, unit: 'set', price: it.price,
       originalno: it.remark, deliverydate, productno: null, delivery_destination: dest || null, shippingdate: null,
       _otNumber: (p && p.ot_number) || it.ot || undefined, _productName: (p && p.product_name) || it.name || undefined, _ocr: true,
@@ -25654,6 +25725,7 @@ const CT_DOC_KINDS = [
 ];
 // ctx: 'order'＝受注詳細（_detailProductdate）／'pd'＝製品登録の製品詳細（pdDetailCurrentId の製品）
 function ctDocsPd(ctx) {
+  if (ctx === 'modal') return { designid: null, product_name: document.getElementById('pd-product_name')?.value || '', ot_docs: window._pdmDocs };
   return ctx === 'pd' ? (allProductdate || []).find(r => r.designid === pdDetailCurrentId) : _detailProductdate;
 }
 function ctDocsHtml(ot, isSet, ctx = 'order') {
@@ -25674,12 +25746,13 @@ function ctDocsOpen(ot, ctx = 'order') {
   document.getElementById('ct-docs-ov')?.remove();
   const ov = document.createElement('div'); ov.id = 'ct-docs-ov';
   const e = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const name = (((ctx === 'pd' ? window._pddChildList : window._pdChildList) || []).find(x => x.ot_number === ot) || {}).product_name || '';
+  let name = (((ctx === 'pd' ? window._pddChildList : window._pdChildList) || []).find(x => x.ot_number === ot) || {}).product_name || '';
+  if (ctx === 'modal') { const r = Array.from(document.querySelectorAll('#pd-child-rows [data-child-id]')).find(r => r.querySelector('input').value.trim() === ot); name = r ? r.querySelectorAll('input')[1].value.trim() : ''; }
   ov.innerHTML = `<div class="ctd-box" onclick="event.stopPropagation()">
     <div class="ctd-head"><div><div class="ctd-t">OT別の図面を登録</div><div class="ctd-s"><b>${e(ot)}</b>　${e(name)}</div></div><button class="ctd-x" onclick="ctDocsClose()">×</button></div>
     <div class="ctd-body">
       ${CT_DOC_KINDS.map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
-      <div class="ctd-note">製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。</div>
+      <div class="ctd-note">${ctx === 'modal' ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
     </div>
     <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">保存</button></div>
   </div>`;
@@ -25693,6 +25766,12 @@ async function ctDocsSave(ot, ctx = 'order') {
   const ov = document.getElementById('ct-docs-ov'); if (!ov) return;
   const rec = {};
   ov.querySelectorAll('.ctd-in').forEach(i => { const v = i.value.trim(); if (v) rec[i.dataset.k] = v; });
+  if (ctx === 'modal') {   // 製品登録/変更モーダル：預かるだけ（保存ボタンで製品と一緒に登録）
+    if (Object.keys(rec).length) window._pdmDocs[ot] = rec; else delete window._pdmDocs[ot];
+    window._pdmDocsTouched.add(ot);
+    ctDocsClose(); pdmDocsRefresh();
+    return;
+  }
   const btn = ov.querySelector('.ctd-save'); btn.disabled = true; btn.textContent = '保存中…';
   try {
     // 保存直前に最新の ot_docs を読み直してから、このOTの分だけ差し替える（他の人の登録を消さない）
@@ -29345,7 +29424,7 @@ function openEditFromDetail() {
 const PD_MAKER_RULES = [
   { match: /ユアサネオテック/, list: ['ブラザー工業株式会社', '株式会社ジェイテクト', 'DMG森精機株式会社', 'コマツNTC株式会社', '株式会社カシフジ', '株式会社アマダマシナリー', '高松機械工業株式会社'] },
   { match: /IZUSHI|ＩＺＵＳＨＩ/i, list: ['DMG森精機株式会社'] },
-  { match: /日機/, list: ['株式会社カシフジ', 'エンシュウ株式会社', '株式会社ツガミ', '株式会社山崎技研'] },
+  { match: /日機/, list: ['株式会社カシフジ', '株式会社ツガミ', '株式会社山崎技研', 'エンシュウ株式会社'] },
 ];
 function pdMakerRule(client) {
   if (!client) return null;
@@ -29429,6 +29508,7 @@ function openPdModal(id) {
       el.value = v;
     });
     pdSyncMakerSelect(rec.maker || '');
+    window._pdmDocs = JSON.parse(JSON.stringify(rec.ot_docs || {})); window._pdmDocsTouched = new Set();
     pdPartsRender(pdPartsOf(rec));
     // 子レコードセクション表示・読み込み
     childSection.style.display = 'block';
@@ -29443,10 +29523,11 @@ function openPdModal(id) {
     });
     document.getElementById('pd-rotatable').value = 'true'; // 新規は回転可を既定に
     pdSyncMakerSelect('');
+    window._pdmDocs = {}; window._pdmDocsTouched = new Set();
     pdPartsRender([]);
-    // 新規時は子セクション非表示（保存後に再度開いて追加可能）
-    childSection.style.display = 'none';
-    document.getElementById('pd-child-rows').innerHTML = '';
+    // 新規でもセット詳細（内訳）を登録できるようにする（保存時に親→内訳の順に登録）
+    childSection.style.display = 'block';
+    document.getElementById('pd-child-rows').innerHTML = '<div style="text-align:center;padding:8px;font-size:11px;color:#9ca3af;">内訳データなし（OT番号を「,」区切りで入れると自動で行を作ります）</div>';
   }
   modal.classList.add('open');
 }
@@ -29483,7 +29564,7 @@ function renderPdChildRow(row) {
   const container = document.getElementById('pd-child-rows');
   const div = document.createElement('div');
   div.dataset.childId = row.id || '';
-  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 80px 36px; gap:6px; align-items:center;';
+  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 64px minmax(120px,auto) 36px; gap:6px; align-items:center;';
   div.innerHTML = `
     <input type="text" placeholder="OT番号 (例: OT-102541-5)" value="${row.ot_number || ''}"
       style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;"
@@ -29494,10 +29575,12 @@ function renderPdChildRow(row) {
     <input type="number" min="1" placeholder="数量" value="${row.quantity != null ? row.quantity : 1}"
       style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;"
       onchange="markChildDirty(this)">
+    <div class="pdm-docs"></div>
     <button onclick="deletePdChildRow(this)" title="削除"
       style="padding:4px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:5px;cursor:pointer;font-size:13px;line-height:1;">✕</button>
   `;
   container.appendChild(div);
+  pdmDocsBind(div);
 }
 
 // 新規行追加ボタン
@@ -29510,7 +29593,7 @@ function addPdChildRow() {
   const div = document.createElement('div');
   div.dataset.childId = '';
   div.dataset.isNew = 'true';
-  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 80px 36px; gap:6px; align-items:center;';
+  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 64px minmax(120px,auto) 36px; gap:6px; align-items:center;';
   div.innerHTML = `
     <input type="text" placeholder="OT番号 (例: OT-102541-5)" value=""
       style="padding:6px 8px;border:1px solid #bfdbfe;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;background:#eff6ff;"
@@ -29521,10 +29604,51 @@ function addPdChildRow() {
     <input type="number" min="1" placeholder="数量" value="1"
       style="padding:6px 8px;border:1px solid #bfdbfe;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;background:#eff6ff;"
       onchange="markChildDirty(this)">
+    <div class="pdm-docs"></div>
     <button onclick="deletePdChildRow(this)" title="削除"
       style="padding:4px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:5px;cursor:pointer;font-size:13px;line-height:1;">✕</button>
   `;
   container.appendChild(div);
+  pdmDocsBind(div);
+}
+
+// ---- 製品登録/変更モーダル：内訳の各OTに図面URLを登録（productdate.ot_docs に保存） ----
+// 図面はモーダル内で預かり、「保存」で製品と一緒に登録する（新規登録でも使える）
+window._pdmDocs = {}; window._pdmDocsTouched = new Set();
+function pdmDocsBind(row) {
+  const ot = row.querySelector('input');
+  ot.addEventListener('input', () => pdmDocsCell(row));
+  pdmDocsCell(row);
+}
+function pdmDocsCell(row) {
+  const cell = row.querySelector('.pdm-docs'); if (!cell) return;
+  const ot = row.querySelector('input').value.trim();
+  if (!ot) { cell.innerHTML = '<span style="font-size:10.5px;color:#cbd5e1;">OT番号を入力</span>'; return; }
+  const d = window._pdmDocs[ot] || {};
+  const e = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const btns = CT_DOC_KINDS.filter(([k]) => d[k]).map(([k, label]) =>
+    `<a class="ct-doc ct-doc-${k.replace('_url', '')}" href="${e(d[k])}" target="_blank" rel="noopener" title="${e(ot)} の${label}を開く">${label}</a>`).join('');
+  cell.innerHTML = btns + `<button type="button" class="ct-doc-edit${btns ? '' : ' empty'}" onclick="ctDocsOpen(decodeURIComponent('${encodeURIComponent(ot)}'),'modal')" title="${e(ot)} の図面URLを登録・変更">${btns ? '✎' : '＋ 図面登録'}</button>`;
+}
+function pdmDocsRefresh() {
+  document.querySelectorAll('#pd-child-rows [data-child-id]').forEach(pdmDocsCell);
+}
+
+// OT番号欄に複数OT（例 OT-077052,OT-077053 ／ OT-076822-1,076823-1）を入れたら、内訳の行を自動で作る
+function pdSplitOts(v) {
+  const parts = String(v || '').normalize('NFKC').split(/[,、，/]/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2) return [];
+  return parts.map(x => { const m = x.match(/^(?:OT\s*-?\s*)?(\d{5,6})(-\d{1,2})?/i); return m ? 'OT-' + m[1].padStart(6, '0') + (m[2] || '') : ''; }).filter(Boolean);
+}
+function pdOtToChildRows() {
+  const ots = pdSplitOts(document.getElementById('pd-ot_number')?.value);
+  if (!ots.length) return;
+  const container = document.getElementById('pd-child-rows');
+  const existing = Array.from(container.querySelectorAll('[data-child-id]')).map(r => r.querySelector('input').value.trim()).filter(Boolean);
+  const add = ots.filter(o => !existing.includes(o));
+  if (!add.length) return;
+  add.forEach(o => { addPdChildRow(); const rows = container.querySelectorAll('[data-child-id]'); const r = rows[rows.length - 1]; r.querySelector('input').value = o; r.dataset.dirty = 'true'; pdmDocsCell(r); });
+  if (typeof puToast === 'function') puToast(`セット詳細（内訳）に ${add.length} 行追加しました。内訳名称を入れてください`);
 }
 
 function markChildDirty(el) {
@@ -29737,6 +29861,16 @@ async function savePdRecord() {
     child_drawing_url:      document.getElementById('pd-child_drawing_url').value.trim() || null,
   };
 
+  // 内訳OTごとの図面（このモーダルで変更したOTだけ、最新の ot_docs に差し替える。他の人の登録を消さない）
+  if (window._pdmDocsTouched && window._pdmDocsTouched.size) {
+    let docs = {};
+    if (id) {
+      try { const cur = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${id}&select=ot_docs`, { headers: sbHeaders() }).then(r => r.json()); docs = Object.assign({}, (cur[0] && cur[0].ot_docs) || {}); } catch (e) {}
+    }
+    window._pdmDocsTouched.forEach(ot => { if (window._pdmDocs[ot]) docs[ot] = window._pdmDocs[ot]; else delete docs[ot]; });
+    body.ot_docs = docs;
+  }
+
   try {
     let res;
     if (id) {
@@ -29749,10 +29883,10 @@ async function savePdRecord() {
       );
     } else {
       res = await fetch(
-        `${SUPABASE_URL}/rest/v1/productdate`,
+        `${SUPABASE_URL}/rest/v1/productdate?select=designid`,
         { method: 'POST',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY,
-                     'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+                     'Content-Type': 'application/json', 'Prefer': 'return=representation' },
           body: JSON.stringify(body) }
       );
     }
@@ -29760,8 +29894,9 @@ async function savePdRecord() {
       const txt = await res.text();
       throw new Error(txt);
     }
-    // 子レコードを保存（編集時のみ: designidが確定している場合）
-    const editId = document.getElementById('pd-edit-id').value;
+    // 子レコード（セット詳細・内訳）を保存。新規は登録で決まった designid を使う
+    let editId = document.getElementById('pd-edit-id').value;
+    if (!editId) { try { const j = await res.json(); editId = j && j[0] && j[0].designid; } catch (e) {} }
     if (editId && document.getElementById('pd-child-section').style.display !== 'none') {
       await savePdChildRows(parseInt(editId));
     }
