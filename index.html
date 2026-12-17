@@ -9911,6 +9911,13 @@ function psIndexPdByOt(pds) {
   });
   multi.forEach(([ots, p]) => ots.forEach(o => _psPdByOt.set(o, p)));
 }
+// 受注行 → 製品マスタ。客先図番がセット品（OT番号が「OT-106381-1,106382」のように複数）の場合は
+// 受注データがX軸・Y軸の行に分かれていても1行にまとめられるため、OT番号ではなくセット品の部品構成を使う
+function psPickPd(r, byDrawing) {
+  const isSet = byDrawing && /[,、，\/]/.test(String(byDrawing.ot_number || ''));
+  if (isSet) return byDrawing;
+  return _psPdByOt.get((r.ot_number || '').trim()) || byDrawing || null;
+}
 function psYmd(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function psMonday(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 
@@ -10225,7 +10232,7 @@ function psRender(rows, from, to) {
     if (!dm.has(c)) dm.set(c, { p: new Map(), pend: new Map(), n: 0, po: new Map() });
     const g = dm.get(c); g.n++;
     const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
-    const pd = _psPdByOt.get((r.ot_number || '').trim()) || _pnPdByDrawing.get((r.drawing_no || '').trim());
+    const pd = psPickPd(r, _pnPdByDrawing.get((r.drawing_no || '').trim()));
     const ps = pd ? (pd.parts || []).filter(x => x && x.cat === 'P' && x.no) : [];
     if (ps.length) ps.forEach(x => {
       const n = (Number(x.qty) || 0) * units; g.p.set(x.no, (g.p.get(x.no) || 0) + n); total += n;
@@ -10492,7 +10499,7 @@ async function psPlanRows(from, to) {
   _psPlanCache = { key, at: Date.now(), rows };
   return rows;
 }
-function psProductOf(r) { return _psPdByOt.get((r.ot_number || '').trim()) || _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null); }
+function psProductOf(r) { return psPickPd(r, _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null)); }
 
 async function ppLoadSchedule(pno, pop, el) {
   const box = pop.querySelector('#pp-sched');
