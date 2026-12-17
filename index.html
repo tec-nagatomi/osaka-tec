@@ -280,6 +280,12 @@
   .ps-table tr.ps-sep td { background:#c8f0c8; text-align:center; font-weight:800; font-size:12px; border-top:2px solid #111; }
   .ps-pc { display:inline-flex; align-items:baseline; gap:3px; margin:1px 10px 1px 0; white-space:nowrap; cursor:pointer; border-radius:4px; padding:0 2px; }
   .ps-pc:hover { background:#ecfeff; }
+  .ps-mode { display:inline-flex; border:1px solid #0e7490; border-radius:8px; overflow:hidden; }
+  .ps-mode button { border:none; background:#fff; color:#0e7490; font-weight:800; font-size:12.5px; padding:6px 12px; cursor:pointer; }
+  .ps-mode button.on { background:#0e7490; color:#fff; }
+  .ps-pc.prod { cursor:default; }
+  .ps-pc.prod b { font-weight:700; color:#0f172a; }
+  .ps-pc.prod .ps-pn { font-size:10.5px; color:#0e7490; background:#ecfeff; border-radius:4px; padding:0 4px; margin-left:2px; }
   .ps-search { display:inline-flex; align-items:center; gap:6px; }
   .ps-search input[type=search] { width:270px; height:32px; border:1px solid #cbd5e1; border-radius:7px; padding:0 8px; font-size:13px; }
   .ps-search input[type=search]:focus { outline:none; border-color:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.2); }
@@ -4374,7 +4380,7 @@
             <div class="ord-panel" id="ord-panel-search" hidden>
               <div class="ord-row">
                 <div class="ord-search">
-                  <input class="search-input" id="search-input" type="text" placeholder="🔍 受注番号・図番・シールNo・販売先・日付" title="受注番号・図番・シールNo・販売先・取込日（例 10/15・2026-10-15・10/15 13:43）・出荷日・希望納期で検索" oninput="filterOrders()">
+                  <input class="search-input" id="search-input" type="text" placeholder="🔍 受注番号・製品名・図番・OT番号・シールNo・販売先・日付" title="受注番号・製品名・図番・OT番号・シールNo・販売先・取込日（例 10/15・2026-10-15・10/15 13:43）・出荷日・希望納期で検索。空白で区切ると「すべて含む」で絞り込み（例：VM-5 Y軸 後側）。全角・半角、カタカナの全角・半角（ﾜｲﾊﾟｰ／ワイパー）、空白の違いは区別しません" oninput="filterOrders()">
                 </div>
               </div>
             </div>
@@ -9974,6 +9980,7 @@ function openPantaSchedule() {
         <button class="pn-btn ghost" onclick="psShift(-7)">◀ 前週</button>
         <button class="pn-btn ghost" onclick="psShift(7)">次週 ▶</button>
         <button class="pn-btn ghost" onclick="psLoad()">表示</button>
+        <span class="ps-mode" title="ワンタッチで表示を切り替え"><button type="button" id="ps-mode-p" onclick="psSetMode('p')">P番号</button><button type="button" id="ps-mode-prod" onclick="psSetMode('prod')">製品名</button></span>
         <span class="ps-import" id="ps-import"></span>
         <input type="file" id="ps-file" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="psImport(event)">
         <span class="ps-search"><input type="search" id="ps-q" placeholder="サイズ・P番号で検索（例 6-22　295　4.5-13）" oninput="psFilter()" title="スペース区切りで複数（どれかに一致）"><label title="該当するプレートがある日だけ表示"><input type="checkbox" id="ps-qonly" onchange="psFilter()">該当日のみ</label></span>
@@ -10262,23 +10269,38 @@ async function psLoad() {
   } catch (e) { body.innerHTML = `<div class="pn-empty" style="color:#dc2626;">${pnEsc(e.message)}</div>`; }
 }
 
+// 表示の切り替え：'p'＝P番号×必要本数／'prod'＝週間予定と同じ製品名×台数
+let _psMode = (() => { try { return localStorage.getItem('psMode') || 'p'; } catch (e) { return 'p'; } })();
+function psSetMode(m) {
+  _psMode = m; try { localStorage.setItem('psMode', m); } catch (e) {}
+  if (_psLast) psRender(_psLast.rows, _psLast.from, _psLast.to);
+}
 function psRender(rows, from, to) {
   const body = document.getElementById('ps-body');
+  document.getElementById('ps-mode-p')?.classList.toggle('on', _psMode !== 'prod');
+  document.getElementById('ps-mode-prod')?.classList.toggle('on', _psMode === 'prod');
   const data = new Map();   // date → Map(client → {p:Map, pend:Map, n})
   let total = 0;
   rows.forEach(r => {
     const d = String(r.ship_date).slice(0, 10), c = psShort(r.client);
     if (!data.has(d)) data.set(d, new Map());
     const dm = data.get(d);
-    if (!dm.has(c)) dm.set(c, { p: new Map(), pend: new Map(), n: 0, po: new Map() });
+    if (!dm.has(c)) dm.set(c, { p: new Map(), pend: new Map(), n: 0, po: new Map(), prod: new Map() });
     const g = dm.get(c); g.n++;
     const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
     const pd = psPdForRow(r);
     const ps = pd ? (pd.parts || []).filter(x => x && x.cat === 'P' && x.no) : [];
-    if (ps.length) ps.forEach(x => {
-      const n = (Number(x.qty) || 0) * units; g.p.set(x.no, (g.p.get(x.no) || 0) + n); total += n;
-      if (!g.po.has(x.no)) g.po.set(x.no, new Set()); g.po.get(x.no).add(r.order_no || '');
-    });
+    if (ps.length) {
+      ps.forEach(x => {
+        const n = (Number(x.qty) || 0) * units; g.p.set(x.no, (g.p.get(x.no) || 0) + n); total += n;
+        if (!g.po.has(x.no)) g.po.set(x.no, new Set()); g.po.get(x.no).add(r.order_no || '');
+      });
+      // 製品名表示用：受注データの品名（SET品は製品マスタの品名）ごとの台数と、使うP番号
+      const nm = (Number(r.n_ots) > 1 && pd.product_name ? pd.product_name : (r.product_name || pd.product_name || r.drawing_no || '')).replace(/\u3000/g, ' ').trim();
+      if (!g.prod.has(nm)) g.prod.set(nm, { u: 0, ps: new Map(), ot: new Set() });
+      const gp = g.prod.get(nm); gp.u += units; (String(r.ots || r.ot_number || '')).split(',').filter(Boolean).forEach(o => gp.ot.add(o));
+      ps.forEach(x => gp.ps.set(x.no, (gp.ps.get(x.no) || 0) + (Number(x.qty) || 0) * units));
+    }
     else {
       // 製品マスタで「Pなし」（パンタを使わない）にした製品・品名にBS部品を含む製品は「Pなし」、それ以外は「P未登録」
       const pNone = (pd && (pd.parts || []).some(x => x && x.cat === 'P' && x.none)) || /(BS|ＢＳ)\s*部品/i.test(r.product_name || '');
@@ -10308,20 +10330,26 @@ function psRender(rows, from, to) {
         const ut = usedN ? ` title="${usedN === ons.length ? '製作済' : `一部製作済（${usedN}/${ons.length}件）`}"` : '';
         return `<span class="ps-pc${uc}"${ut} data-pp="${data}" data-hl="${p}" data-n="${n}" data-q="${pnEsc((p + ' ' + p.replace('P-000', 'P-') + ' ' + (m?.size || '')).toLowerCase())}" onclick="ppOpenPop(event,this)"><b>${p}</b><i>${pnEsc(m?.size || '')}</i><u>×${fmt(n)}</u>${usedN ? `<em class="ps-done">${usedN === ons.length ? '製作済' : `一部済 ${usedN}/${ons.length}`}</em>` : ''}</span>`;
       }).join('') || '<span class="ps-none">－</span>';
+      // 製品名表示（週間予定と同じ「品名 ×台数」）。カーソルを合わせると使うP番号と本数
+      const prodChips = [...g.prod.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([nm, x]) => {
+        const tip = [...x.ps.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([p, n]) => `${p}（${_ppMaster?.get(p)?.size || ''}）×${fmt(n)}`).join('\n');
+        const q = (nm + ' ' + [...x.ot].join(' ') + ' ' + [...x.ps.keys()].map(p => p + ' ' + p.replace('P-000', 'P-') + ' ' + (_ppMaster?.get(p)?.size || '')).join(' ')).toLowerCase();
+        return `<span class="ps-pc prod" data-q="${pnEsc(q)}" title="${pnEsc([...x.ot].join(', ') + '\n' + tip)}"><b>${pnEsc(nm)}</b> ×${fmt(x.u)}<span class="ps-pn">P${x.ps.size}</span></span>`;
+      }).join('') || '<span class="ps-none">－</span>';
       const pend = [...g.pend.entries()].sort((a, b) => a[0].split('\t')[1] < b[0].split('\t')[1] ? -1 : 1).map(([k, u]) => {
         const [nm, tag] = k.split('\t');
         return `<span class="ps-pd${tag === 'パーツ' ? ' ex' : tag === 'Pなし' ? ' none' : ''}">${pnEsc(nm)} ×${fmt(u)}<em>${tag}</em></span>`;
       }).join('');
       const dc = i === 0 ? `<td class="ps-d" rowspan="${custs.length}" style="background:${col}">${dt.getMonth()+1}月${dt.getDate()}日</td><td class="ps-w" rowspan="${custs.length}" style="background:${col}">${WD[dt.getDay()]}</td>` : '';
-      return `<tr class="${i === 0 ? 'ps-first' : ''}">${dc}<td class="ps-k">${pnEsc(c)}<br><small>${g.n}件</small></td><td>${chips}</td><td>${pend}</td></tr>`;
+      return `<tr class="${i === 0 ? 'ps-first' : ''}">${dc}<td class="ps-k">${pnEsc(c)}<br><small>${g.n}件</small></td><td>${_psMode === 'prod' ? prodChips : chips}</td><td>${pend}</td></tr>`;
     }).join('');
     html += `<tbody class="ps-g">${sep}${trs}</tbody>`;
   });
   body.innerHTML = `
     <div class="ps-sheet">
-      <div class="ps-h1"><span>出荷予定（受注データの出荷日基準）　パンタプレート（P番号×必要本数）</span><small>出荷日 ${from.replace(/-/g,'/')}〜${to.replace(/-/g,'/')}　／　P番号合計 ${fmt(total)} 本</small></div>
+      <div class="ps-h1"><span>出荷予定（受注データの出荷日基準）　${_psMode === 'prod' ? '製品（品名×台数）' : 'パンタプレート（P番号×必要本数）'}</span><small>出荷日 ${from.replace(/-/g,'/')}〜${to.replace(/-/g,'/')}　／　P番号合計 ${fmt(total)} 本</small></div>
       ${data.size ? `<table class="ps-table"><colgroup><col style="width:76px"><col style="width:32px"><col style="width:82px"><col><col style="width:30%"></colgroup>
-        <thead><tr><th>出荷日</th><th>曜日</th><th>納入場所</th><th>パンタプレート（P番号　サイズ　×必要本数）</th><th>P番号に置き換えられない製品</th></tr></thead>${html}</table>`
+        <thead><tr><th>出荷日</th><th>曜日</th><th>納入場所</th><th>${_psMode === 'prod' ? '製品（週間予定の品名　×台数）　カーソルを合わせると使うP番号' : 'パンタプレート（P番号　サイズ　×必要本数）'}</th><th>P番号に置き換えられない製品</th></tr></thead>${html}</table>`
         : '<div class="pn-empty">この期間に出荷日のある受注データはありません（受注データを取り込んでください）</div>'}
       <div class="ps-legend">台数＝数量×（その日の行数／その注文の全行数）。製品は仕様のOT番号（なければ図番）で製品マスタを照合し、部品情報のP番号本数を掛けて合計。P番号を押すとカードを表示。
         <em>P未登録</em> 製品マスタにP番号未登録の製品／<em class="none">Pなし</em> パンタを使わない製品（製品マスタでPなし）／<em class="ex">パーツ</em> 製品区分がパーツ。</div>
@@ -10338,7 +10366,7 @@ function psFilter() {
   body.querySelectorAll('.ps-pc').forEach(c => {
     const on = qs.length > 0 && qs.some(q => c.dataset.q.includes(q));
     c.classList.toggle('hit', on);
-    if (on) { hits++; const p = c.dataset.hl; tot.set(p, (tot.get(p) || 0) + (Number(c.dataset.n) || 0)); }
+    if (on) { hits++; const p = c.dataset.hl; if (p) tot.set(p, (tot.get(p) || 0) + (Number(c.dataset.n) || 0)); }
   });
   body.querySelectorAll('tbody.ps-g').forEach(tb => { tb.style.display = (qs.length && only && !tb.querySelector('.ps-pc.hit')) ? 'none' : ''; });
   if (!sum) return;
@@ -22359,6 +22387,8 @@ function setCategoryFilterUI(category) {
   });
 }
 
+// 検索用の文字の正規化：全角→半角・半角カナ→全角カナ（NFKC）、小文字、空白をのぞく
+function ordSearchNorm(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
 function filterOrders() {
   const q = document.getElementById('search-input').value.trim().toLowerCase();
   const shipFrom  = document.getElementById('filter-shipping-from')?.value || '';
@@ -22366,6 +22396,7 @@ function filterOrders() {
   const orderFrom = document.getElementById('filter-order-from')?.value || '';
   const orderTo   = document.getElementById('filter-order-to')?.value || '';
 
+  const qWords = q.split(/\s+/).map(ordSearchNorm).filter(Boolean);
   renderPartFilterSeg();   // 販売先に合わせて部品タグのボタンを作り直す（販売先を外したら部品タグも解除）
   filteredOrders = allOrders.filter(r => {
     if (deliveryStatusFilter === 'unset') {
@@ -22405,6 +22436,11 @@ function filterOrders() {
       if (!od) return false;
       if (orderFrom && od < orderFrom) return false;
       if (orderTo   && od > orderTo)   return false;
+    }
+    // 製品名など：空白で区切った語をすべて含むもの（全角／半角・空白の違いは無視）
+    if (qWords.length) {
+      const hay = ordSearchNorm([r.orderno, r.drawingno, r.originalno, r.pd_client, r.pd_product_name, r.productname, r.pd_sub_name, r.pd_ot_number].join(' '));
+      if (qWords.every(w => hay.includes(w))) return true;
     }
     if (q) {
       const hit = (r.orderno||'').toLowerCase().includes(q)
