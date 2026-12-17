@@ -3605,6 +3605,97 @@
   .ct-doc-drawing { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
   .ct-doc-component { color:#b45309; background:#fffbeb; border-color:#fde68a; }
   .ct-doc-child_drawing { color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe; }
+  /* ===== 進捗管理：部署の進捗ボード ===== */
+  #dp-overlay { --dp:#0ea5e9; position:fixed; inset:0; z-index:4700; background:#eef2f6; display:none; flex-direction:column; }
+  #dp-overlay.open { display:flex; }
+  #dp-overlay .dp-bar { display:flex; align-items:center; gap:14px; padding:10px 18px; background:linear-gradient(120deg, var(--dp), color-mix(in srgb, var(--dp) 60%, #0f172a)); color:#fff; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+  #dp-overlay .dp-ttl { display:flex; align-items:center; gap:10px; }
+  #dp-overlay .dp-ic { width:38px; height:38px; border-radius:11px; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; }
+  #dp-overlay .dp-ic svg { width:22px; height:22px; stroke:#fff; }
+  #dp-overlay .dp-ttl b { display:block; font-size:18px; font-weight:900; letter-spacing:.02em; }
+  #dp-overlay .dp-ttl small { font-size:11.5px; opacity:.9; }
+  #dp-overlay .dp-tabs { display:flex; gap:5px; margin-left:12px; flex-wrap:wrap; }
+  #dp-overlay .dp-tabs button { border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.12); color:#fff; font-weight:800; font-size:12px; padding:5px 12px; border-radius:999px; cursor:pointer; }
+  #dp-overlay .dp-tabs button:hover { background:rgba(255,255,255,.25); }
+  #dp-overlay .dp-tabs button.on { background:#fff; color:var(--c); border-color:#fff; }
+  #dp-overlay .dp-live { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; background:rgba(255,255,255,.15); padding:4px 10px; border-radius:999px; }
+  #dp-overlay .dp-live::before, #dp-overlay .dp-live-dot { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:#4ade80; animation:tpwPulse 1.6s infinite; }
+  #dp-overlay .dp-x { width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,.2); color:#fff; font-size:20px; cursor:pointer; }
+  #dp-overlay .dp-x:hover { background:rgba(255,255,255,.35); }
+  #dp-overlay .dp-body { flex:1; min-height:0; display:flex; gap:14px; padding:14px; }
+  #dp-overlay .dp-side { width:330px; flex:0 0 330px; overflow:auto; display:flex; flex-direction:column; gap:12px; padding-right:2px; }
+  #dp-overlay .dp-loading, #dp-overlay .dp-none { color:#94a3b8; font-size:12.5px; text-align:center; padding:18px 0; }
+  #dp-overlay .dp-card { background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+  #dp-overlay .dp-card-h { font-size:13px; font-weight:900; color:#0f172a; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  #dp-overlay .dp-card-h::before { content:''; width:4px; height:14px; border-radius:2px; background:var(--dp); }
+  #dp-overlay .dp-card-h small { margin-left:auto; font-size:10.5px; font-weight:600; color:#94a3b8; }
+  #dp-overlay .dp-total { position:relative; display:grid; grid-template-columns:140px 1fr; gap:4px 10px; align-items:center; }
+  #dp-overlay .dp-ring { width:140px; height:140px; transform:rotate(-90deg); grid-row:1 / span 2; }
+  #dp-overlay .dp-ring circle { fill:none; stroke-width:14; }
+  #dp-overlay .dp-ring .bg { stroke:#e2e8f0; }
+  #dp-overlay .dp-ring .fg { stroke:var(--dp); stroke-linecap:round; transition:stroke-dashoffset .6s ease; }
+  #dp-overlay .dp-ring-tx { position:absolute; left:14px; top:12px; width:140px; height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+  #dp-overlay .dp-ring-tx b { font-size:34px; font-weight:900; color:#0f172a; line-height:1; font-variant-numeric:tabular-nums; } #dp-overlay .dp-ring-tx b small { font-size:15px; }
+  #dp-overlay .dp-ring-tx span { font-size:10.5px; color:#64748b; font-weight:700; margin-top:3px; }
+  #dp-overlay .dp-total-n { font-size:13px; color:#334155; } #dp-overlay .dp-total-n b { font-size:22px; color:#0f172a; font-weight:900; }
+  #dp-overlay .dp-total-n small { display:block; font-size:10px; color:#94a3b8; margin-top:3px; line-height:1.4; }
+  #dp-overlay .dp-kpi { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+  #dp-overlay .dp-kpi div { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; text-align:center; padding:5px 2px; line-height:1.15; }
+  #dp-overlay .dp-kpi div:first-child { background:var(--dp); border-color:var(--dp); color:#fff; }
+  #dp-overlay .dp-kpi small { display:block; font-size:10px; font-weight:700; opacity:.85; }
+  #dp-overlay .dp-kpi b { font-size:18px; font-weight:900; } #dp-overlay .dp-kpi b i { font-style:normal; font-size:10px; margin-left:1px; }
+  #dp-overlay .dp-proc { border:1px solid #e2e8f0; border-radius:10px; padding:7px 9px; margin-bottom:6px; cursor:pointer; transition:background .12s, border-color .12s; }
+  #dp-overlay .dp-proc:hover { background:#f8fafc; border-color:color-mix(in srgb, var(--dp) 50%, #e2e8f0); }
+  #dp-overlay .dp-proc.on { border-color:var(--dp); background:color-mix(in srgb, var(--dp) 8%, #fff); box-shadow:0 0 0 2px color-mix(in srgb, var(--dp) 25%, transparent); }
+  #dp-overlay .dp-proc.empty { opacity:.55; }
+  #dp-overlay .dp-proc-h { display:flex; align-items:baseline; justify-content:space-between; }
+  #dp-overlay .dp-proc-h b { font-size:13px; color:#0f172a; }
+  #dp-overlay .dp-proc-n { font-size:17px; font-weight:900; color:var(--dp); font-variant-numeric:tabular-nums; } #dp-overlay .dp-proc-n i { font-style:normal; font-size:10px; color:#64748b; margin-left:1px; }
+  #dp-overlay .dp-proc-bar { height:8px; border-radius:5px; background:#eef2f6; overflow:hidden; margin:4px 0; }
+  #dp-overlay .dp-proc-bar span { display:block; height:100%; border-radius:5px; background:linear-gradient(90deg, color-mix(in srgb, var(--dp) 70%, #fff), var(--dp)); transition:width .5s; }
+  #dp-overlay .dp-proc-f { display:flex; justify-content:space-between; gap:6px; font-size:10.5px; color:#64748b; flex-wrap:wrap; }
+  #dp-overlay .dp-eq { border:1px solid var(--dp); color:var(--dp); background:#fff; border-radius:6px; font-size:10.5px; font-weight:800; padding:1px 8px; cursor:pointer; }
+  #dp-overlay .dp-day { display:grid; grid-template-columns:62px 1fr 52px; align-items:center; gap:8px; padding:4px 2px; font-size:12px; }
+  #dp-overlay .dp-day .d { font-weight:800; color:#334155; } #dp-overlay .dp-day .d small { font-weight:600; font-size:10px; margin-left:1px; }
+  #dp-overlay .dp-day .d.sat { color:#1d4ed8; } #dp-overlay .dp-day .d.sun { color:#dc2626; }
+  #dp-overlay .dp-day .b { height:10px; border-radius:6px; background:#eef2f6; overflow:hidden; }
+  #dp-overlay .dp-day .b span { display:block; height:100%; background:#22c55e; border-radius:6px; }
+  #dp-overlay .dp-day.late .b span { background:#f59e0b; }
+  #dp-overlay .dp-day .n { text-align:right; font-weight:800; color:#475569; font-variant-numeric:tabular-nums; }
+  #dp-overlay .dp-day.today { background:color-mix(in srgb, var(--dp) 10%, #fff); border-radius:8px; }
+  #dp-overlay .dp-rec { display:flex; align-items:center; gap:6px; font-size:11.5px; padding:4px 0; border-top:1px solid #f1f5f9; }
+  #dp-overlay .dp-rec:first-of-type { border-top:none; }
+  #dp-overlay .dp-rec .who { flex:0 0 auto; background:var(--dp); color:#fff; font-weight:800; font-size:10.5px; border-radius:6px; padding:1px 6px; }
+  #dp-overlay .dp-rec .tx { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1e293b; font-weight:600; }
+  #dp-overlay .dp-rec .tm { flex:0 0 auto; color:#94a3b8; font-size:10.5px; font-variant-numeric:tabular-nums; }
+  #dp-overlay .dp-main { flex:1; min-width:0; display:flex; flex-direction:column; background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(15,23,42,.08); overflow:hidden; }
+  #dp-overlay .dp-main-h { display:flex; align-items:center; gap:12px; padding:9px 14px; border-bottom:1px solid #eef2f6; font-size:12px; color:#475569; }
+  #dp-overlay .dp-legend { display:inline-flex; align-items:center; gap:5px; font-weight:700; }
+  #dp-overlay .dp-legend i { width:16px; height:11px; border-radius:3px; display:inline-block; margin-left:8px; }
+  #dp-overlay .dp-legend .l-done { background:rgba(55,65,81,.38); border:2px solid #4b5563; margin-left:0; }
+  #dp-overlay .dp-legend .l-part { background:rgba(245,158,11,.3); border:2px solid #d97706; }
+  #dp-overlay .dp-legend .l-none { background:#fff; border:2px dashed #cbd5e1; }
+  #dp-overlay .dp-chip { display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, var(--dp) 12%, #fff); color:#0f172a; border:1px solid var(--dp); border-radius:999px; padding:2px 4px 2px 10px; font-weight:700; }
+  #dp-overlay .dp-chip button { border:none; background:var(--dp); color:#fff; border-radius:999px; font-size:11px; font-weight:800; padding:2px 9px; cursor:pointer; }
+  #dp-overlay .dp-zoom { margin-left:auto; display:inline-flex; gap:4px; }
+  #dp-overlay .dp-zoom button { border:1px solid #cbd5e1; background:#fff; border-radius:7px; padding:3px 10px; font-weight:800; cursor:pointer; }
+  #dp-overlay .dp-zoom button:hover { background:#f1f5f9; }
+  #dp-overlay .dp-wrap { flex:1; min-height:0; overflow:auto; padding:12px 12px 12px 90px; background:#f8fafc; }
+  #dp-overlay .dp-stage { position:relative; margin:0 auto; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  #dp-overlay #dp-cv { display:block; }
+  #dp-overlay #dp-layer { position:absolute; inset:0; }
+  #dp-overlay .dp-mk { position:absolute; border-radius:4px; box-sizing:border-box; cursor:pointer; transition:box-shadow .12s; }
+  #dp-overlay .dp-mk:hover { box-shadow:0 0 0 3px rgba(14,165,233,.35); }
+  #dp-overlay .dp-mk { background:rgba(55,65,81,.38); border:2px solid #4b5563; }
+  #dp-overlay .dp-mk.part { background:rgba(245,158,11,.26); border:2px solid #d97706; }
+  #dp-overlay .dp-mk.none { border:1.5px dashed rgba(148,163,184,.55); }
+  #dp-overlay .dp-mk.none.late { border:1.5px dashed #ef4444; background:rgba(239,68,68,.06); }
+  #dp-overlay .dp-mk i { position:absolute; top:-9px; right:-8px; font-style:normal; font-size:10px; font-weight:900; color:#fff; background:#d97706; border-radius:8px; padding:0 5px; line-height:16px; box-shadow:0 1px 3px rgba(0,0,0,.3); white-space:nowrap; }
+  #dp-overlay .dp-daybadge { position:absolute; width:62px; box-sizing:border-box; justify-content:space-between; display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 6px 0 4px; border-radius:9px; background:#0f172a; color:#fff; font-size:10.5px; font-weight:900; pointer-events:auto; box-shadow:0 1px 3px rgba(0,0,0,.3); font-variant-numeric:tabular-nums; }
+  #dp-overlay .dp-daybadge span { width:24px; height:6px; border-radius:3px; background:rgba(255,255,255,.25); overflow:hidden; position:relative; }
+  #dp-overlay .dp-daybadge span::after { content:''; position:absolute; left:0; top:0; bottom:0; width:var(--p); background:#4ade80; }
+  #dp-overlay .dp-daybadge.full { background:#16a34a; }
+  body.dp-open { overflow:hidden; }
   /* 工程別資料（ブレーキ図面など）：押しやすいよう他の図面ボタンと同じ高さ（30px）にそろえる */
   .pdoc-box { margin:8px 0 2px; display:flex; flex-direction:column; gap:6px; }
   .pdoc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
@@ -9280,7 +9371,7 @@ function renderFloors() {
   const grid = document.getElementById('floor-grid');
   if (!grid) return;
   grid.innerHTML = FLOORS.map(f => {
-    const metaText = f.name === '機械加工' ? 'パンタプレート在庫' : f.name === 'パンタ' ? 'パンタ予定表' : (f.equip.length ? (f.equip.length + ' 台の設備') : '設備未登録');
+    const metaText = f.name === '機械加工' ? 'パンタプレート在庫' : f.name === 'パンタ' ? 'パンタ予定表' : '部署の進捗・工程ごとの進捗';
     const activeCls = (_activeFloorCard === f.name) ? ' floor-card-active' : '';
     const bgImage = FLOOR_BG_IMAGES[f.name];
     const photoCls = bgImage ? ' floor-card-photo' : '';
@@ -9310,6 +9401,8 @@ function selectFloorCard(name) {
   // パンタ   → パンタ予定表（出荷日カレンダー）
   if (name === '機械加工') { openPantaPage(); return; }
   if (name === 'パンタ') { openPantaSchedule(); return; }
+  // それ以外の部署 → 部署の進捗ボード（週間予定のカレンダーに進捗を重ねて表示）
+  if (typeof DP_FLOORS !== 'undefined' && DP_FLOORS[name]) { openDeptProgress(name); return; }
   _activeFloorCard = (_activeFloorCard === name) ? null : name;
   renderFloors();
   if (_activeFloorCard) {
@@ -20727,7 +20820,7 @@ function startRealtime() {
     // postgres_changes イベント
     if (msg.event === 'postgres_changes' && msg.payload) {
       const tbl = msg.payload?.data?.table;
-      if (tbl === 'tw_done') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); }
+      if (tbl === 'tw_done') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); }
       else if (tbl) rtScheduleReload(tbl);
     }
     // phx_reply（join応答など）
@@ -25887,6 +25980,235 @@ async function ctDocsSave(ot, ctx = 'order') {
     btn.disabled = false; btn.textContent = '保存';
   }
 }
+
+// ==================== 進捗管理：部署ごとの進捗ボード（週間予定のカレンダー上に表示） ====================
+//   部署のボタン（パンタ・機械加工以外）→ その部署のメンバーが「製作完了」を押した記録（tw_done）を、
+//   週間予定PDFの品目ごとに色で重ねる。左に部署全体の進捗・工程（機械）ごとの進捗・日別の進捗。
+const DP_FLOORS = {
+  '1Fバフ': { dept: 'バフ', proc: '1階' }, '2Fバフ': { dept: 'バフ', proc: '2階' },
+  'レーザー': { dept: 'レーザー' }, 'タレパン': { dept: 'タレパン' }, 'ブレーキ': { dept: 'ブレーキ' },
+  '溶接': { dept: '溶接' }, '組立': { dept: '組立' },
+};
+const DP = { floor: '', members: [], rows: [], byKey: new Map(), hit: null, scale: 1, sel: '', groups: [], items: [], seq: 0 };
+function dpColor(f) { const c = DP_FLOORS[f]; return (typeof TWM_COLORS !== 'undefined' && TWM_COLORS[c ? c.dept : f]) || '#0ea5e9'; }
+const dpNormP = s => String(s || '').normalize('NFKC').replace(/\s|軸/g, '').toUpperCase();
+function dpEsc(t) { return String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function dpYmd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+async function openDeptProgress(floor) {
+  let ov = document.getElementById('dp-overlay');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'dp-overlay';
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('open') && !document.getElementById('twd-overlay')?.classList.contains('open')) dpClose(); });
+  }
+  DP.floor = floor; DP.sel = '';
+  const col = dpColor(floor);
+  ov.style.setProperty('--dp', col);
+  ov.innerHTML = `
+    <div class="dp-bar">
+      <div class="dp-ttl"><span class="dp-ic">${typeof floorIconSvg === 'function' ? floorIconSvg(floor) : ''}</span><div><b>${dpEsc(floor)} の進捗</b><small id="dp-range">週間予定の期間</small></div></div>
+      <div class="dp-tabs">${Object.keys(DP_FLOORS).map(f => `<button type="button" class="${f === floor ? 'on' : ''}" style="--c:${dpColor(f)}" onclick="openDeptProgress('${f}')">${dpEsc(f)}</button>`).join('')}</div>
+      <span class="dp-live" title="誰かが製作完了を押すと自動で更新されます">リアルタイム</span>
+      <button type="button" class="dp-x" onclick="dpClose()" title="閉じる（Esc）">×</button>
+    </div>
+    <div class="dp-body">
+      <aside class="dp-side" id="dp-side"><div class="dp-loading">読み込み中…</div></aside>
+      <section class="dp-main">
+        <div class="dp-main-h">
+          <span class="dp-legend"><i class="l-done"></i>製作完了</span>
+          <span id="dp-filter-note"></span>
+          <span class="dp-zoom"><button type="button" onclick="dpZoom(1/1.2)">－</button><button type="button" onclick="dpZoom(1.2)">＋</button><button type="button" onclick="dpZoom(0)">全体</button></span>
+        </div>
+        <div class="dp-wrap" id="dp-wrap"><div class="dp-stage" id="dp-stage"><canvas id="dp-cv"></canvas><div id="dp-layer"></div></div></div>
+      </section>
+    </div>`;
+  ov.classList.add('open');
+  document.body.classList.add('dp-open');
+  await dpLoad(true);
+}
+function dpClose() { document.getElementById('dp-overlay')?.classList.remove('open'); document.body.classList.remove('dp-open'); }
+
+async function dpLoad(rerender) {
+  const seq = ++DP.seq;
+  const cfg = DP_FLOORS[DP.floor] || { dept: DP.floor };
+  try {
+    let mem = await pnFetchAll(`loginuser?select=userid,loginname,process&department=eq.${encodeURIComponent(cfg.dept)}&order=id.asc`);
+    if (cfg.proc) mem = mem.filter(m => m.process === cfg.proc);
+    DP.members = mem;
+    DP.rows = mem.length ? await pnFetchAll(`tw_done?userid=in.(${mem.map(m => encodeURIComponent(m.userid)).join(',')})&select=unit_key,userid,done_at,product_name,ot&order=done_at.desc`) : [];
+  } catch (e) { if (seq === DP.seq) document.getElementById('dp-side').innerHTML = `<div class="dp-loading">読み込めませんでした：${dpEsc(e.message)}</div>`; return; }
+  if (seq !== DP.seq) return;
+  DP.byKey = new Map();
+  DP.rows.forEach(r => { if (!DP.byKey.has(r.unit_key)) DP.byKey.set(r.unit_key, []); DP.byKey.get(r.unit_key).push(r); });
+  if (rerender || !DP.hit) await dpRenderPdf();
+  if (seq !== DP.seq) return;
+  dpCompute(); dpDraw(); dpSide();
+}
+
+// 週間予定PDFを描いて、品目の位置を求める（TOPと同じ解析を使い、TOPの位置情報は元に戻す）
+async function dpRenderPdf(keepScale) {
+  if (!TOPWEEK.doc) {
+    try { await _topweekFetchVersion(); TOPWEEK.srcBytes = await _topweekFetchSourceBytes(); TOPWEEK.doc = await pdfjsLib.getDocument({ data: TOPWEEK.srcBytes.slice() }).promise; }
+    catch (e) { document.getElementById('dp-side').innerHTML = '<div class="dp-loading">週間予定を読み込めませんでした</div>'; return; }
+  }
+  const page = await TOPWEEK.doc.getPage(1);
+  const wrap = document.getElementById('dp-wrap'); if (!wrap) return;
+  const vp1 = page.getViewport({ scale: 1 });
+  if (!keepScale) DP.scale = Math.max(0.3, (wrap.clientWidth - 110) / vp1.width);
+  const vp = page.getViewport({ scale: DP.scale });
+  const dpr = window.devicePixelRatio || 1;
+  const cv = document.getElementById('dp-cv');
+  cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr);
+  cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
+  const st = document.getElementById('dp-stage'); st.style.width = vp.width + 'px'; st.style.height = vp.height + 'px';
+  const ctx = cv.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: DP.scale * dpr }), intent: 'print' }).promise;
+  const saved = { items: TWHIT.items, dates: TWHIT.dates, lines: TWHIT.lines, colX: TWHIT.colX, all: TWHIT.all };
+  try { await twHitBuild(page, vp, cv, dpr); DP.hit = { items: TWHIT.items, dates: TWHIT.dates, lines: TWHIT.lines, colX: TWHIT.colX, all: null }; }
+  finally { Object.assign(TWHIT, saved); }
+  const ks = DP.hit.dates.map(d => d.key).sort();
+  if (ks.length) {
+    try { await tsEnsureJyuchu(ks[0], ks[ks.length - 1]); } catch (e) {}
+    const f = k => { const [y, m, d] = k.split('-'); return `${+m}/${+d}`; };
+    const rg = document.getElementById('dp-range'); if (rg) rg.textContent = `週間予定 ${f(ks[0])} 〜 ${f(ks[ks.length - 1])}`;
+  }
+}
+// 品目ごとに、出荷予定の台（unit_key）を集める
+function dpCompute() {
+  const H = DP.hit; DP.items = []; if (!H || !H.items.length) return;
+  const saved = { items: TWHIT.items, dates: TWHIT.dates, lines: TWHIT.lines, colX: TWHIT.colX, all: TWHIT.all };
+  Object.assign(TWHIT, H);
+  try {
+    const its = H.items.filter(it => it.x > H.colX + 4);
+    const ys = [...new Set(its.map(it => Math.round(it.y + it.h / 2)))].sort((a, b) => a - b);
+    const maxX = Math.max(0, ...its.map(it => it.x + it.w));
+    const seen = new Set();
+    ys.forEach(y => {
+      for (let x = H.colX + 6; x < maxX; x += 3) {
+        const r = twItemAt(x, y); if (!r) continue;
+        const k = Math.round(r.y) + '@' + Math.round(r.x0); if (seen.has(k)) { x = Math.max(x, r.x1); continue; } seen.add(k);
+        x = Math.max(x, r.x1);
+        const d = twDateAt(r.y + r.h / 2); if (!d) continue;
+        const evs = twMatch(r.t, tsEventsOf(d)); if (!evs.length) continue;
+        DP.items.push({ r, d, evs, keys: [...new Set(evs.map(twUnitKey))] });
+      }
+    });
+  } finally { Object.assign(TWHIT, saved); }
+  // 工程（機械）のまとまり：設備の一覧の順 → メンバーの工程。工程が登録されていない部署はメンバーごと
+  const fl = (typeof FLOORS !== 'undefined' ? FLOORS : []).find(x => x.name === DP.floor);
+  const equip = (fl && fl.equip) || [];
+  const hasProc = DP.members.some(m => m.process) && !(DP_FLOORS[DP.floor] || {}).proc;
+  const groups = [];
+  if (hasProc) {
+    equip.forEach(e => groups.push({ name: e, members: [] }));
+    DP.members.forEach(m => {
+      let g = groups.find(x => dpNormP(x.name) === dpNormP(m.process || ''));
+      if (!g) { g = { name: m.process || '工程未登録', members: [] }; groups.push(g); }
+      g.members.push(m);
+    });
+  } else {
+    DP.members.forEach(m => groups.push({ name: m.loginname, members: [m], person: true }));
+  }
+  DP.groups = groups;
+}
+// 選択中（工程）で完了とみなす人
+function dpDoneBy(key) {
+  const rs = DP.byKey.get(key) || [];
+  if (!DP.sel) return rs;
+  const g = DP.groups.find(x => x.name === DP.sel); if (!g) return rs;
+  const ids = new Set(g.members.map(m => m.userid));
+  return rs.filter(r => ids.has(r.userid));
+}
+const dpName = id => DP.members.find(m => m.userid === id)?.loginname || id;
+function dpDraw() {
+  const layer = document.getElementById('dp-layer'); if (!layer || !DP.hit) return;
+  // 製作完了（1台でも）の品目をグレーアウトするだけ（TOPの自分の実績と同じ見た目）
+  let html = '';
+  DP.items.forEach((it, i) => {
+    const { r, keys } = it;
+    const done = keys.filter(k => dpDoneBy(k).length);
+    if (!done.length) return;
+    const ppl = [...new Set(done.flatMap(k => dpDoneBy(k).map(x => dpName(x.userid))))];
+    const tip = `${r.t}\n製作完了 ${done.length}/${keys.length}台（${ppl.join('・')}）`;
+    html += `<div class="dp-mk" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${dpEsc(tip)}" onclick="dpOpenItem(${i})"></div>`;
+  });
+  layer.innerHTML = html;
+  const note = document.getElementById('dp-filter-note');
+  if (note) note.innerHTML = DP.sel ? `<span class="dp-chip">工程：<b>${dpEsc(DP.sel)}</b> の完了だけ表示中<button type="button" onclick="dpSelect('')">すべて表示</button></span>` : '';
+}
+function dpByDay() {
+  const m = new Map();
+  DP.items.forEach(it => {
+    if (!m.has(it.d)) m.set(it.d, { keys: new Set(), doneKeys: new Set() });
+    const s = m.get(it.d);
+    it.keys.forEach(k => { s.keys.add(k); if (dpDoneBy(k).length) s.doneKeys.add(k); });
+  });
+  const out = new Map();
+  m.forEach((s, k) => out.set(k, { total: s.keys.size, done: s.doneKeys.size }));
+  return out;
+}
+function dpOpenItem(i) { const it = DP.items[i]; if (it && typeof twdOpen === 'function') twdOpen(it.d, it.evs, it.r.t); }
+function dpSelect(name) { DP.sel = DP.sel === name ? '' : name; dpDraw(); dpSide(); }
+async function dpZoom(f) {
+  const wrap = document.getElementById('dp-wrap'); if (!wrap || !TOPWEEK.doc) return;
+  if (f === 0) { await dpRenderPdf(false); } else { DP.scale = Math.max(0.3, Math.min(4, DP.scale * f)); await dpRenderPdf(true); }
+  dpCompute(); dpDraw();
+}
+function dpSide() {
+  const side = document.getElementById('dp-side'); if (!side) return;
+  const allKeys = new Set(), doneAll = new Set();
+  DP.items.forEach(it => it.keys.forEach(k => { allKeys.add(k); if ((DP.byKey.get(k) || []).length) doneAll.add(k); }));
+  const total = allKeys.size, done = doneAll.size, pct = total ? Math.round(done / total * 100) : 0;
+  const now = new Date(), today = dpYmd(now);
+  const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7)); const wk = dpYmd(mon);
+  const dayOf = r => dpYmd(new Date(r.done_at));
+  const cntUsers = (ids, f) => DP.rows.filter(r => ids.has(r.userid) && f(dayOf(r))).length;
+  const allIds = new Set(DP.members.map(m => m.userid));
+  // 工程ごと：この週間予定の台のうち、その工程の人が完了した台数
+  const gstat = DP.groups.map(g => {
+    const ids = new Set(g.members.map(m => m.userid));
+    const ks = [...allKeys].filter(k => (DP.byKey.get(k) || []).some(r => ids.has(r.userid)));
+    return { g, n: ks.length, today: cntUsers(ids, d => d === today), week: cntUsers(ids, d => d >= wk) };
+  });
+  const maxN = Math.max(1, ...gstat.map(x => x.n));
+  const R = 54, C = 2 * Math.PI * R;
+  const byDay = dpByDay();
+  const WD = '日月火水木金土';
+  // 最近の完了（リアルタイム）
+  const recent = DP.rows.slice(0, 8);
+  const hm = d => `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  side.innerHTML = `
+    <div class="dp-card dp-total">
+      <svg viewBox="0 0 140 140" class="dp-ring"><circle cx="70" cy="70" r="${R}" class="bg"/><circle cx="70" cy="70" r="${R}" class="fg" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
+      <div class="dp-ring-tx"><b>${pct}<small>%</small></b><span>部署の進捗</span></div>
+      <div class="dp-total-n"><b>${done}</b> / ${total} 台 完了<small>週間予定に載っている台のうち、${dpEsc(DP.floor)}の誰かが製作完了を押した台</small></div>
+      <div class="dp-kpi"><div><small>今日</small><b>${cntUsers(allIds, d => d === today)}<i>台</i></b></div><div><small>今週</small><b>${cntUsers(allIds, d => d >= wk)}<i>台</i></b></div><div><small>メンバー</small><b>${DP.members.length}<i>人</i></b></div></div>
+    </div>
+    <div class="dp-card">
+      <div class="dp-card-h">工程ごとの進捗<small>押すとカレンダーをその工程だけに</small></div>
+      ${gstat.length ? gstat.map(x => `
+        <div class="dp-proc${DP.sel === x.g.name ? ' on' : ''}${x.g.members.length ? '' : ' empty'}" onclick="dpSelect(decodeURIComponent('${encodeURIComponent(x.g.name)}'))">
+          <div class="dp-proc-h"><b>${dpEsc(x.g.name)}</b><span class="dp-proc-n">${x.n}<i>台</i></span></div>
+          <div class="dp-proc-bar"><span style="width:${x.n / maxN * 100}%"></span></div>
+          <div class="dp-proc-f"><span>${x.g.person ? '' : (x.g.members.length ? x.g.members.map(m => dpEsc(m.loginname)).join('・') : '担当者なし')}</span><span>今日 ${x.today}・今週 ${x.week}</span>
+          ${DP.floor === 'レーザー' && !x.g.person ? `<button type="button" class="dp-eq" onclick="event.stopPropagation();dpClose();openLaserMachinePage('${dpEsc(x.g.name)}')">設備ページ ›</button>` : ''}</div>
+        </div>`).join('') : '<div class="dp-none">メンバーが登録されていません</div>'}
+    </div>
+    <div class="dp-card">
+      <div class="dp-card-h">日別の進捗${DP.sel ? `<small>${dpEsc(DP.sel)}</small>` : ''}</div>
+      ${[...byDay.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, s]) => {
+        const dt = new Date(k + 'T00:00:00'), p = s.total ? Math.round(s.done / s.total * 100) : 0, wd = dt.getDay();
+        return `<div class="dp-day${k === today ? ' today' : ''}${k < today && p < 100 ? ' late' : ''}"><span class="d${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}">${dt.getMonth() + 1}/${dt.getDate()}<small>(${WD[wd]})</small></span><span class="b"><span style="width:${p}%"></span></span><span class="n">${s.done}/${s.total}</span></div>`;
+      }).join('') || '<div class="dp-none">週間予定の品目がありません</div>'}
+    </div>
+    <div class="dp-card">
+      <div class="dp-card-h">最近の完了<span class="dp-live-dot"></span></div>
+      ${recent.length ? recent.map(r => `<div class="dp-rec"><span class="who">${dpEsc(dpName(r.userid))}</span><span class="tx">${dpEsc(r.product_name || r.ot || '')}</span><span class="tm">${hm(new Date(r.done_at))}</span></div>`).join('') : '<div class="dp-none">まだありません</div>'}
+    </div>`;
+}
+// 製作完了が押されたら、開いているボードを更新
+function dpOnRealtime() { if (document.getElementById('dp-overlay')?.classList.contains('open')) { clearTimeout(DP._rt); DP._rt = setTimeout(() => dpLoad(false), 700); } }
 
 // ==================== 工程別資料（ブレーキ図面・set図面・展開図面・紙図面） ====================
 // テーブル process_docs：OT番号 × 工程（ブレーキの機械名）× 種類 ごとの資料URL。
