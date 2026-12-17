@@ -3605,6 +3605,32 @@
   .ct-doc-drawing { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
   .ct-doc-component { color:#b45309; background:#fffbeb; border-color:#fde68a; }
   .ct-doc-child_drawing { color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe; }
+  /* ===== 月間予定（TOP） ===== */
+  #page-top .tp-month { flex:1; min-height:0; overflow:auto; border:1px solid #e2e8f0; border-radius:10px; background:#fff; }
+  #page-top .ms-head { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:10px; padding:8px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+  #page-top .ms-tabs { display:flex; gap:4px; }
+  #page-top .ms-tabs button { border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:800; font-size:13px; border-radius:8px; padding:4px 12px; cursor:pointer; line-height:1.1; }
+  #page-top .ms-tabs button small { display:block; font-size:9.5px; font-weight:600; color:#94a3b8; }
+  #page-top .ms-tabs button.on { background:#0369a1; border-color:#0369a1; color:#fff; } #page-top .ms-tabs button.on small { color:#bae6fd; }
+  #page-top .ms-upd { margin-left:auto; font-size:11px; color:#94a3b8; }
+  #page-top .ms-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(560px, 1fr)); gap:10px; padding:10px; }
+  #page-top .ms-tbl { width:100%; border-collapse:collapse; table-layout:fixed; font-family:'MS Gothic','ＭＳ ゴシック',ui-monospace,monospace; font-size:13px; }
+  #page-top .ms-tbl col.c-d { width:46px; } #page-top .ms-tbl col.c-w { width:28px; } #page-top .ms-tbl col.c-m { width:64px; }
+  #page-top .ms-tbl th { position:sticky; top:48px; z-index:2; background:#ccffcc; border:1px solid #64748b; font-size:12.5px; padding:3px; }
+  #page-top .ms-tbl td { border:1px solid #94a3b8; padding:2px 4px; vertical-align:middle; }
+  #page-top .ms-tbl tr.first td { border-top:2px solid #334155; }
+  #page-top .ms-tbl td.d, #page-top .ms-tbl td.w { text-align:center; font-weight:700; background:#ffccff; }
+  #page-top .ms-tbl td.i { line-height:1.55; word-break:break-all; }
+  #page-top .ms-tbl td.m { font-size:11.5px; color:#dc2626; text-align:center; }
+  #page-top .ms-tbl tr.today td.d, #page-top .ms-tbl tr.today td.w { box-shadow:inset 0 0 0 3px #0369a1; }
+  #page-top .ms-tbl tr.today td.i { background:#f0f9ff; }
+  #page-top .ms-tbl tr.past td.i { background:#fafafa; }
+  #page-top .ms-it { border-radius:4px; padding:0 2px; cursor:pointer; }
+  #page-top .ms-it:hover { background:#e0f2fe; box-shadow:0 0 0 1px #7dd3fc; }
+  #page-top .ms-it.nm { cursor:default; } #page-top .ms-it.nm:hover { background:none; box-shadow:none; }
+  #page-top .ms-it.done { background:rgba(55,65,81,.38); box-shadow:0 0 0 2px #4b5563; }
+  #page-top .ms-it.done.other { background:rgba(124,58,237,.28); box-shadow:0 0 0 2px #6d28d9; }
+  #page-top .ms-wh { color:#cbd5e1; }
   /* ===== 進捗管理：部署の進捗ボード ===== */
   #dp-overlay { --dp:#0ea5e9; position:fixed; inset:0; z-index:4700; background:#eef2f6; display:none; flex-direction:column; }
   #dp-overlay.open { display:flex; }
@@ -3942,6 +3968,7 @@
   .btn-logout.hdr-imp:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
 </style>
     <!-- フルアクセス権限者のみ：どの画面からでも週間予定PDF・受注データを差し替え（TOP・パンタ予定表・出荷作業などすべてに反映） -->
+    <button class="btn-logout hdr-imp" id="hdrMonthImportBtn" style="display:none;margin-right:6px;" onclick="msImportOpen()" title="月間予定表（月間予定表2021.xlsx）を取り込みます。今月から先の月のシートを読み取り、全員のTOP画面の「月間予定」に反映">📅 月間予定インポート</button>
     <button class="btn-logout hdr-imp" id="hdrPdfImportBtn" style="display:none;margin-right:6px;" onclick="hdrImportPdf()" title="週間予定のPDFを新しいファイルに差し替えます（全員のTOP画面に反映）">📄 週間予定インポート</button>
     <button class="btn-logout hdr-imp" id="hdrJyuchuImportBtn" style="display:none;margin-right:6px;" onclick="hdrImportJyuchu()" title="受注データ.xlsm を取り込みます（TOP・パンタ予定表・出荷作業に加え、受注管理・進捗管理のシールNo・製番・出荷日も登録）">📥 受注データ取込</button>
     <input type="file" id="hdr-jyuchu-file" accept=".xlsm,.xlsx,.xls" style="display:none;" onchange="hdrJyuchuSelected(event)">
@@ -4083,7 +4110,7 @@
       </div>
       <section class="tp-card tp-week">
         <div class="tp-card-h tp-week-h">
-          <span class="tp-week-ttl">週間予定 <span id="tw-view-banner"></span><span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button></span></span>
+          <span class="tp-week-ttl">週間予定 <span id="tw-view-banner"></span><span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button><button type="button" id="tp-tab-month" onclick="tpTab('month')" title="月間予定表（今月から先の月）。品目を押すと明細を表示">月間予定</button></span></span>
           <div id="ts-tools" style="display:none;align-items:center;gap:6px;">
             <button class="topweek-btn" onclick="tsShift(-7)">◀ 前週</button>
             <button class="topweek-btn" onclick="tsShift(0)">今週</button>
@@ -4106,6 +4133,7 @@
         </div>
         <div class="ts-wrap" id="ts-wrap" style="display:none;"><div class="ts-empty">読み込み中…</div></div>
         <div class="tp-parts" id="tp-parts" style="display:none;"></div>
+        <div class="tp-month" id="tp-month" style="display:none;"></div>
         <div class="top-pdf-wrap" id="topweek-wrap">
           <div id="topweek-stage" style="position:relative;display:inline-block;">
             <canvas id="topweek-cv" style="display:block;"></canvas>
@@ -9911,13 +9939,6 @@ function psIndexPdByOt(pds) {
   });
   multi.forEach(([ots, p]) => ots.forEach(o => _psPdByOt.set(o, p)));
 }
-// 受注行 → 製品マスタ。客先図番がセット品（OT番号が「OT-106381-1,106382」のように複数）の場合は
-// 受注データがX軸・Y軸の行に分かれていても1行にまとめられるため、OT番号ではなくセット品の部品構成を使う
-function psPickPd(r, byDrawing) {
-  const isSet = byDrawing && /[,、，\/]/.test(String(byDrawing.ot_number || ''));
-  if (isSet) return byDrawing;
-  return _psPdByOt.get((r.ot_number || '').trim()) || byDrawing || null;
-}
 function psYmd(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function psMonday(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 
@@ -10232,7 +10253,7 @@ function psRender(rows, from, to) {
     if (!dm.has(c)) dm.set(c, { p: new Map(), pend: new Map(), n: 0, po: new Map() });
     const g = dm.get(c); g.n++;
     const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
-    const pd = psPickPd(r, _pnPdByDrawing.get((r.drawing_no || '').trim()));
+    const pd = _psPdByOt.get((r.ot_number || '').trim()) || _pnPdByDrawing.get((r.drawing_no || '').trim());
     const ps = pd ? (pd.parts || []).filter(x => x && x.cat === 'P' && x.no) : [];
     if (ps.length) ps.forEach(x => {
       const n = (Number(x.qty) || 0) * units; g.p.set(x.no, (g.p.get(x.no) || 0) + n); total += n;
@@ -10499,7 +10520,7 @@ async function psPlanRows(from, to) {
   _psPlanCache = { key, at: Date.now(), rows };
   return rows;
 }
-function psProductOf(r) { return psPickPd(r, _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null)); }
+function psProductOf(r) { return _psPdByOt.get((r.ot_number || '').trim()) || _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null); }
 
 async function ppLoadSchedule(pno, pop, el) {
   const box = pop.querySelector('#pp-sched');
@@ -15279,7 +15300,7 @@ function applyAccessRestriction() {
   else permUpdateMode(cur);
   const uaBtn = document.getElementById('userAdminBtn');
   if (uaBtn) uaBtn.style.display = permIsAdmin() ? '' : 'none';
-  ['hdrPdfImportBtn', 'hdrJyuchuImportBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = hdrCanImport() ? '' : 'none'; });
+  ['hdrMonthImportBtn', 'hdrPdfImportBtn', 'hdrJyuchuImportBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = hdrCanImport() ? '' : 'none'; });
 }
 // ヘッダーの「週間予定インポート」「受注データ取込」：フルアクセス権限のある人のみ
 function hdrCanImport() { return !!(currentUser && permIsAdmin()); }
@@ -19799,6 +19820,7 @@ function twAllItems() {
 }
 // ===== パーツのみ：週間予定のどの品目にも当たらない「パーツのみ」の受注 =====
 function tpPartsShow(on) {
+  if (on) msShow(false);
   const pv = document.getElementById('tp-parts'), pw = document.getElementById('topweek-wrap');
   if (pv) pv.style.display = on ? 'block' : 'none';
   if (pw) pw.style.display = on ? 'none' : 'block';
@@ -19808,6 +19830,13 @@ function tpPartsShow(on) {
 }
 // 週間予定の見出しタブ：週間予定（PDF）／パーツのみ
 function tpTab(v) {
+  // 月間予定
+  if (v === 'month') { msShow(true); msRender(); return; }
+  if (document.getElementById('tp-month')?.style.display === 'block') {
+    msShow(false);
+    if (v === 'week') { tpPartsShow(false); topweekDefault(); return; }
+    document.getElementById('tp-parts').style.display = 'none';
+  }
   const shown = document.getElementById('tp-parts')?.style.display === 'block';
   if ((v === 'parts') !== shown) tpPartsToggle();
 }
@@ -25988,6 +26017,256 @@ async function ctDocsSave(ot, ctx = 'order') {
   }
 }
 
+// ==================== 月間予定（月間予定表2021.xlsx の月シートを週間予定と同じように表示） ====================
+//   取り込み：ヘッダー「月間予定インポート」でExcelを選ぶ → 今月以降の月シートを読み取り（色・結合も）
+//            → SUPABASE の monthly_schedule テーブルに月ごとに保存（全員の画面に反映）
+//   表示：TOPの「月間予定」タブ。左右2列（OKK & その他／出石）。品目を押すと明細、製作完了はグレーアウト
+const MS = { months: [], idx: 0, loaded: false };
+function msXmlOf(cfb, path) {
+  const i = cfb.FullPaths.findIndex(p => p.endsWith('/' + path));
+  if (i < 0) return '';
+  const c = cfb.FileIndex[i].content;
+  return new TextDecoder('utf-8').decode(c instanceof Uint8Array ? c : new Uint8Array(c));
+}
+function msUnesc(s) { return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&'); }
+function msColRow(a) { const m = a.match(/^([A-Z]+)(\d+)$/); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return [c, +m[2]]; }
+// Excel の色（rgb / theme / indexed）→ #rrggbb。黒・既定色は '' を返す
+function msColor(xml, theme) {
+  if (!xml) return '';
+  let m = xml.match(/rgb="([0-9A-Fa-f]{8})"/);
+  let hex = m ? m[1].slice(2) : '';
+  if (!hex) { m = xml.match(/theme="(\d+)"/); if (m) hex = theme[+m[1]] || ''; }
+  if (!hex) { m = xml.match(/indexed="(\d+)"/); const IDX = { 2: 'FF0000', 3: '00FF00', 4: '0000FF', 5: 'FFFF00', 6: 'FF00FF', 7: '00FFFF', 10: 'FF0000', 12: '0000FF', 13: 'FFFF00', 14: 'FF00FF' }; if (m) hex = IDX[+m[1]] || ''; }
+  hex = hex.toUpperCase();
+  return !hex || hex === '000000' ? '' : '#' + hex;
+}
+function msParseWorkbook(buf) {
+  const cfb = XLSX.CFB.read(new Uint8Array(buf), { type: 'array' });
+  const wbx = msXmlOf(cfb, 'xl/workbook.xml'), rels = msXmlOf(cfb, 'xl/_rels/workbook.xml.rels');
+  // テーマ色：0=背景1(白) 1=文字1(黒) 2=背景2 3=文字2 4〜9=アクセント
+  const th = msXmlOf(cfb, 'xl/theme/theme1.xml');
+  const sc = n => { const m = th.match(new RegExp(`<a:${n}>[\\s\\S]*?(?:srgbClr val="([0-9A-Fa-f]{6})"|lastClr="([0-9A-Fa-f]{6})")`)); return m ? (m[1] || m[2]) : ''; };
+  const theme = ['FFFFFF', '000000', sc('lt2'), sc('dk2'), sc('accent1'), sc('accent2'), sc('accent3'), sc('accent4'), sc('accent5'), sc('accent6')];
+  // 共有文字列（部分的な色＝リッチテキストも）
+  const ssx = msXmlOf(cfb, 'xl/sharedStrings.xml');
+  const sst = [...ssx.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => {
+    const body = m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, '');
+    const runs = [...body.matchAll(/<r>([\s\S]*?)<\/r>/g)];
+    if (!runs.length) { const t = [...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => msUnesc(x[1])).join(''); return [{ t, c: null }]; }
+    return runs.map(r => { const rp = (r[1].match(/<rPr>([\s\S]*?)<\/rPr>/) || [])[1] || ''; const cm = rp.match(/<color [^>]*\/>/); return { t: [...r[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => msUnesc(x[1])).join(''), c: cm ? msColor(cm[0], theme) : null }; });
+  });
+  // 書式（文字色・塗りつぶし）
+  const stx = msXmlOf(cfb, 'xl/styles.xml');
+  const sec = tag => (stx.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)) || [])[1] || '';
+  const fonts = [...sec('fonts').matchAll(/<font>([\s\S]*?)<\/font>|<font\/>/g)].map(m => { const cm = (m[1] || '').match(/<color [^>]*\/>/); return { c: cm ? msColor(cm[0], theme) : '', b: /<b\/>|<b val="1"\/>/.test(m[1] || '') }; });
+  const fills = [...sec('fills').matchAll(/<fill>([\s\S]*?)<\/fill>/g)].map(m => /patternType="solid"/.test(m[1]) ? msColor((m[1].match(/<fgColor [^>]*\/>/) || [''])[0], theme) : '');
+  const xfs = [...sec('cellXfs').matchAll(/<xf ([^>]*?)(?:\/>|>)/g)].map(m => ({ font: +((m[1].match(/fontId="(\d+)"/) || [])[1] || 0), fill: +((m[1].match(/fillId="(\d+)"/) || [])[1] || 0) }));
+  const sheets = [...wbx.matchAll(/<sheet [^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"/g)].map(m => ({ name: msUnesc(m[1]), rid: m[2] }));
+  const now = new Date(), curYm = now.getFullYear() * 12 + now.getMonth();
+  const out = [];
+  sheets.forEach(sh => {
+    const nm = sh.name.normalize('NFKC').match(/(20\d{2})\D{0,3}?(\d{1,2})\s*月/); if (!nm) return;
+    const Y = +nm[1], M = +nm[2]; if (Y * 12 + M - 1 < curYm) return;    // 今月から先だけ
+    const tg = (rels.match(new RegExp(`<Relationship [^>]*Id="${sh.rid}"[^>]*Target="([^"]+)"`)) || rels.match(new RegExp(`<Relationship [^>]*Target="([^"]+)"[^>]*Id="${sh.rid}"`)) || [])[1];
+    if (!tg) return;
+    const sx = msXmlOf(cfb, tg.replace(/^\/?(xl\/)?/, 'xl/'));
+    const cells = {};
+    for (const m of sx.matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const at = m[2], body = m[3] || '';
+      const s = +((at.match(/ s="(\d+)"/) || [])[1] || 0), t = (at.match(/ t="(\w+)"/) || [])[1] || '';
+      const v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+      const xf = xfs[s] || { font: 0, fill: 0 }, font = fonts[xf.font] || {};
+      let runs = null, val = null;
+      if (t === 's' && v != null) runs = sst[+v] || [];
+      else if (t === 'inlineStr') runs = [{ t: [...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => msUnesc(x[1])).join(''), c: null }];
+      else if (t === 'str' && v != null) runs = [{ t: msUnesc(v), c: null }];
+      else if (v != null) val = +v;
+      if (runs) runs = runs.map(r => ({ t: r.t, c: r.c == null ? font.c : r.c }));
+      cells[m[1]] = { runs, val, fill: fills[xf.fill] || '', color: font.c, bold: font.b };
+    }
+    const merges = [...sx.matchAll(/<mergeCell ref="([A-Z]+\d+):([A-Z]+\d+)"/g)].map(m => [msColRow(m[1]), msColRow(m[2])]);
+    const text = c => c && c.runs ? c.runs.map(r => r.t).join('') : '';
+    const addr = (c, r) => { let s = '', n = c; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s + r; };
+    // 見出し行（「MEMO」がある行）から左右のまとまりを決める：品目列＝MEMOの左、日付＝その2つ左、曜日＝1つ左
+    let hdrRow = 0, blocks = [];
+    for (let r = 1; r <= 6 && !blocks.length; r++) {
+      for (let c = 1; c <= 30; c++) {
+        if (/MEMO/i.test(text(cells[addr(c, r)]))) {
+          const tc = c - 1; blocks.push({ title: text(cells[addr(tc, r)]).trim() || (blocks.length ? '出石' : 'OKK & その他'), dateCol: tc - 2, wdCol: tc - 1, itemCol: tc, memoCol: c });
+          hdrRow = r;
+        }
+      }
+    }
+    if (!blocks.length) return;
+    const maxRow = Math.max(...Object.keys(cells).map(a => msColRow(a)[1]));
+    const span = (c, r) => { const g = merges.find(([a, b]) => a[0] <= c && c <= b[0] && a[1] <= r && r <= b[1]); return g ? g[1][1] - r + 1 : 1; };
+    const outBlocks = blocks.map(b => {
+      const days = [];
+      for (let r = hdrRow + 1; r <= maxRow; r++) {
+        const dc = cells[addr(b.dateCol, r)];
+        if (!dc || dc.val == null || dc.val < 30000) continue;
+        const dt = new Date(Math.round((dc.val - 25569) * 86400000));
+        const mm = dt.getUTCMonth() + 1, dd = dt.getUTCDate();
+        const y = mm < M - 6 ? Y + 1 : mm > M + 6 ? Y - 1 : Y;      // 年はシート名から（セルの年は古いことがある）
+        const key = `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+        const n = Math.max(span(b.dateCol, r), 1);
+        // 次の日付の行まで（結合が無い日もあるため）
+        let end = r + n - 1;
+        for (let r2 = r + n; r2 <= maxRow; r2++) { const d2 = cells[addr(b.dateCol, r2)]; if (d2 && d2.val != null && d2.val >= 30000) break; if (r2 > r + n - 1 && !text(cells[addr(b.itemCol, r2)]).trim() && !text(cells[addr(b.memoCol, r2)]).trim()) break; end = r2; }
+        const lines = [];
+        for (let r2 = r; r2 <= end; r2++) {
+          const ic = cells[addr(b.itemCol, r2)];
+          lines.push({ runs: ic && ic.runs ? ic.runs.filter(x => x.t) : [], memo: text(cells[addr(b.memoCol, r2)]).trim() });
+        }
+        days.push({ date: key, wd: text(cells[addr(b.wdCol, r)]).trim(), fill: dc.fill || '', lines });
+        r = end;
+      }
+      return { title: b.title, days };
+    });
+    out.push({ ym: `${Y}-${String(M).padStart(2, '0')}`, sheet: sh.name, blocks: outBlocks });
+  });
+  return out.sort((a, b) => a.ym < b.ym ? -1 : 1);
+}
+
+// ---- 取り込み（ヘッダー「月間予定インポート」） ----
+function msImportOpen() {
+  if (!hdrCanImport()) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xlsm';
+  inp.onchange = () => inp.files[0] && msImport(inp.files[0]);
+  inp.click();
+}
+async function msImport(file) {
+  try {
+    const months = msParseWorkbook(await file.arrayBuffer());
+    if (!months.length) { alert('今月から先の月のシート（例「2026\'12月」）が見つかりませんでした'); return; }
+    if (!confirm(`月間予定を取り込みます。\n\n${months.map(m => `　${m.sheet}`).join('\n')}\n\n同じ月がすでにあれば置き換えます。よろしいですか？`)) return;
+    const body = months.map(m => ({ ym: m.ym, sheet: m.sheet, data: { blocks: m.blocks }, updated_at: new Date().toISOString(), updated_by: currentUser?.loginname || null }));
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/monthly_schedule?on_conflict=ym`, { method: 'POST', headers: { ...sbHeaders(), 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + await r.text());
+    MS.loaded = false;
+    if (typeof puToast === 'function') puToast(`月間予定を取り込みました（${months.length}か月分）`, '#7c3aed');
+    if (document.getElementById('tp-month')?.style.display === 'block') msRender(true);
+    else tpTab('month');
+  } catch (e) { alert('月間予定の取り込みに失敗しました：' + e.message); }
+}
+
+// ---- 表示（TOPの「月間予定」タブ） ----
+function msShow(on) {
+  const mv = document.getElementById('tp-month'); if (!mv) return;
+  mv.style.display = on ? 'block' : 'none';
+  if (on) {
+    const pv = document.getElementById('tp-parts'), pw = document.getElementById('topweek-wrap');
+    if (pv) pv.style.display = 'none'; if (pw) pw.style.display = 'none';
+    const z = document.getElementById('tp-zoom-tools'); if (z) z.style.display = 'none';
+  }
+  document.getElementById('tp-tab-month')?.classList.toggle('on', !!on);
+  if (on) { document.getElementById('ts-tab-pdf')?.classList.remove('on'); document.getElementById('tp-tab-parts')?.classList.remove('on'); }
+}
+async function msLoad(force) {
+  if (MS.loaded && !force) return;
+  const d = new Date(), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const rows = await pnFetchAll(`monthly_schedule?ym=gte.${ym}&select=ym,sheet,data,updated_at,updated_by&order=ym.asc`);
+  MS.months = rows; MS.loaded = true;
+  if (MS.idx >= rows.length) MS.idx = 0;
+}
+// 1行の文字を品目ごとに区切る（週間予定PDFと同じ考え方：「台・SET・本・)」の後ろの空白＋機種名で区切る、連続空白でも区切る）
+function msSplitItems(text) {
+  const marked = text.replace(/(台|SET|本|\)|一連)( +)(?=(旧)?[A-Za-z0-9ｦ-ﾟ][A-Za-z0-9\-\/ｦ-ﾟ]*)(?![XYZWUB][A-C]?\d*(台|SET|本|軸|[前後左右上下]))/g, (m, a, sp) => a + '\u0001'.repeat(sp.length))
+    .replace(/(\s{2,}|\u3000+)/g, m => '\u0001'.repeat(m.length));
+  const out = []; let st = -1;
+  for (let i = 0; i <= marked.length; i++) {
+    const sep = i === marked.length || marked[i] === '\u0001';
+    if (!sep && st < 0) st = i;
+    if (sep && st >= 0) { const t = text.slice(st, i); if (t.trim()) out.push({ a: st, b: i, t: t.trim() }); st = -1; }
+  }
+  return out;
+}
+function msEsc(t) { return String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+// 文字の色つき断片（runs）から [a,b) の範囲を HTML にする
+function msRunsHtml(runs, a, b) {
+  let pos = 0, h = '';
+  runs.forEach(r => {
+    const s = Math.max(a, pos), e = Math.min(b, pos + r.t.length);
+    if (e > s) {
+      const t = msEsc(r.t.slice(s - pos, e - pos)), c = (r.c || '').toUpperCase();
+      h += c === '#FFFFFF' ? `<span class="ms-wh">${t}</span>` : c ? `<span style="color:${c}">${t}</span>` : t;
+    }
+    pos += r.t.length;
+  });
+  return h;
+}
+async function msRender(force) {
+  const box = document.getElementById('tp-month'); if (!box) return;
+  if (!MS.loaded || force) box.innerHTML = '<div class="ts-empty">読み込み中…</div>';
+  try { await msLoad(force); } catch (e) { box.innerHTML = `<div class="ts-empty">読み込めませんでした：${msEsc(e.message)}</div>`; return; }
+  if (!MS.months.length) {
+    box.innerHTML = `<div class="ts-empty">月間予定がまだ取り込まれていません${hdrCanImport() ? '<br><small>ヘッダーの「📅 月間予定インポート」から 月間予定表2021.xlsx を選んでください</small>' : ''}</div>`;
+    return;
+  }
+  const m = MS.months[MS.idx], blocks = (m.data && m.data.blocks) || [];
+  const allDates = blocks.flatMap(b => b.days.map(d => d.date)).sort();
+  if (allDates.length) { try { await tsEnsureJyuchu(allDates[0], allDates[allDates.length - 1]); } catch (e) {} }
+  const today = psYmd(new Date());
+  const upd = m.updated_at ? new Date(m.updated_at) : null;
+  MS.items = [];
+  const blockHtml = b => {
+    let h = `<table class="ms-tbl"><colgroup><col class="c-d"><col class="c-w"><col><col class="c-m"></colgroup><thead><tr><th>日付</th><th>曜</th><th>${msEsc(b.title)}</th><th>MEMO</th></tr></thead><tbody>`;
+    b.days.forEach(d => {
+      const n = Math.max(1, d.lines.length);
+      const [, mo, da] = d.date.split('-');
+      const fill = (d.fill || '').toUpperCase();
+      const red = fill === '#FF0000';
+      const cls = (d.date === today ? ' today' : d.date < today ? ' past' : '') + (red ? ' off' : '');
+      const evs0 = tsEventsOf(d.date);
+      d.lines.forEach((ln, li) => {
+        const txt = ln.runs.map(r => r.t).join('');
+        let body = '', pos = 0;
+        msSplitItems(txt).forEach(it => {
+          body += msEsc(txt.slice(pos, it.a)).replace(/ /g, '&nbsp;');
+          const evs = red ? [] : twMatch(it.t, evs0);
+          const inner = msRunsHtml(ln.runs, it.a, it.b);
+          if (evs.length) {
+            const i = MS.items.length;
+            MS.items.push({ date: d.date, evs, t: it.t, keys: [...new Set(evs.map(twUnitKey))] });
+            body += `<span class="ms-it" data-i="${i}" onclick="msOpen(${i})" title="${msEsc(it.t)}（${evs.length}件）">${inner}</span>`;
+          } else body += `<span class="ms-it nm" title="受注データが見つかりません">${inner}</span>`;
+          pos = it.b;
+        });
+        body += msEsc(txt.slice(pos));
+        h += `<tr class="${cls}${li === 0 ? ' first' : ''}">`
+          + (li === 0 ? `<td class="d" rowspan="${n}" style="${fill && fill !== '#FFCCFF' ? `background:${fill};` : ''}${red ? 'color:#fff;' : ''}">${+mo}/${+da}</td><td class="w" rowspan="${n}" style="${fill && fill !== '#FFCCFF' ? `background:${fill};` : ''}${red ? 'color:#fff;' : ''}">${msEsc(d.wd)}</td>` : '')
+          + `<td class="i">${body || '&nbsp;'}</td><td class="m">${msEsc(ln.memo)}</td></tr>`;
+      });
+      if (!d.lines.length) h += `<tr class="${cls} first"><td class="d">${+mo}/${+da}</td><td class="w">${msEsc(d.wd)}</td><td class="i">&nbsp;</td><td class="m"></td></tr>`;
+    });
+    return h + '</tbody></table>';
+  };
+  box.innerHTML = `
+    <div class="ms-head">
+      <div class="ms-tabs">${MS.months.map((x, i) => { const [y, mo] = x.ym.split('-'); return `<button type="button" class="${i === MS.idx ? 'on' : ''}" onclick="MS.idx=${i};msRender()">${+mo}月<small>${y}</small></button>`; }).join('')}</div>
+      <span class="ms-upd">${upd ? `取込 ${upd.getMonth() + 1}/${upd.getDate()} ${String(upd.getHours()).padStart(2, '0')}:${String(upd.getMinutes()).padStart(2, '0')}${m.updated_by ? '（' + msEsc(m.updated_by) + '）' : ''}` : ''}　品目を押すと明細を表示</span>
+    </div>
+    <div class="ms-grid">${blocks.map(b => `<div class="ms-blk">${blockHtml(b)}</div>`).join('')}</div>`;
+  msMarkDone();
+  // 今日の行が見えるように（ページ全体は動かさず、月間予定の枠の中だけスクロール）
+  const tr = box.querySelector('tr.today');
+  if (tr) { const top = tr.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; box.scrollTop = Math.max(0, top - box.clientHeight / 3); }
+}
+function msOpen(i) { const it = MS.items[i]; if (it && typeof twdOpen === 'function') twdOpen(it.date, it.evs, it.t); }
+// 製作完了のグレーアウト（自分＝TWDONE、他の人・部署を表示中＝TWVIEW。TOPの週間予定と同じ）
+function msMarkDone() {
+  const box = document.getElementById('tp-month'); if (!box || box.style.display !== 'block' || !MS.items) return;
+  const tv = (typeof TPW !== 'undefined' && TPW.views[TPW.idx]) || null;
+  const other = !!(tv && tv.key !== 'me' && typeof TWVIEW !== 'undefined' && TWVIEW.key === tv.key);
+  const set = other ? TWVIEW.set : TWDONE.set;
+  box.querySelectorAll('.ms-it[data-i]').forEach(el => {
+    const it = MS.items[+el.dataset.i]; if (!it) return;
+    const n = it.keys.filter(k => set.has(k)).length;
+    el.classList.toggle('done', n > 0); el.classList.toggle('other', other && n > 0);
+    if (n) el.title = `${it.t}：製作完了 ${n}/${it.keys.length}台`;
+  });
+}
+
 // ==================== 進捗管理：部署ごとの進捗ボード（週間予定のカレンダー上に表示） ====================
 //   部署のボタン（パンタ・機械加工以外）→ その部署のメンバーが「製作完了」を押した記録（tw_done）を、
 //   週間予定PDFの品目ごとに色で重ねる。左に部署全体の進捗・工程（機械）ごとの進捗・日別の進捗。
@@ -27473,6 +27752,7 @@ async function tpMyWorkRender(force) {
 // 週間予定PDFの上に、自分が製作完了にした品目の印（緑の枠＋✓、途中なら「2/4」）を重ねる
 let _twDoneSeq = 0;
 async function twDoneDraw() {
+  if (typeof msMarkDone === 'function') msMarkDone();   // 月間予定のグレーアウトも合わせる
   const st = document.getElementById('topweek-stage'); if (!st || !TWHIT.items.length) return;
   const seq = ++_twDoneSeq;
   await twDoneLoad();
