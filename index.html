@@ -1085,6 +1085,12 @@
   .twd-unit.done { border-color:#9ca3af !important; background:#f3f4f6 !important; }
   #tw-done-layer { position:absolute; inset:0; pointer-events:none; z-index:3; }
   .tw-done-mark { position:absolute; border:2px solid #4b5563; border-radius:4px; background:rgba(55,65,81,.38); box-sizing:border-box; }
+  /* 他の人・部署の実績を表示中：紫（自分＝灰色と一目で区別） */
+  .tw-done-mark.other { border-color:#6d28d9; background:rgba(124,58,237,.28); }
+  .tw-done-mark.other i { background:#6d28d9; white-space:nowrap; font-size:10.5px; }
+  .tw-view-banner { display:inline-flex; align-items:center; gap:6px; margin-left:10px; padding:3px 4px 3px 10px; border-radius:999px; background:#6d28d9; color:#fff; font-size:12px; font-weight:800; box-shadow:0 2px 8px rgba(109,40,217,.3); }
+  .tw-view-banner button { border:none; background:#fff; color:#6d28d9; font-size:11px; font-weight:800; border-radius:999px; padding:3px 10px; cursor:pointer; }
+  .tw-view-banner button:hover { background:#ede9fe; }
   .tw-done-mark i { position:absolute; top:-9px; right:-9px; min-width:18px; height:18px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#374151; color:#fff; font-style:normal; font-size:11px; font-weight:900; line-height:18px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.3); }
   #tw-hl { position:absolute; display:none; pointer-events:none; z-index:3; border-radius:3px; background:rgba(56,189,248,.18); box-shadow:0 0 0 1.5px #0ea5e9; }
   #tw-pop { position:fixed; z-index:5000; width:420px; max-height:60vh; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 12px 32px rgba(15,23,42,.22); padding:10px 12px; font-size:12px; }
@@ -1150,6 +1156,31 @@
   #page-top .tp-left .tp-list { gap:3px; }
   #page-top .tp-mywork { flex:1 1 auto; min-height:140px; display:flex; flex-direction:column; overflow:hidden; padding-bottom:10px; }
   #page-top .tp-mywork .tp-card-h { margin-bottom:8px; }
+  #page-top #tpw-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #page-top .tpw-nav { flex:0 0 auto; margin-left:auto; display:inline-flex; gap:4px; }
+  #page-top .tpw-ar { border:1px solid #cbd5e1; background:#fff; color:#334155; width:28px; height:26px; border-radius:8px; cursor:pointer; font-size:17px; font-weight:900; line-height:1; padding:0 0 2px; }
+  #page-top .tpw-ar:hover { background:#e0f2fe; border-color:#7dd3fc; color:#0369a1; }
+  #page-top .tpw-nav + .tp-fold-ic { margin-left:6px; }
+  #page-top .tp-card.folded .tpw-nav, #page-top .tp-card.folded .tpw-who { display:none; }
+  #page-top .tpw-who { display:flex; align-items:center; gap:6px; margin:-2px 0 8px; font-size:11px; color:#64748b; white-space:nowrap; }
+  #page-top .tpw-who:empty { display:none; }
+  #page-top .tpw-who .dots { display:inline-flex; gap:3px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; max-width:60%; }
+  #page-top .tpw-who .dots i { width:6px; height:6px; border-radius:50%; background:#cbd5e1; cursor:pointer; }
+  #page-top .tpw-who .dots i.on { background:#374151; }
+  #page-top .tpw-who .live { display:inline-flex; align-items:center; gap:4px; color:#16a34a; font-weight:700; }
+  #page-top .tpw-who .live::before { content:''; width:7px; height:7px; border-radius:50%; background:#22c55e; animation:tpwPulse 1.6s infinite; }
+  @keyframes tpwPulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)} 70%{box-shadow:0 0 0 6px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+  /* 他の人・部署の実績を表示中は紫（自分＝濃い灰色） */
+  #page-top .tp-mywork.other { border-color:#c4b5fd; box-shadow:0 0 0 2px rgba(124,58,237,.18); }
+  #page-top .tp-mywork.other .tp-card-h::before, #page-top .tp-mywork.other .tp-card-h > span:first-child::before { background:#7c3aed !important; }
+  #page-top .tp-mywork.other #tpw-title { color:#5b21b6; }
+  #page-top .tp-mywork.other .tpw-stats div.hl { background:#6d28d9; border-color:#6d28d9; }
+  #page-top .tp-mywork.other .tpw-grp.today { border-color:#6d28d9; }
+  #page-top .tp-mywork.other .tpw-grp.today .tpw-day { background:#6d28d9; }
+  #page-top .tp-mywork.other .tpw-who .dots i.on { background:#6d28d9; }
+  #page-top .tpw-it .who { flex:0 0 auto; font-size:10.5px; font-weight:800; color:#fff; background:#64748b; border-radius:6px; padding:1px 6px; }
+  #page-top .tpw-it .who.me { background:#0369a1; }
+  #page-top .tpw-it .tm { flex:0 0 auto; font-size:10.5px; color:#94a3b8; font-variant-numeric:tabular-nums; }
   #page-top .tpw-rl { margin-left:auto; border:none; background:#f1f5f9; color:#475569; width:24px; height:24px; border-radius:50%; cursor:pointer; font-size:13px; }
   #page-top .tpw-rl:hover { background:#e0f2fe; color:#0369a1; }
   #page-top .tpw-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
@@ -3953,14 +3984,15 @@
         </div>
       </aside>
       <aside class="tp-card tp-mywork" id="tp-mywork">
-        <div class="tp-card-h tp-fold-h" onclick="tpFold('tp-mywork')" title="クリックで折りたたむ／開く"><span>自分の製作実績</span><button type="button" class="tpw-rl" onclick="event.stopPropagation();tpMyWorkRender(true)" title="最新にする">↻</button><i class="tp-fold-ic"></i></div>
+        <div class="tp-card-h tp-fold-h" onclick="tpFold('tp-mywork')" title="クリックで折りたたむ／開く"><span id="tpw-title">自分の製作実績</span><span class="tpw-nav" onclick="event.stopPropagation()"><button type="button" class="tpw-ar" onclick="tpwStep(-1)" title="前へ">‹</button><button type="button" class="tpw-ar" onclick="tpwStep(1)" title="次へ（同じ部署の製作実績）">›</button></span><i class="tp-fold-ic"></i></div>
+        <div class="tpw-who" id="tpw-who"></div>
         <div class="tpw-stats" id="tpw-stats"></div>
         <div class="tpw-list" id="tpw-list"><div class="tpw-none">読み込み中…</div></div>
       </aside>
       </div>
       <section class="tp-card tp-week">
         <div class="tp-card-h tp-week-h">
-          <span class="tp-week-ttl">週間予定 <span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button></span></span>
+          <span class="tp-week-ttl">週間予定 <span id="tw-view-banner"></span><span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button></span></span>
           <div id="ts-tools" style="display:none;align-items:center;gap:6px;">
             <button class="topweek-btn" onclick="tsShift(-7)">◀ 前週</button>
             <button class="topweek-btn" onclick="tsShift(0)">今週</button>
@@ -20695,7 +20727,8 @@ function startRealtime() {
     // postgres_changes イベント
     if (msg.event === 'postgres_changes' && msg.payload) {
       const tbl = msg.payload?.data?.table;
-      if (tbl) rtScheduleReload(tbl);
+      if (tbl === 'tw_done') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); }
+      else if (tbl) rtScheduleReload(tbl);
     }
     // phx_reply（join応答など）
     if (msg.event === 'phx_reply' && msg.payload?.status === 'error') {
@@ -20734,6 +20767,7 @@ function rtJoinChannel() {
           { event: '*', schema: 'public', table: 'productdate_child' },
           { event: '*', schema: 'public', table: 'productdate_memos' },
           { event: '*', schema: 'public', table: 'laser_assign_copy' },
+          { event: '*', schema: 'public', table: 'tw_done' },
         ],
       },
     },
@@ -26995,11 +27029,78 @@ function tpFold(id, set) {
 document.addEventListener('DOMContentLoaded', () => { ['tp-menu-card', 'tp-mywork'].forEach(id => { let v = ''; try { v = localStorage.getItem('tpFold:' + id) || ''; } catch (e) {} if (v) tpFold(id, true); }); });
 // ==================== TOP：自分の製作実績（メニューの下） ====================
 //   tw_done（製作完了を押した記録）を、完了した日ごとに「品名×台数」で表示。今日・今週・今月の台数も出す
+// 表示の切り替え（‹ ›）：自分 → 部署全体 → 同じ部署の各メンバー
+const TPW = { idx: 0, views: [], members: null, dept: '' };
+async function tpwViews() {
+  const me = currentUser; if (!me) return [];
+  const dept = me.department || '';
+  if (TPW.members === null || TPW.dept !== dept) {
+    TPW.dept = dept; TPW.members = [];
+    if (dept) {
+      try { TPW.members = await pnFetchAll(`loginuser?select=userid,loginname&department=eq.${encodeURIComponent(dept)}&order=id.asc`); } catch (e) { TPW.members = []; }
+    }
+  }
+  const others = TPW.members.filter(m => m.userid !== me.userid);
+  const v = [{ key: 'me', title: '自分の製作実績', ids: [me.userid] }];
+  if (dept && others.length) {
+    v.push({ key: 'dept', title: `${dept} 全員`, sub: `${TPW.members.length}人`, ids: TPW.members.map(m => m.userid), multi: true });
+    others.forEach(m => v.push({ key: 'u:' + m.userid, title: `${m.loginname}さんの実績`, sub: dept, ids: [m.userid] }));
+  }
+  return v;
+}
+function tpwStep(d) {
+  const n = TPW.views.length; if (n < 2) return;
+  TPW.idx = (TPW.idx + d + n) % n;
+  try { sessionStorage.setItem('tpwView', TPW.views[TPW.idx].key); } catch (e) {}
+  tpMyWorkRender(true);
+}
+function tpwGo(i) { TPW.idx = i; try { sessionStorage.setItem('tpwView', TPW.views[i].key); } catch (e) {} tpMyWorkRender(true); }
+let _tpwSeq = 0, _tpwRtTimer = null;
+// カレンダー（週間予定PDF）に重ねる実績：表示中の人・部署の完了記録（自分の表示中は TWDONE を使う）
+const TWVIEW = { key: 'me', set: new Set(), who: new Map() };
+async function twViewLoad(view) {
+  if (!view || view.key === 'me') { TWVIEW.key = 'me'; TWVIEW.set = new Set(); TWVIEW.who = new Map(); return; }
+  try {
+    const f = view.ids.length === 1 ? `userid=eq.${encodeURIComponent(view.ids[0])}` : `userid=in.(${view.ids.map(encodeURIComponent).join(',')})`;
+    const rows = await pnFetchAll(`tw_done?${f}&select=unit_key,userid`);
+    const who = new Map();
+    rows.forEach(r => { if (!who.has(r.unit_key)) who.set(r.unit_key, new Set()); who.get(r.unit_key).add(r.userid); });
+    TWVIEW.key = view.key; TWVIEW.set = new Set(who.keys()); TWVIEW.who = who;
+  } catch (e) { console.warn('[実績] カレンダー用の読込失敗', e); }
+}
+function twViewBanner(view) {
+  const el = document.getElementById('tw-view-banner'); if (!el) return;
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  el.innerHTML = view && view.key !== 'me'
+    ? `<span class="tw-view-banner" title="カレンダーの紫の印は、${esc(view.title)}（自分の分ではありません）">👁 ${esc(view.title)}を表示中<button type="button" onclick="tpwGo(0)">自分に戻す</button></span>` : '';
+}
+// 製作完了（tw_done）が誰かに押されたら、表示中の実績をすぐ更新（リアルタイム）
+// 念のため：リアルタイムが切れていても、部署・メンバー表示中は1分ごとに最新にする
+setInterval(() => { try { const v = TPW.views[TPW.idx]; if (v && v.key !== 'me' && document.visibilityState === 'visible' && document.getElementById('tpw-list')?.offsetParent) tpMyWorkRender(true); } catch (e) {} }, 60000);
+function tpwOnRealtime() { clearTimeout(_tpwRtTimer); _tpwRtTimer = setTimeout(() => tpMyWorkRender(true), 600); }
 async function tpMyWorkRender(force) {
   const st = document.getElementById('tpw-stats'), ls = document.getElementById('tpw-list');
   if (!st || !ls) return;
   const uid = currentUser && currentUser.userid; if (!uid) return;
-  if (!force && ls.dataset.loaded === uid) return;
+  TPW.views = await tpwViews();
+  if (!TPW.views.length) return;
+  if (TPW._uid !== uid) { TPW._uid = uid; let k = ''; try { k = sessionStorage.getItem('tpwView') || ''; } catch (e) {} TPW.idx = Math.max(0, TPW.views.findIndex(v => v.key === k)); }
+  if (TPW.idx >= TPW.views.length) TPW.idx = 0;
+  const view = TPW.views[TPW.idx];
+  const sig = uid + '|' + view.key;
+  // 自分／他の人を色で区別（自分＝濃い灰色、他の人・部署＝紫）。カレンダーの印も表示中の人に合わせる
+  document.getElementById('tp-mywork')?.classList.toggle('other', view.key !== 'me');
+  twViewBanner(view);
+  if (force || TWVIEW.key !== view.key) twViewLoad(view).then(() => { if (typeof twDoneDraw === 'function') twDoneDraw(); });
+  if (!force && ls.dataset.loaded === sig) return;
+  const seq = ++_tpwSeq;
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const tt = document.getElementById('tpw-title'); if (tt) tt.textContent = view.title;
+  const who = document.getElementById('tpw-who');
+  if (who) who.innerHTML = TPW.views.length > 1
+    ? `${view.key !== 'me' ? '<span class="live" title="誰かが製作完了を押すと自動で更新されます">リアルタイム</span>' : ''}<span>${esc(view.sub || '')}</span><span class="dots">${TPW.views.map((v, i) => `<i class="${i === TPW.idx ? 'on' : ''}" title="${esc(v.title)}" onclick="event.stopPropagation();tpwGo(${i})"></i>`).join('')}</span>`
+    : '';
+  if (ls.dataset.loaded !== sig) ls.innerHTML = '<div class="tpw-none">読み込み中…</div>';
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const now = new Date(), today = ymd(now);
   const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7)); const wk = ymd(mon);
@@ -27007,22 +27108,37 @@ async function tpMyWorkRender(force) {
   const since = new Date(now); since.setDate(now.getDate() - 60);
   let rows = [];
   try {
-    rows = await pnFetchAll(`tw_done?userid=eq.${encodeURIComponent(uid)}&done_at=gte.${since.toISOString()}&select=unit_key,ot,product_name,client,seal,done_at&order=done_at.desc`);
-  } catch (e) { ls.innerHTML = '<div class="tpw-none">読み込めませんでした</div>'; return; }
-  ls.dataset.loaded = uid;
+    const f = view.ids.length === 1 ? `userid=eq.${encodeURIComponent(view.ids[0])}` : `userid=in.(${view.ids.map(encodeURIComponent).join(',')})`;
+    rows = await pnFetchAll(`tw_done?${f}&done_at=gte.${since.toISOString()}&select=userid,unit_key,ot,product_name,client,seal,done_at&order=done_at.desc`);
+  } catch (e) { if (seq === _tpwSeq) ls.innerHTML = '<div class="tpw-none">読み込めませんでした</div>'; return; }
+  if (seq !== _tpwSeq) return;
+  ls.dataset.loaded = sig;
+  const nameOf = id => (TPW.members || []).find(m => m.userid === id)?.loginname || (id === uid ? currentUser.loginname : id);
   const dayOf = r => ymd(new Date(r.done_at));
   const cnt = f => rows.filter(r => f(dayOf(r))).length;
   st.innerHTML = `<div class="hl"><small>今日</small><b>${cnt(d => d === today)}<i>台</i></b></div><div><small>今週</small><b>${cnt(d => d >= wk)}<i>台</i></b></div><div><small>今月</small><b>${cnt(d => d >= mo)}<i>台</i></b></div>`;
-  if (!rows.length) { ls.innerHTML = '<div class="tpw-none">まだ実績はありません<br><small>週間予定の品目から「製作完了」を押すと、ここに残ります</small></div>'; return; }
-  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  if (!rows.length) {
+    ls.innerHTML = view.key === 'me' ? '<div class="tpw-none">まだ実績はありません<br><small>週間予定の品目から「製作完了」を押すと、ここに残ります</small></div>' : '<div class="tpw-none">この60日の実績はありません</div>';
+    return;
+  }
   const WD = '日月火水木金土';
+  const hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const byDay = new Map();
-  rows.forEach(r => { const d = dayOf(r); if (!byDay.has(d)) byDay.set(d, new Map()); const g = byDay.get(d); const k = (r.ot || '') + '|' + (r.product_name || ''); if (!g.has(k)) g.set(k, { ot: r.ot, name: r.product_name, n: 0 }); g.get(k).n++; });
+  rows.forEach(r => {
+    const d = dayOf(r); if (!byDay.has(d)) byDay.set(d, new Map()); const g = byDay.get(d);
+    const k = (view.multi ? r.userid + '|' : '') + (r.ot || '') + '|' + (r.product_name || '');
+    if (!g.has(k)) g.set(k, { ot: r.ot, name: r.product_name, user: r.userid, last: new Date(r.done_at), n: 0 });
+    g.get(k).n++;
+  });
   ls.innerHTML = [...byDay.entries()].map(([d, g]) => {
     const dt = new Date(d + 'T00:00:00'); const tot = [...g.values()].reduce((a, x) => a + x.n, 0);
     const wd = dt.getDay();
     return `<div class="tpw-grp${d === today ? ' today' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}"><div class="tpw-day"><span>${d === today ? '今日 ' : ''}${dt.getMonth() + 1}/${dt.getDate()}<small>(${WD[wd]})</small></span><span>${tot}<small>台</small></span></div>`
-      + [...g.values()].map(x => `<div class="tpw-it" title="${esc(x.ot || '')} ${esc(x.name || '')}"><span class="tx"><span class="n">${esc(x.name || '（品名なし）')}</span><span class="o">${esc(x.ot || '-')}</span></span><span class="q">×${x.n}</span></div>`).join('') + '</div>';
+      + [...g.values()].map(x => `<div class="tpw-it" title="${esc(x.ot || '')} ${esc(x.name || '')}${view.multi ? ' ／ ' + esc(nameOf(x.user)) : ''}">`
+        + (view.multi ? `<span class="who${x.user === uid ? ' me' : ''}">${esc(nameOf(x.user))}</span>` : '')
+        + `<span class="tx"><span class="n">${esc(x.name || '（品名なし）')}</span><span class="o">${esc(x.ot || '-')}</span></span>`
+        + (view.key !== 'me' && d === today ? `<span class="tm">${hm(x.last)}</span>` : '')
+        + `<span class="q">×${x.n}</span></div>`).join('') + '</div>';
   }).join('');
 }
 // 週間予定PDFの上に、自分が製作完了にした品目の印（緑の枠＋✓、途中なら「2/4」）を重ねる
@@ -27033,7 +27149,12 @@ async function twDoneDraw() {
   await twDoneLoad();
   let layer = document.getElementById('tw-done-layer');
   if (!layer) { layer = document.createElement('div'); layer.id = 'tw-done-layer'; st.appendChild(layer); }
-  if (!TWDONE.set.size) { layer.innerHTML = ''; return; }
+  // 表示中が他の人・部署なら、その人たちの完了を紫で重ねる
+  const tv = (typeof TPW !== 'undefined' && TPW.views[TPW.idx]) || null;
+  const other = !!(tv && tv.key !== 'me' && TWVIEW.key === tv.key);
+  const DSET = other ? TWVIEW.set : TWDONE.set;
+  const nm = id => (TPW.members || []).find(m => m.userid === id)?.loginname || id;
+  if (!DSET.size) { layer.innerHTML = ''; return; }
   const ks = TWHIT.dates.map(d => d.key).sort();
   try { await tsEnsureJyuchu(ks[0], ks[ks.length - 1]); } catch (e) {}
   if (seq !== _twDoneSeq) return;
@@ -27052,8 +27173,13 @@ async function twDoneDraw() {
       const evs = twMatch(r.t, tsEventsOf(d)); if (!evs.length) continue;
       const keys = [...new Set(evs.map(twUnitKey))];
       // 1台でも製作完了なら、濃い灰色の地に濃い灰色の枠を重ねる
-      const n = keys.filter(k2 => TWDONE.set.has(k2)).length; if (!n) continue;
+      const n = keys.filter(k2 => DSET.has(k2)).length; if (!n) continue;
       const all = n === keys.length;
+      if (other) {
+        const ppl = [...new Set(keys.flatMap(k2 => [...(TWVIEW.who.get(k2) || [])]))].map(nm);
+        const badge = tv.multi ? `<i>${esc(ppl[0] || '')}${ppl.length > 1 ? '+' + (ppl.length - 1) : ''}</i>` : '';
+        html += `<div class="tw-done-mark other${all ? '' : ' part'}" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：${esc(ppl.join('・'))} が製作完了 ${n}/${keys.length}台">${badge}</div>`;
+      } else
       html += `<div class="tw-done-mark${all ? '' : ' part'}" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：製作完了 ${n}/${keys.length}台"></div>`;
     }
   });
