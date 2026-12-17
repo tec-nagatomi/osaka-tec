@@ -1069,6 +1069,7 @@
   .twd-doc.dw { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; } .twd-doc.dw:hover { background:#dbeafe; }
   .twd-doc.cp { color:#b45309; background:#fffbeb; border-color:#fde68a; } .twd-doc.cp:hover { background:#fef3c7; }
   .twd-doc.ch { color:#6d28d9; background:#f5f3ff; border-color:#ddd6fe; } .twd-doc.ch:hover { background:#ede9fe; }
+  .twd-doc.bk { color:#be123c; background:#fff1f2; border-color:#fecdd3; } .twd-doc.bk:hover { background:#ffe4e6; }
   .twd-orders { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
   .twd-orders span { font-size:11.5px; color:#475569; background:#f1f5f9; border-radius:6px; padding:2px 8px; } .twd-orders b { font-family:ui-monospace,Consolas,monospace; color:#0f172a; }
   .twd-units { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
@@ -3573,6 +3574,43 @@
   .ct-doc-drawing { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
   .ct-doc-component { color:#b45309; background:#fffbeb; border-color:#fde68a; }
   .ct-doc-child_drawing { color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe; }
+  /* 工程別資料（ブレーキ図面など）：押しやすいよう他の図面ボタンと同じ高さ（30px）にそろえる */
+  .pdoc-box { margin:8px 0 2px; display:flex; flex-direction:column; gap:6px; }
+  .pdoc-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .pdoc-h { font-size:11.5px; font-weight:800; color:#be123c; margin-right:2px; display:inline-flex; align-items:center; gap:5px; }
+  .pdoc-h small { font-weight:600; color:#9f1239; opacity:.75; font-family:ui-monospace,monospace; }
+  .pdoc-g { display:inline-flex; align-items:center; gap:4px; padding:3px; border:1px solid #fecdd3; border-radius:12px; background:#fff; }
+  .pdoc-g.mine { border:2px solid #e11d48; box-shadow:0 2px 8px rgba(225,29,72,.18); background:#fff1f2; }
+  .pdoc-m { display:inline-flex; align-items:center; height:30px; font-size:12px; font-weight:800; color:#881337; background:#fecdd3; border-radius:9px; padding:0 10px; }
+  .pdoc-g.mine .pdoc-m { color:#fff; background:#be123c; }
+  .pdoc-a { display:inline-flex; align-items:center; gap:5px; height:30px; min-width:64px; justify-content:center; padding:0 14px; font-size:12.5px; font-weight:800; text-decoration:none; border-radius:9px; border:1px solid; color:#be123c; background:#fff; border-color:#fda4af; cursor:pointer; transition:transform .12s, box-shadow .12s, background .12s; }
+  .pdoc-a::before { content:''; width:14px; height:14px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .pdoc-a:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(15,23,42,.14); background:#fff1f2; }
+  .pdoc-a:active { transform:translateY(0); }
+  .pdoc-g.mine .pdoc-a.k-brake { color:#fff; background:#e11d48; border-color:#e11d48; }
+  .pdoc-g.mine .pdoc-a.k-brake:hover { background:#be123c; }
+  .pdoc-a.k-set { color:#0369a1; border-color:#7dd3fc; } .pdoc-a.k-set:hover { background:#f0f9ff; }
+  .pdoc-a.k-tenkai { color:#047857; border-color:#6ee7b7; } .pdoc-a.k-tenkai:hover { background:#ecfdf5; }
+  .pdoc-a.k-paper { color:#57534e; border-color:#d6d3d1; } .pdoc-a.k-paper:hover { background:#f5f5f4; }
+  .pdoc-edit { display:inline-flex; align-items:center; height:30px; font-size:12px; font-weight:700; color:#be123c; background:#fff; border:1px solid #fecdd3; border-radius:9px; padding:0 12px; cursor:pointer; }
+  .pdoc-edit.empty { border-style:dashed; }
+  .pdoc-edit:hover { background:#fff1f2; }
+  #pdoc-ov { position:fixed; inset:0; z-index:9300; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; }
+  #pdoc-ov .pdoc-box2 { width:760px; max-width:95vw; max-height:88vh; display:flex; flex-direction:column; background:#fff; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); overflow:hidden; }
+  #pdoc-ov .pdoc-head { display:flex; justify-content:space-between; align-items:flex-start; padding:14px 18px; background:linear-gradient(135deg,#9f1239,#e11d48); color:#fff; }
+  #pdoc-ov .pdoc-t { font-size:15px; font-weight:800; } #pdoc-ov .pdoc-s { font-size:12px; opacity:.9; margin-top:2px; }
+  #pdoc-ov .pdoc-x { background:none; border:none; color:#fff; font-size:22px; cursor:pointer; line-height:1; }
+  #pdoc-ov .pdoc-body { padding:14px 18px; overflow:auto; }
+  #pdoc-ov .pdoc-thead, #pdoc-ov .pdoc-r { display:grid; grid-template-columns:130px 110px 1fr 32px; gap:6px; align-items:center; }
+  #pdoc-ov .pdoc-thead { font-size:10.5px; font-weight:700; color:#6b7280; padding-bottom:4px; border-bottom:1px solid #e5e7eb; margin-bottom:6px; }
+  #pdoc-ov .pdoc-r { margin-bottom:6px; }
+  #pdoc-ov .pdoc-in { padding:6px 8px; border:1px solid #d1d5db; border-radius:6px; font-size:12px; width:100%; box-sizing:border-box; }
+  #pdoc-ov .pdoc-del { padding:4px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:5px; cursor:pointer; }
+  #pdoc-ov .pdoc-add { margin-top:4px; padding:5px 12px; font-size:12px; font-weight:700; color:#be123c; background:#fff1f2; border:1px dashed #fda4af; border-radius:6px; cursor:pointer; }
+  #pdoc-ov .pdoc-note { font-size:11px; color:#9ca3af; margin-top:10px; }
+  #pdoc-ov .pdoc-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #e5e7eb; }
+  #pdoc-ov .pdoc-cancel { padding:8px 16px; border:1px solid #d1d5db; background:#fff; border-radius:8px; cursor:pointer; font-weight:700; }
+  #pdoc-ov .pdoc-save { padding:8px 20px; border:none; background:#be123c; color:#fff; border-radius:8px; cursor:pointer; font-weight:800; }
   a.ct-doc:hover { filter:brightness(.95); box-shadow:0 1px 3px rgba(0,0,0,.12); }
   .ct-doc-edit { font-family:inherit; font-size:11px; color:#94a3b8; background:none; border:1px solid transparent; border-radius:10px; padding:1px 6px; cursor:pointer; }
   .ct-doc-edit:hover { color:#1d4ed8; border-color:#bfdbfe; background:#eff6ff; }
@@ -5344,6 +5382,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           図面URL一括登録
         </button>
+        <button class="pd-btn-new" id="pdoc-import-btn" onclick="pdocImportOpen()" style="background:#be123c;" title="工程別資料（ブレーキ図面・set図面・展開図面・紙図面）の一覧Excel（OT番号＋工程ごとの列）を一括登録します（フルアクセスのみ）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          工程別資料一括登録
+        </button>
         <button class="pd-btn-new" onclick="openDimImportModal()" style="background:#b45309;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 3v18"/></svg>
           寸法一括登録
@@ -5758,6 +5800,11 @@
           <div class="pd-form-group full">
             <label class="pd-form-label">子図面URL</label>
             <input class="pd-form-input" id="pd-child_drawing_url" type="text">
+          </div>
+          <div class="pd-form-group full pd-brake-only">
+            <label class="pd-form-label">工程別資料（ブレーキ図面・set図面・展開図面・紙図面） <span style="font-weight:400;color:#9ca3af;font-size:11px;">ブレーキのメンバーとフルアクセスだけに表示</span></label>
+            <div class="pdoc-box" id="pd-pdoc" data-ot=""></div>
+            <div id="pd-pdoc-hint" style="font-size:11px;color:#9ca3af;">OT番号を入れると、OTごとに登録できます</div>
           </div>
         </div>
       </div>
@@ -14981,6 +15028,8 @@ const PERM_PAGE_MAP = {
 const PERM_LEVEL_LABEL = { none: 'なし', view: '閲覧', edit: '編集' };
 
 function permIsAdmin() { return !!currentUser?.perm_admin; }
+// ブレーキ図面を見られる人：ブレーキ部署のメンバー ＋ フルアクセス
+function canSeeBrake() { return !!currentUser && (currentUser.department === 'ブレーキ' || permIsAdmin()); }
 // 旧方式（新しい列が取れなかった場合の保険）
 function permLegacyFull() {
   if (currentUser && currentUser.perm_full_access != null) return !!currentUser.perm_full_access;
@@ -23106,7 +23155,7 @@ async function doLogin(restoreId) {
 
   try {
     const url = SUPABASE_URL_LOGIN
-      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
+      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,process,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
       + encodeURIComponent(userid);
     const res = await fetch(url, {
       headers: {
@@ -23299,7 +23348,7 @@ function renderDetailModal(p, children) {
     : '<span class="dm-muted">なし</span>';
   const urlPills = pd ? [
       ['承認図', pd.approved_url], ['図面', pd.drawing_url], ['旧図面', pd.old_drawing_url], ['構成パーツ', pd.component_url], ['子図面', pd.child_drawing_url]
-    ].filter(x => x[1]).map(([label, url]) => `<a class="dm-url" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('') : '';
+    ].filter(x => x[1]).map(([label, url, c]) => `<a class="dm-url${c ? ' ' + c : ''}" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('') : '';
   const near = isNearDeadline(p.deliverydate);
   const f = (label, value, cls = '', span = 1, style = '') =>
     `<div class="dm-f${span > 1 ? ' span' + span : ''}"><div class="dm-f-l">${label}</div><div class="dm-f-v ${cls}"${style ? ` style="${style}"` : ''}>${value}</div></div>`;
@@ -23378,6 +23427,7 @@ function renderDetailModal(p, children) {
         <span class="dm-card-title">製品マスタ情報</span>
         ${urlPills ? `<span class="dm-urls">${urlPills}</span>` : ''}
       </div>
+      ${pd && pd.ot_number ? `<div class="pdoc-box" data-ot="${esc(pd.ot_number)}" style="display:none;"></div>` : ''}
       ${pd ? `
       <div class="dm-grid">
         ${f('販売先', `<span class="dm-client-inline">${clientLogoHtml(pd.client, 'dfield-logo')}<span>${dash(pd.client)}</span></span>`, '', 2)}
@@ -23392,6 +23442,7 @@ function renderDetailModal(p, children) {
       <div class="dm-empty">図番「${esc(p.drawingno || '-')}」に対応する製品マスタが見つかりません</div>`}
     </section>
   `;
+  pdocFill(document.getElementById('detail-view-content'));   // 工程別資料（ブレーキ図面など）
   // 検査表ファイル（受注のOT番号＋子データのOT番号で照合）
   dmFillInspectionFiles([pd && pd.ot_number, ...children.map(c => c._otNumber)]);
   // 製品写真（製品マスタの写真を表示。ここからも追加・削除できる）
@@ -25723,6 +25774,8 @@ function buildChildRows(children) {
 const CT_DOC_KINDS = [
   ['approved_url', '承認図'], ['old_drawing_url', '旧図面'], ['drawing_url', '図面'], ['component_url', '構成パーツ'], ['child_drawing_url', '子図面'],
 ];
+// 表示してよい種類（ブレーキ図面はブレーキのメンバーとフルアクセスだけ）
+function ctDocKinds() { return CT_DOC_KINDS.filter(([k]) => k !== 'brake_url' || canSeeBrake()); }
 // ctx: 'order'＝受注詳細（_detailProductdate）／'pd'＝製品登録の製品詳細（pdDetailCurrentId の製品）
 function ctDocsPd(ctx) {
   if (ctx === 'modal') return { designid: null, product_name: document.getElementById('pd-product_name')?.value || '', ot_docs: window._pdmDocs };
@@ -25733,7 +25786,7 @@ function ctDocsHtml(ot, isSet, ctx = 'order') {
   if (!pd || !ot || ot === '-' || !isSet) return '<span class="dm-muted">－</span>';
   const d = (pd.ot_docs || {})[ot] || {};
   const e = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const btns = CT_DOC_KINDS.filter(([k]) => d[k]).map(([k, label]) =>
+  const btns = ctDocKinds().filter(([k]) => d[k]).map(([k, label]) =>
     `<a class="ct-doc ct-doc-${k.replace('_url', '')}" href="${e(d[k])}" target="_blank" rel="noopener" title="${e(ot)} の${label}を開く">${label}</a>`).join('');
   const canEdit = typeof canEditPage !== 'function' || canEditPage('productdate');
   const ot64 = encodeURIComponent(ot);
@@ -25751,7 +25804,8 @@ function ctDocsOpen(ot, ctx = 'order') {
   ov.innerHTML = `<div class="ctd-box" onclick="event.stopPropagation()">
     <div class="ctd-head"><div><div class="ctd-t">OT別の図面を登録</div><div class="ctd-s"><b>${e(ot)}</b>　${e(name)}</div></div><button class="ctd-x" onclick="ctDocsClose()">×</button></div>
     <div class="ctd-body">
-      ${CT_DOC_KINDS.map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
+      ${ctDocKinds().map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
+      ${canSeeBrake() ? `<div class="pdoc-box" data-ot="${e(ot)}" style="margin-top:8px;"></div>` : ''}
       <div class="ctd-note">${ctx === 'modal' ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
     </div>
     <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">保存</button></div>
@@ -25759,6 +25813,7 @@ function ctDocsOpen(ot, ctx = 'order') {
   ov.onclick = ctDocsClose;
   document.body.appendChild(ov);
   setTimeout(() => ov.querySelector('.ctd-in')?.focus(), 30);
+  pdocFill(ov);
 }
 function ctDocsClose() { document.getElementById('ct-docs-ov')?.remove(); }
 async function ctDocsSave(ot, ctx = 'order') {
@@ -25766,6 +25821,8 @@ async function ctDocsSave(ot, ctx = 'order') {
   const ov = document.getElementById('ct-docs-ov'); if (!ov) return;
   const rec = {};
   ov.querySelectorAll('.ctd-in').forEach(i => { const v = i.value.trim(); if (v) rec[i.dataset.k] = v; });
+  // 入力欄が出ていない種類（見られないブレーキ図面）は、登録済みの値をそのまま残す
+  { const old = (pd.ot_docs || {})[ot] || {}; CT_DOC_KINDS.forEach(([k]) => { if (!ov.querySelector(`.ctd-in[data-k="${k}"]`) && old[k]) rec[k] = old[k]; }); }
   if (ctx === 'modal') {   // 製品登録/変更モーダル：預かるだけ（保存ボタンで製品と一緒に登録）
     if (Object.keys(rec).length) window._pdmDocs[ot] = rec; else delete window._pdmDocs[ot];
     window._pdmDocsTouched.add(ot);
@@ -25795,6 +25852,210 @@ async function ctDocsSave(ot, ctx = 'order') {
     alert('図面の保存に失敗しました：' + err.message);
     btn.disabled = false; btn.textContent = '保存';
   }
+}
+
+// ==================== 工程別資料（ブレーキ図面・set図面・展開図面・紙図面） ====================
+// テーブル process_docs：OT番号 × 工程（ブレーキの機械名）× 種類 ごとの資料URL。
+// 見られる人：ブレーキのメンバー ＋ フルアクセス（canSeeBrake）。自分の工程（loginuser.process）を先頭に強調して出す。
+const PDOC_MACHINES = ['HDS-1303', 'HDS-1703', 'HDS-2204', 'HG-1303', 'HG-2204', 'HG-5020①', 'HG-5020②', 'RG-50', 'SP-30Ⅱ'];
+const PDOC_KINDS = [['brake', 'ブレーキ図面', '図面'], ['set', 'set図面', 'set'], ['tenkai', '展開図面', '展開'], ['paper', '紙図面', '紙図面']];
+const PDOC_ALIAS = { 'HG-5020-1': 'HG-5020①', 'HG-5020-2': 'HG-5020②', 'SP-30': 'SP-30Ⅱ', 'SP-30II': 'SP-30Ⅱ' };
+const _pdocCache = new Map();   // base_ot → rows
+function pdocNorm(s) { return String(s == null ? '' : s).normalize('NFKC').replace(/[ー－―‐ｰ]/g, '-').trim(); }
+function pdocBase(ot) { const m = pdocNorm(ot).match(/OT-?(\d{6})/i); return m ? 'OT-' + m[1] : ''; }
+// 「OT-076822-1,076823-1」「OT-105989-2～93-2」「OT-074611,12/613,14」などから OT番号を取り出す
+function pdocOts(s) {
+  s = pdocNorm(s).replace(/[〜～]/g, '~').toUpperCase();
+  const m = s.match(/OT-?(\d{6})(-\d{1,2})?/); if (!m) return [];
+  const base = m[1], br = m[2] || '';
+  const out = ['OT-' + base + br];
+  const rest = s.slice(m.index + m[0].length);
+  const r = rest.match(/^\s*~\s*(\d{1,6})(-\d{1,2})?/);
+  if (r) {
+    const end = parseInt(base.slice(0, 6 - r[1].length) + r[1], 10), b2 = r[2] || br, st = parseInt(base, 10);
+    if (end - st > 0 && end - st <= 20) { out.length = 0; for (let n = st; n <= end; n++) out.push('OT-' + String(n).padStart(6, '0') + b2); }
+    return out;
+  }
+  const slash = rest.startsWith(',');
+  const re = new RegExp((slash ? '[,/]' : ',') + '\\s*(?:OT-)?(\\d{2,6})(-\\d{1,2})?' + (slash ? '(?!\\d)' : '(?![\\d/])'), 'g');
+  let cur = base, mm;
+  while ((mm = re.exec(rest))) {
+    let t = mm[1]; if (t.length < 6) t = cur.slice(0, 6 - t.length) + t;
+    cur = t; out.push('OT-' + t + (mm[2] || ''));
+  }
+  return out;
+}
+function pdocMine() { return pdocNorm(currentUser?.process || ''); }
+async function pdocLoad(bases, force) {
+  const need = [...new Set(bases.filter(b => b && (force || !_pdocCache.has(b))))];
+  if (!need.length) return;
+  for (let i = 0; i < need.length; i += 60) {
+    const part = need.slice(i, i + 60);
+    try {
+      const rows = await pnFetchAll(`process_docs?select=id,ot_number,base_ot,machine,kind,url,label&base_ot=in.(${part.map(encodeURIComponent).join(',')})&order=id.asc`);
+      part.forEach(b => _pdocCache.set(b, []));
+      rows.forEach(r => _pdocCache.get(r.base_ot)?.push(r));
+    } catch (e) { console.warn('[工程別資料] 取得失敗', e); }
+  }
+}
+// その OT に表示する資料：枝番まで一致するもの＋枝番なしで登録されたもの。無ければ同じOTの全部
+function pdocRowsFor(ot) {
+  const b = pdocBase(ot), all = _pdocCache.get(b) || [];
+  const o = pdocNorm(ot).toUpperCase().match(/OT-?\d{6}(-\d{1,2})?/);
+  const key = o ? o[0].replace(/^OT(?!-)/, 'OT-') : b;
+  let rows = key === b ? all : all.filter(r => r.ot_number === key || r.ot_number === b);
+  if (!rows.length) rows = all;
+  const seen = new Set();
+  return rows.filter(r => { const k = r.machine + '|' + r.kind + '|' + r.url; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function pdocMachOrder(m) { const mine = pdocMine(); if (mine && m === mine) return -1; const i = PDOC_MACHINES.indexOf(m); return i < 0 ? 99 : i; }
+function pdocEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+function pdocHtml(ot) {
+  const rows = pdocRowsFor(ot), mine = pdocMine();
+  const by = new Map();
+  rows.forEach(r => { if (!by.has(r.machine)) by.set(r.machine, []); by.get(r.machine).push(r); });
+  const groups = [...by.keys()].sort((a, b) => pdocMachOrder(a) - pdocMachOrder(b) || a.localeCompare(b)).map(m => {
+    const items = by.get(m).sort((a, b) => PDOC_KINDS.findIndex(k => k[0] === a.kind) - PDOC_KINDS.findIndex(k => k[0] === b.kind));
+    const n = {};
+    return `<span class="pdoc-g${m === mine ? ' mine' : ''}"><span class="pdoc-m">${pdocEsc(m)}</span>${items.map(r => {
+      const k = PDOC_KINDS.find(x => x[0] === r.kind) || [r.kind, r.kind, r.kind];
+      n[r.kind] = (n[r.kind] || 0) + 1;
+      const cnt = by.get(m).filter(x => x.kind === r.kind).length;
+      return `<a class="pdoc-a k-${r.kind}" href="${pdocEsc(r.url)}" target="_blank" rel="noopener" title="${pdocEsc(m)} の${k[1]}${r.label ? '（' + pdocEsc(r.label) + '）' : ''}">${k[2]}${cnt > 1 ? n[r.kind] : ''}</a>`;
+    }).join('')}</span>`;
+  }).join('');
+  const edit = `<button type="button" class="pdoc-edit${groups ? '' : ' empty'}" onclick="event.stopPropagation();pdocOpen(decodeURIComponent('${encodeURIComponent(ot)}'))" title="${pdocEsc(ot)} の工程別資料（ブレーキ図面・set図面・展開図面・紙図面）を登録・変更">${groups ? '✎' : '＋ 工程別資料を登録'}</button>`;
+  return `<span class="pdoc-h">ブレーキ資料${pdocEsc(ot) ? `<small>${pdocEsc(ot)}</small>` : ''}</span>${groups}${edit}`;
+}
+// root の中の .pdoc-box[data-ot] を埋める（見られない人には何も出さない）
+async function pdocFill(root) {
+  const boxes = [...(root || document).querySelectorAll('.pdoc-box')];
+  if (!boxes.length) return;
+  if (!canSeeBrake()) { boxes.forEach(b => { b.innerHTML = ''; b.style.display = 'none'; }); return; }
+  const otsOf = b => [...new Set(pdocOts(b.dataset.ot || ''))];
+  await pdocLoad(boxes.flatMap(b => otsOf(b).map(pdocBase)));
+  boxes.forEach(b => {
+    const ots = otsOf(b);
+    b.innerHTML = ots.map(o => `<div class="pdoc-row">${pdocHtml(o)}</div>`).join('');
+    b.style.display = ots.length ? '' : 'none';
+  });
+}
+function pdocRefreshAll() { pdocFill(document); }
+
+// ---- 登録・変更（1つのOTの工程別資料を一覧で編集） ----
+async function pdocOpen(ot) {
+  if (!canSeeBrake()) return;
+  const key = (pdocOts(ot)[0]) || pdocNorm(ot);
+  const b = pdocBase(key);
+  await pdocLoad([b], true);
+  const rows = pdocRowsFor(key);
+  document.getElementById('pdoc-ov')?.remove();
+  const ov = document.createElement('div'); ov.id = 'pdoc-ov';
+  ov.innerHTML = `<div class="pdoc-box2" onclick="event.stopPropagation()">
+    <div class="pdoc-head"><div><div class="pdoc-t">工程別資料を登録</div><div class="pdoc-s"><b>${pdocEsc(key)}</b>　ブレーキ図面・set図面・展開図面・紙図面</div></div><button class="pdoc-x" onclick="pdocClose()">×</button></div>
+    <div class="pdoc-body">
+      <div class="pdoc-thead"><span>工程</span><span>種類</span><span>URL（SharePoint のリンク）</span><span></span></div>
+      <div id="pdoc-rows"></div>
+      <button type="button" class="pdoc-add" onclick="pdocAddRow()">＋ 行を追加</button>
+      <div class="pdoc-note">ブレーキのメンバーとフルアクセスの人だけに表示されます。行を削除して保存すると、その資料の登録が消えます。</div>
+    </div>
+    <div class="pdoc-foot"><button class="pdoc-cancel" onclick="pdocClose()">キャンセル</button><button class="pdoc-save" onclick="pdocSave(decodeURIComponent('${encodeURIComponent(key)}'))">保存</button></div>
+  </div>`;
+  ov.onclick = pdocClose;
+  document.body.appendChild(ov);
+  window._pdocOrig = rows.map(r => ({ ...r }));
+  rows.forEach(r => pdocAddRow(r));
+  if (!rows.length) pdocAddRow();
+}
+function pdocAddRow(r) {
+  const wrap = document.getElementById('pdoc-rows'); if (!wrap) return;
+  r = r || { machine: PDOC_MACHINES.includes(pdocMine()) ? pdocMine() : '', kind: 'brake', url: '' };
+  const machines = PDOC_MACHINES.includes(r.machine) || !r.machine ? PDOC_MACHINES : [...PDOC_MACHINES, r.machine];
+  const div = document.createElement('div'); div.className = 'pdoc-r'; div.dataset.id = r.id || '';
+  div.innerHTML = `<select class="pdoc-in m"><option value="">選択</option>${machines.map(m => `<option${m === r.machine ? ' selected' : ''}>${pdocEsc(m)}</option>`).join('')}</select>
+    <select class="pdoc-in k">${PDOC_KINDS.map(([k, l]) => `<option value="${k}"${k === r.kind ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <input class="pdoc-in u" type="text" placeholder="https://osakatec.sharepoint.com/..." value="${pdocEsc(r.url)}"${r.label && r.label !== r.ot_number ? ` title="元の表記：${pdocEsc(r.label)}"` : ''}>
+    <button type="button" class="pdoc-del" onclick="this.parentElement.remove()" title="この行を削除">✕</button>`;
+  wrap.appendChild(div);
+}
+function pdocClose() { document.getElementById('pdoc-ov')?.remove(); }
+async function pdocSave(ot) {
+  const ov = document.getElementById('pdoc-ov'); if (!ov) return;
+  const cur = [...ov.querySelectorAll('.pdoc-r')].map(d => ({ id: d.dataset.id ? +d.dataset.id : null, machine: d.querySelector('.m').value, kind: d.querySelector('.k').value, url: d.querySelector('.u').value.trim() }));
+  const bad = cur.find(r => r.url && (!r.machine || !/^https?:\/\//i.test(r.url)));
+  if (bad) { alert(!bad.machine ? '工程を選んでください' : 'URLは http から始まるリンクを貼り付けてください'); return; }
+  const orig = window._pdocOrig || [];
+  const keep = cur.filter(r => r.url);
+  const dels = orig.filter(o => !keep.some(r => r.id === o.id));
+  const upd = keep.filter(r => r.id && (o => o && (o.machine !== r.machine || o.kind !== r.kind || o.url !== r.url))(orig.find(o => o.id === r.id)));
+  const ins = keep.filter(r => !r.id);
+  const btn = ov.querySelector('.pdoc-save'); btn.disabled = true; btn.textContent = '保存中…';
+  const H = { ...sbHeaders(), 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+  try {
+    if (dels.length) { const r = await fetch(`${SUPABASE_URL}/rest/v1/process_docs?id=in.(${dels.map(d => d.id).join(',')})`, { method: 'DELETE', headers: H }); if (!r.ok) throw new Error('削除 HTTP ' + r.status); }
+    for (const u of upd) { const r = await fetch(`${SUPABASE_URL}/rest/v1/process_docs?id=eq.${u.id}`, { method: 'PATCH', headers: H, body: JSON.stringify({ machine: u.machine, kind: u.kind, url: u.url }) }); if (!r.ok) throw new Error('変更 HTTP ' + r.status + ' ' + await r.text()); }
+    if (ins.length) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/process_docs?on_conflict=ot_number,machine,kind,url`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal,resolution=ignore-duplicates' },
+        body: JSON.stringify(ins.map(x => ({ ot_number: ot, machine: x.machine, kind: x.kind, url: x.url, label: ot, created_by: currentUser?.loginname || null }))) });
+      if (!r.ok) throw new Error('登録 HTTP ' + r.status + ' ' + await r.text());
+    }
+    await pdocLoad([pdocBase(ot)], true);
+    pdocClose(); pdocRefreshAll();
+    if (typeof puToast === 'function') puToast(`${ot} の工程別資料を保存しました`, '#be123c');
+  } catch (e) {
+    alert('工程別資料の保存に失敗しました：' + e.message);
+    btn.disabled = false; btn.textContent = '保存';
+  }
+}
+
+// ---- 一括登録（「OT番号」列＋工程ごとの列［HDS-1703／HDS-1703展開／HDS-1703set／HG-5020-2紙図面 …］の一覧Excel） ----
+function pdocColOf(h) {
+  h = pdocNorm(h).replace(/\s/g, '');
+  for (const [suf, k] of [['set', 'set'], ['SET', 'set'], ['展開', 'tenkai'], ['紙図面', 'paper'], ['図面', 'brake']]) {
+    if (h.endsWith(suf) && h.length > suf.length) { const m = h.slice(0, -suf.length); return { machine: PDOC_ALIAS[m] || m, kind: k }; }
+  }
+  return { machine: PDOC_ALIAS[h] || h, kind: 'brake' };
+}
+function pdocImportOpen() {
+  if (!permIsAdmin()) { if (typeof permDeniedToast === 'function') permDeniedToast('フルアクセスの権限が必要です'); return; }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xlsm,.xls';
+  inp.onchange = () => inp.files[0] && pdocImport(inp.files[0]);
+  inp.click();
+}
+async function pdocImport(file) {
+  if (typeof XLSX === 'undefined') { alert('Excel読込ライブラリを読み込めていません'); return; }
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    const hi = rows.findIndex(r => r.some(v => /^OT(番号)?$/.test(pdocNorm(v))));
+    if (hi < 0) { alert('「OT番号」の列が見つかりません'); return; }
+    const head = rows[hi], co = head.findIndex(v => /^OT(番号)?$/.test(pdocNorm(v)));
+    const cols = head.map((h, i) => (i === co || !pdocNorm(h)) ? null : pdocColOf(h));
+    const recs = new Map(); let skipped = 0;
+    for (let i = hi + 1; i < rows.length; i++) {
+      const raw = String(rows[i][co] || '').trim(); if (!raw) continue;
+      const ots = pdocOts(raw);
+      if (!ots.length) { skipped++; continue; }
+      cols.forEach((c, j) => {
+        const url = String(rows[i][j] || '').trim();
+        if (!c || !/^https?:\/\//i.test(url)) return;
+        ots.forEach(o => { const k = [o, c.machine, c.kind, url].join('|'); if (!recs.has(k)) recs.set(k, { ot_number: o, machine: c.machine, kind: c.kind, url, label: raw, created_by: currentUser?.loginname || null }); });
+      });
+    }
+    const list = [...recs.values()];
+    const mc = {}; list.forEach(r => { mc[r.machine] = (mc[r.machine] || 0) + 1; });
+    const unknown = Object.keys(mc).filter(m => !PDOC_MACHINES.includes(m));
+    if (!confirm(`${list.length} 件の工程別資料を登録します。\n` + Object.entries(mc).map(([m, n]) => `　${m}：${n}件`).join('\n')
+      + (unknown.length ? `\n\n※登録済みの工程名にない列：${unknown.join('、')}` : '') + (skipped ? `\n※OT番号を読めない行：${skipped}行（スキップ）` : '')
+      + '\n\n同じOT・工程・種類・URLが登録済みのものはそのままにします。よろしいですか？')) return;
+    const H = { ...sbHeaders(), 'Content-Type': 'application/json', 'Prefer': 'return=minimal,resolution=ignore-duplicates' };
+    for (let i = 0; i < list.length; i += 500) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/process_docs?on_conflict=ot_number,machine,kind,url`, { method: 'POST', headers: H, body: JSON.stringify(list.slice(i, i + 500)) });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + await r.text());
+    }
+    _pdocCache.clear(); pdocRefreshAll();
+    alert(`工程別資料を ${list.length} 件登録しました（登録済みと同じものはスキップ）`);
+  } catch (e) { alert('工程別資料の一括登録に失敗しました：' + e.message); }
 }
 
 // 子データ（orders_child）を1件削除する。
@@ -26622,6 +26883,16 @@ async function twdFillDocs(ov) {
       `<a class="twd-doc ${cls}" href="${esc(p[k])}" target="_blank" rel="noopener" title="${esc(lbl)}を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${lbl}</a>`).join('') : '';
     b.innerHTML = btns; b.style.display = btns ? '' : 'none';
   });
+  // 工程別資料（ブレーキ図面・set図面・展開図面・紙図面）：ブレーキのメンバーとフルアクセスだけ
+  if (canSeeBrake()) {
+    boxes.forEach(b => {
+      if (!b.dataset.ot || b.dataset.ot === '-') return;
+      let pb = b.nextElementSibling;
+      if (!pb || !pb.classList.contains('pdoc-box')) { pb = document.createElement('div'); pb.className = 'pdoc-box'; b.after(pb); }
+      pb.dataset.ot = b.dataset.ot;
+    });
+    pdocFill(ov);
+  }
 }
 // シールNoをクリック → 受注管理の注文詳細
 function twdOpenOrder(i) {
@@ -29108,7 +29379,7 @@ function openPdDetail(id) {
   const extIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
   const urlPills = [
       ['承認図', rec.approved_url], ['図面', rec.drawing_url], ['旧図面', rec.old_drawing_url], ['構成パーツ', rec.component_url], ['子図面', rec.child_drawing_url]
-    ].filter(x => x[1]).map(([label, url]) => `<a class="dm-url" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('');
+    ].filter(x => x[1]).map(([label, url, c]) => `<a class="dm-url${c ? ' ' + c : ''}" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('');
 
   // 見出し: 「製品詳細 客先図番」＋ 販売先ロゴ ＋ 品目区分
   document.getElementById('pd-detail-title').innerHTML =
@@ -29128,6 +29399,7 @@ function openPdDetail(id) {
             <span class="dm-card-title">製品情報</span>
             <span class="dm-urls">${urlPills || '<span class="dm-muted" style="font-size:11px;">関連URLなし</span>'}</span>
           </div>
+          ${rec.ot_number ? `<div class="pdoc-box" data-ot="${esc(rec.ot_number)}" style="display:none;"></div>` : ''}
           <div class="pdd-info">
           <div class="pdg" id="pdg"></div>
           <div class="pdd-info-side">
@@ -29183,6 +29455,7 @@ function openPdDetail(id) {
       <div class="pdd-memo" id="pd-detail-memo-panel"></div>
     </div>`;
 
+  pdocFill(document.getElementById('pd-detail-body'));   // 工程別資料（ブレーキ図面など）
   // 製品写真ギャラリー
   pdgMount('pdg', () => allProductdate.find(r => r.designid === id));
   // 進捗ステータス（基本ルート）を読み込んで表示
@@ -29480,6 +29753,8 @@ function openPdModal(id) {
     'width_mm','depth_mm','height_mm','weight_kg','stroke_mm','sliding_resistance','rotatable'];
 
   const childSection = document.getElementById('pd-child-section');
+  document.querySelectorAll('#pd-modal-overlay .pd-brake-only').forEach(el => el.style.display = canSeeBrake() ? '' : 'none');
+  setTimeout(pdmPdocSync, 0);   // 工程別資料：開いた製品のOT番号で表示
 
   // select に前回補った「旧データ」用の一時optionが残っていれば除去
   ['pd-product_category','pd-second_category','pd-client'].forEach(sid => {
@@ -29626,7 +29901,7 @@ function pdmDocsCell(row) {
   if (!ot) { cell.innerHTML = '<span style="font-size:10.5px;color:#cbd5e1;">OT番号を入力</span>'; return; }
   const d = window._pdmDocs[ot] || {};
   const e = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const btns = CT_DOC_KINDS.filter(([k]) => d[k]).map(([k, label]) =>
+  const btns = ctDocKinds().filter(([k]) => d[k]).map(([k, label]) =>
     `<a class="ct-doc ct-doc-${k.replace('_url', '')}" href="${e(d[k])}" target="_blank" rel="noopener" title="${e(ot)} の${label}を開く">${label}</a>`).join('');
   cell.innerHTML = btns + `<button type="button" class="ct-doc-edit${btns ? '' : ' empty'}" onclick="ctDocsOpen(decodeURIComponent('${encodeURIComponent(ot)}'),'modal')" title="${e(ot)} の図面URLを登録・変更">${btns ? '✎' : '＋ 図面登録'}</button>`;
 }
@@ -29640,7 +29915,16 @@ function pdSplitOts(v) {
   if (parts.length < 2) return [];
   return parts.map(x => { const m = x.match(/^(?:OT\s*-?\s*)?(\d{5,6})(-\d{1,2})?/i); return m ? 'OT-' + m[1].padStart(6, '0') + (m[2] || '') : ''; }).filter(Boolean);
 }
+// 製品登録/変更モーダルの工程別資料欄を、OT番号欄の内容に合わせて表示し直す
+function pdmPdocSync() {
+  const box = document.getElementById('pd-pdoc'); if (!box) return;
+  const v = document.getElementById('pd-ot_number')?.value || '';
+  box.dataset.ot = v;
+  const hint = document.getElementById('pd-pdoc-hint'); if (hint) hint.style.display = pdocOts(v).length ? 'none' : '';
+  pdocFill(box.parentElement);
+}
 function pdOtToChildRows() {
+  pdmPdocSync();
   const ots = pdSplitOts(document.getElementById('pd-ot_number')?.value);
   if (!ots.length) return;
   const container = document.getElementById('pd-child-rows');
