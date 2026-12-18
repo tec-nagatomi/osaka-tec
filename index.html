@@ -23762,6 +23762,17 @@ function renderDetailModal(p, children) {
     pdFillMakerSelect(mkSel, clIn.value.trim(), mkSel.dataset.init || '', null, true);
     clIn.addEventListener('change', () => pdFillMakerSelect(mkSel, clIn.value.trim(), ''));
   }
+  // 受注詳細の編集：工程別資料（ブレーキ図面など）をOT番号欄に合わせて表示・登録
+  pdeditPdocSync();
+  const pdOtIn = document.getElementById('pdedit-ot_number');
+  if (pdOtIn) pdOtIn.addEventListener('change', pdeditPdocSync);
+}
+function pdeditPdocSync() {
+  const box = document.getElementById('pdedit-pdoc'); if (!box) return;
+  const v = document.getElementById('pdedit-ot_number')?.value || box.dataset.ot || '';
+  box.dataset.ot = v;
+  const hint = document.getElementById('pdedit-pdoc-hint'); if (hint) hint.style.display = pdocOts(v).length ? 'none' : '';
+  pdocFill(box.parentElement);
 }
 
 function renderEditContent(p, children) {
@@ -23830,6 +23841,9 @@ function renderEditContent(p, children) {
       +   inp('old_drawing_url', '旧図面URL', pd.old_drawing_url, { full: true })
       +   inp('component_url', '構成パーツURL', pd.component_url, { full: true })
       +   inp('child_drawing_url', '子図面URL', pd.child_drawing_url, { full: true })
+      +   (canSeeBrake() ? '<div class="pd-form-group full"><label class="pd-form-label">工程別資料（ブレーキ図面・set図面・展開図面・紙図面） <span style="font-weight:400;color:#9ca3af;font-size:11px;text-transform:none;">ブレーキのメンバーとフルアクセスだけに表示</span></label>'
+      +     '<div class="pdoc-box" id="pdedit-pdoc" data-ot="' + ea(pd.ot_number) + '"></div>'
+      +     '<div id="pdedit-pdoc-hint" style="font-size:11px;color:#9ca3af;">OT番号を入れると、OTごとに登録できます</div></div>' : '')
       + '</div></div>'
       + '</div></div>';
   } else {
