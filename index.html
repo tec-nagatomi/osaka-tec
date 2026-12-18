@@ -3811,6 +3811,20 @@
   a.ct-doc:hover { filter:brightness(.95); box-shadow:0 1px 3px rgba(0,0,0,.12); }
   .ct-doc-edit { font-family:inherit; font-size:11px; color:#94a3b8; background:none; border:1px solid transparent; border-radius:10px; padding:1px 6px; cursor:pointer; }
   .ct-doc-edit:hover { color:#1d4ed8; border-color:#bfdbfe; background:#eff6ff; }
+  .pdx-docs { display:flex; flex-direction:column; border:1px solid #dbeafe; border-radius:10px; overflow:hidden; background:#fff; }
+  .pdx-row { display:grid; grid-template-columns:140px 1fr; border-top:1px solid #e0ecff; }
+  .pdx-row:first-child { border-top:none; }
+  .pdx-row.main { background:#f8fbff; }
+  .pdx-l { padding:8px 10px; font-family:monospace; font-size:12px; font-weight:800; color:#0369a1; background:#f1f7ff; border-right:1px solid #e0ecff; word-break:break-all; }
+  .pdx-row.main .pdx-l { font-family:inherit; color:#1e3a8a; }
+  .pdx-l small { display:block; font-family:inherit; font-weight:600; font-size:10.5px; color:#64748b; margin-top:2px; }
+  .pdx-b { padding:6px 10px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .pdx-btns { display:flex; flex-wrap:wrap; align-items:center; gap:2px; }
+  .pdx-none { font-size:11px; color:#cbd5e1; margin-right:6px; }
+  .pdx-edit { font:inherit; font-size:11px; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:2px 10px; cursor:pointer; margin-left:4px; }
+  .pdx-edit:hover { background:#dbeafe; }
+  .pdx-b .pdoc-box:empty { display:none; }
+  .pdx-empty, .pdx-note { font-size:11px; color:#94a3b8; padding:8px 10px; }
   .ct-doc-edit.empty { color:#64748b; border:1px dashed #cbd5e1; padding:2px 9px; font-weight:700; }
   #ct-docs-ov { position:fixed; inset:0; z-index:9200; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; }
   #ct-docs-ov .ctd-box { width:560px; max-width:94vw; background:#fff; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); overflow:hidden; }
@@ -5974,39 +5988,17 @@
         </div>
       </div>
 
-      <!-- 図面情報（青） -->
+      <!-- 図面（青）：OTごとに1行。セット製品は「セット全体」＋内訳の各OT -->
       <div class="pd-fieldset draw">
         <div class="pd-fieldset-legend">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          図面情報
+          図面
         </div>
-        <div class="pd-form-grid">
-          <div class="pd-form-group full">
-            <label class="pd-form-label">承認図URL</label>
-            <input class="pd-form-input" id="pd-approved_url" type="text">
-          </div>
-          <div class="pd-form-group full">
-            <label class="pd-form-label">図面URL</label>
-            <input class="pd-form-input" id="pd-drawing_url" type="text">
-          </div>
-          <div class="pd-form-group full">
-            <label class="pd-form-label">旧図面URL</label>
-            <input class="pd-form-input" id="pd-old_drawing_url" type="text">
-          </div>
-          <div class="pd-form-group full">
-            <label class="pd-form-label">構成パーツURL</label>
-            <input class="pd-form-input" id="pd-component_url" type="text">
-          </div>
-          <div class="pd-form-group full">
-            <label class="pd-form-label">子図面URL</label>
-            <input class="pd-form-input" id="pd-child_drawing_url" type="text">
-          </div>
-          <div class="pd-form-group full pd-brake-only">
-            <label class="pd-form-label">工程別資料（ブレーキ図面・set図面・展開図面・紙図面） <span style="font-weight:400;color:#9ca3af;font-size:11px;">ブレーキのメンバーとフルアクセスだけに表示</span></label>
-            <div class="pdoc-box" id="pd-pdoc" data-ot=""></div>
-            <div id="pd-pdoc-hint" style="font-size:11px;color:#9ca3af;">OT番号を入れると、OTごとに登録できます</div>
-          </div>
+        <div style="display:none;">
+          <input id="pd-approved_url" type="hidden"><input id="pd-drawing_url" type="hidden"><input id="pd-old_drawing_url" type="hidden">
+          <input id="pd-component_url" type="hidden"><input id="pd-child_drawing_url" type="hidden">
         </div>
+        <div class="pdx-docs" id="pd-docs-table"></div>
       </div>
     </div>
     <!-- 子レコードセクション -->
@@ -6018,11 +6010,10 @@
       </div>
       <div style="font-size:10px; color:#9ca3af; margin-bottom:10px;">1つの製品が複数部位から成る場合の内訳（例: X軸用／Y軸用）を登録します</div>
       <!-- ヘッダー行 -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 64px minmax(120px,auto) 36px; gap:6px; padding:0 0 4px; border-bottom:1px solid #e5e7eb; margin-bottom:6px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr 64px 36px; gap:6px; padding:0 0 4px; border-bottom:1px solid #e5e7eb; margin-bottom:6px;">
         <span style="font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">OT番号</span>
         <span style="font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">内訳名称</span>
         <span style="font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">数量</span>
-        <span style="font-size:10px; font-weight:700; color:#6b7280; letter-spacing:0.05em;">図面</span>
         <span></span>
       </div>
       <div id="pd-child-rows" style="display:flex; flex-direction:column; gap:6px;">
@@ -6513,7 +6504,12 @@ async function swHandleScan(raw) {
       swGetJson(`${SUPABASE_URL}/rest/v1/jyuchu_data?select=*&seal_no=eq.${seal}&order=batch.desc,id.asc&limit=1`),
       swGetJson(`${SUPABASE_URL}/rest/v1/orders_child?select=id,order_id,sealno,delivery&sealno=eq.${seal}&order=id.desc`),
     ]);
-    const xl = xls[0] || null, kid = kids[0] || null;
+    let xl = xls[0] || null; const kid = kids[0] || null;
+    // BK付きの札は受注データに取り込んでいないので、同じ番号の本体（6桁）の受注データで品名などを出す
+    if (!xl && /^\d{6}[A-Z]+$/.test(seal)) {
+      const base = await swGetJson(`${SUPABASE_URL}/rest/v1/jyuchu_data?select=*&seal_no=eq.${seal.slice(0, 6)}&order=batch.desc,id.asc&limit=1`).catch(() => []);
+      xl = base[0] || null;
+    }
     if (!xl && !kid) { swShowResult('err', '見つかりません', seal, null, '受注データにありません\nシールを確認してください'); return; }
 
     // ② 既に出荷準備OKなら二重登録しない（シール番号で判定）
@@ -6800,13 +6796,14 @@ async function swImportExcel(ev) {
     };
     const g = (r, k) => (C[k] >= 0 ? r[C[k]] : null);
     const batch = new Date().toISOString();
-    const recs = [];
+    const recs = []; let nBk = 0;
     for (let i = h + 1; i < rows.length; i++) {
       const r = rows[i]; if (!r) continue;
       const raw = g(r, 'seal');
       // シール番号が空欄の行（パーツのみ等）も取り込む。品番も出荷日もない空行だけ飛ばす
       if ((raw == null || raw === '') && g(r, 'pname') == null && g(r, 'ship') == null) continue;
       const key = swSealKey(raw);                                     // 6桁＋BK等を照合キーにする
+      if (/BK$/.test(key)) { nBk++; continue; }                       // シール番号にBKが付く行（当板(BK)の札）は取り込まない
       // 999 などシール番号のない行（ワイパー・スプリング等のパーツ）も、出荷予定として取り込む（シール照合には使わない）
       const q = g(r, 'qty');
       recs.push({
@@ -6820,7 +6817,7 @@ async function swImportExcel(ev) {
     }
     if (!recs.length) throw new Error('シール番号の入った行がありませんでした。');
     const nNoSeal = recs.filter(x => !x.seal_no).length;
-    if (!confirm(`「${file.name}」から ${recs.length.toLocaleString()} 件${nNoSeal ? `（うちシール番号なしのパーツ等 ${nNoSeal.toLocaleString()} 件）` : ''}を取り込みます。\n今の受注データは、この内容に入れ替わります。よろしいですか？`)) { swImportProgress(null); return; }
+    if (!confirm(`「${file.name}」から ${recs.length.toLocaleString()} 件${nNoSeal ? `（うちシール番号なしのパーツ等 ${nNoSeal.toLocaleString()} 件）` : ''}を取り込みます。${nBk ? `\n（シール番号にBKが付く ${nBk.toLocaleString()} 件は取り込みません）` : ''}\n今の受注データは、この内容に入れ替わります。よろしいですか？`)) { swImportProgress(null); return; }
 
     // 新しいバッチとして登録 → 成功したら古いバッチを削除（途中で失敗しても前の内容で照合できる）
     const CH = 1000;
@@ -23812,12 +23809,18 @@ function renderDetailModal(p, children) {
   const pdOtIn = document.getElementById('pdedit-ot_number');
   if (pdOtIn) pdOtIn.addEventListener('change', pdeditPdocSync);
 }
-function pdeditPdocSync() {
-  const box = document.getElementById('pdedit-pdoc'); if (!box) return;
-  const v = document.getElementById('pdedit-ot_number')?.value || box.dataset.ot || '';
-  box.dataset.ot = v;
-  const hint = document.getElementById('pdedit-pdoc-hint'); if (hint) hint.style.display = pdocOts(v).length ? 'none' : '';
-  pdocFill(box.parentElement);
+function pdeditPdocSync() { pdeditDocsRefresh(); }
+// 受注詳細の編集：図面の表（セット製品は「セット全体」＋各OT（OT別の図面は受注詳細の子データ行で登録））
+function pdeditDocsRefresh() {
+  const box = document.getElementById('pdedit-docs-table'); if (!box) return;
+  const pot = (document.getElementById('pdedit-ot_number')?.value || '').trim();
+  const main = {}; PDX_KEYS.forEach(k => { const v = document.getElementById('pdedit-' + k)?.value.trim(); if (v) main[k] = v; });
+  const kids = (window._pdChildList || []).filter(k => k.ot_number);
+  const isSet = kids.length > 0, docs = (_detailProductdate && _detailProductdate.ot_docs) || {};
+  const rows = [{ main: true, label: isSet ? 'セット全体' : (pot || '本体'), sub: isSet ? pot : '', d: main, edit: "ctDocsOpen('__main__','edit-main')", brakeOt: isSet ? '' : pot }];
+  kids.forEach(k => rows.push({ label: k.ot_number, sub: k.product_name || '', d: docs[k.ot_number] || {}, edit: '', brakeOt: k.ot_number }));
+  box.innerHTML = pdxDocsHtml(rows) + (isSet ? '<div class="pdx-note">各OTの図面は、受注詳細の子データの行（✎）から登録できます</div>' : '');
+  pdocFill(box);
 }
 
 function renderEditContent(p, children) {
@@ -23879,17 +23882,11 @@ function renderEditContent(p, children) {
       +     '<option value="true"' + (pd.rotatable !== false ? ' selected' : '') + '>可（向きを変えてよい）</option>'
       +     '<option value="false"' + (pd.rotatable === false ? ' selected' : '') + '>不可（向き固定）</option></select></div>'
       + '</div></div>'
-      // 図面情報
-      + '<div class="pd-fieldset draw"><div class="pd-fieldset-legend">' + ico.draw + '図面情報</div><div class="pd-form-grid">'
-      +   inp('approved_url', '承認図URL', pd.approved_url, { full: true })
-      +   inp('drawing_url', '図面URL', pd.drawing_url, { full: true })
-      +   inp('old_drawing_url', '旧図面URL', pd.old_drawing_url, { full: true })
-      +   inp('component_url', '構成パーツURL', pd.component_url, { full: true })
-      +   inp('child_drawing_url', '子図面URL', pd.child_drawing_url, { full: true })
-      +   (canSeeBrake() ? '<div class="pd-form-group full"><label class="pd-form-label">工程別資料（ブレーキ図面・set図面・展開図面・紙図面） <span style="font-weight:400;color:#9ca3af;font-size:11px;text-transform:none;">ブレーキのメンバーとフルアクセスだけに表示</span></label>'
-      +     '<div class="pdoc-box" id="pdedit-pdoc" data-ot="' + ea(pd.ot_number) + '"></div>'
-      +     '<div id="pdedit-pdoc-hint" style="font-size:11px;color:#9ca3af;">OT番号を入れると、OTごとに登録できます</div></div>' : '')
-      + '</div></div>'
+      // 図面（OTごとに1行。登録は ✎ から、保存ボタンで製品マスタに登録）
+      + '<div class="pd-fieldset draw"><div class="pd-fieldset-legend">' + ico.draw + '図面</div>'
+      +   '<div style="display:none;">' + ['approved_url', 'drawing_url', 'old_drawing_url', 'component_url', 'child_drawing_url'].map(k => '<input type="hidden" id="pdedit-' + k + '" value="' + ea(pd[k] || '') + '">').join('') + '</div>'
+      +   '<div class="pdx-docs" id="pdedit-docs-table"></div>'
+      + '</div>'
       + '</div></div>';
   } else {
     pdSection = '<div class="edit-section" style="border-left:3px solid #d1d5db;">'
@@ -26144,6 +26141,11 @@ function ctDocKinds() { return CT_DOC_KINDS.filter(([k]) => k !== 'brake_url' ||
 // ctx: 'order'＝受注詳細（_detailProductdate）／'pd'＝製品登録の製品詳細（pdDetailCurrentId の製品）
 function ctDocsPd(ctx) {
   if (ctx === 'modal') return { designid: null, product_name: document.getElementById('pd-product_name')?.value || '', ot_docs: window._pdmDocs };
+  if (ctx === 'modal-main' || ctx === 'edit-main') {   // モーダルの「セット全体／本体」行：隠し入力欄（承認図URLなど）を読み書き
+    const pre = ctx === 'modal-main' ? 'pd-' : 'pdedit-', d = {};
+    PDX_KEYS.forEach(k => { const v = document.getElementById(pre + k)?.value.trim(); if (v) d[k] = v; });
+    return { designid: null, product_name: document.getElementById(pre + 'product_name')?.value || '', ot_docs: { __main__: d }, _pre: pre };
+  }
   if (ctx === 'order-main') { const pd = _detailProductdate; if (!pd) return null; const d = {}; CT_DOC_KINDS.forEach(([k]) => { if (pd[k]) d[k] = pd[k]; }); return Object.assign(Object.create(pd), { ot_docs: { [pd.ot_number || '']: d }, _main: pd }); }
   return ctx === 'pd' ? (allProductdate || []).find(r => r.designid === pdDetailCurrentId) : _detailProductdate;
 }
@@ -26168,12 +26170,18 @@ function ctDocsOpen(ot, ctx = 'order') {
   const e = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   let name = (((ctx === 'pd' ? window._pddChildList : window._pdChildList) || []).find(x => x.ot_number === ot) || {}).product_name || '';
   if (ctx === 'modal') { const r = Array.from(document.querySelectorAll('#pd-child-rows [data-child-id]')).find(r => r.querySelector('input').value.trim() === ot); name = r ? r.querySelectorAll('input')[1].value.trim() : ''; }
+  const isMain = ctx === 'modal-main' || ctx === 'edit-main';
+  const potMain = isMain ? (document.getElementById(pd._pre + 'ot_number')?.value || '').trim() : '';
+  const setMain = ctx === 'modal-main' && document.querySelectorAll('#pd-child-rows [data-child-id]').length > 0;
+  const shownOt = isMain ? (setMain ? 'セット全体' : (potMain || '本体')) : ot;
+  if (isMain) name = pd.product_name || '';
+  const brakeOt = isMain ? (setMain ? '' : potMain) : ot;
   ov.innerHTML = `<div class="ctd-box" onclick="event.stopPropagation()">
-    <div class="ctd-head"><div><div class="ctd-t">OT別の図面を登録</div><div class="ctd-s"><b>${e(ot)}</b>　${e(name)}</div></div><button class="ctd-x" onclick="ctDocsClose()">×</button></div>
+    <div class="ctd-head"><div><div class="ctd-t">図面を登録</div><div class="ctd-s"><b>${e(shownOt)}</b>　${e(name)}</div></div><button class="ctd-x" onclick="ctDocsClose()">×</button></div>
     <div class="ctd-body">
       ${ctDocKinds().map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
-      ${canSeeBrake() ? `<div class="pdoc-box" data-ot="${e(ot)}" style="margin-top:8px;"></div>` : ''}
-      <div class="ctd-note">${ctx === 'modal' ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
+      ${canSeeBrake() && brakeOt ? `<div class="pdoc-box" data-ot="${e(brakeOt)}" style="margin-top:8px;"></div>` : ''}
+      <div class="ctd-note">${ctx === 'modal' || isMain ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
     </div>
     <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">保存</button></div>
   </div>`;
@@ -26190,6 +26198,12 @@ async function ctDocsSave(ot, ctx = 'order') {
   ov.querySelectorAll('.ctd-in').forEach(i => { const v = i.value.trim(); if (v) rec[i.dataset.k] = v; });
   // 入力欄が出ていない種類（見られないブレーキ図面）は、登録済みの値をそのまま残す
   { const old = (pd.ot_docs || {})[ot] || {}; CT_DOC_KINDS.forEach(([k]) => { if (!ov.querySelector(`.ctd-in[data-k="${k}"]`) && old[k]) rec[k] = old[k]; }); }
+  if (ctx === 'modal-main' || ctx === 'edit-main') {   // 隠し入力欄に入れるだけ（モーダルの保存ボタンで製品と一緒に登録）
+    PDX_KEYS.forEach(k => { const el = document.getElementById(pd._pre + k); if (el && ov.querySelector(`.ctd-in[data-k="${k}"]`)) el.value = rec[k] || ''; });
+    ctDocsClose();
+    if (ctx === 'modal-main') pdmDocsRefresh(); else pdeditDocsRefresh();
+    return;
+  }
   if (ctx === 'modal') {   // 製品登録/変更モーダル：預かるだけ（保存ボタンで製品と一緒に登録）
     if (Object.keys(rec).length) window._pdmDocs[ot] = rec; else delete window._pdmDocs[ot];
     window._pdmDocsTouched.add(ot);
@@ -27623,13 +27637,15 @@ function twdOpen(key, evs, title) {
   }
   const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const WD = '日月火水木金土'; const d = new Date(key + 'T00:00:00');
-  // OT番号ごとにまとめる
+  // OT番号＋品名ごとにまとめる
   const g = new Map();
   evs.forEach(ev => {
     const kid = ev.kids && ev.kids[0];
     const ot = (kid ? kid.ot : ev.ot) || '-', name = kid ? kid.name : ev.label;
-    if (!g.has(ot)) g.set(ot, { ot, name, client: psShort(ev.client), dno: ev.drawingno || '', orders: new Map(), units: [] });
-    const x = g.get(ot);
+    // 左右で同じOT番号の製品（例 Z下左・Z下右）は、品名ごとに別のカードにする
+    const gk = ot + '|' + name;
+    if (!g.has(gk)) g.set(gk, { ot, name, client: psShort(ev.client), dno: ev.drawingno || '', orders: new Map(), units: [] });
+    const x = g.get(gk);
     x.orders.set(ev.orderno || '—', (x.orders.get(ev.orderno || '—') || 0) + 1);
     x.units.push({ seal: (kid ? kid.seal : ev.sealno) || '', orderno: ev.orderno || '', dno: ev.drawingno || '', order_id: ev.order_id, id: kid ? kid.id : '', ukey: twUnitKey(ev) });
   });
@@ -30822,7 +30838,6 @@ function openPdModal(id) {
     'width_mm','depth_mm','height_mm','weight_kg','stroke_mm','sliding_resistance','rotatable'];
 
   const childSection = document.getElementById('pd-child-section');
-  document.querySelectorAll('#pd-modal-overlay .pd-brake-only').forEach(el => el.style.display = canSeeBrake() ? '' : 'none');
   setTimeout(pdmPdocSync, 0);   // 工程別資料：開いた製品のOT番号で表示
 
   // select に前回補った「旧データ」用の一時optionが残っていれば除去
@@ -30872,6 +30887,7 @@ function openPdModal(id) {
     // 新規でもセット詳細（内訳）を登録できるようにする（保存時に親→内訳の順に登録）
     childSection.style.display = 'block';
     document.getElementById('pd-child-rows').innerHTML = '<div style="text-align:center;padding:8px;font-size:11px;color:#9ca3af;">内訳データなし（OT番号を「,」区切りで入れると自動で行を作ります）</div>';
+    pdmDocsRefreshSoon();
   }
   modal.classList.add('open');
 }
@@ -30898,6 +30914,7 @@ async function loadPdChildRows(parentDesignid) {
     } else {
       rows.forEach(row => renderPdChildRow(row));
     }
+    pdmDocsRefreshSoon();
   } catch(e) {
     container.innerHTML = `<div style="color:#dc2626;font-size:11px;padding:6px;">読み込みエラー: ${e.message}</div>`;
   }
@@ -30908,7 +30925,7 @@ function renderPdChildRow(row) {
   const container = document.getElementById('pd-child-rows');
   const div = document.createElement('div');
   div.dataset.childId = row.id || '';
-  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 64px minmax(120px,auto) 36px; gap:6px; align-items:center;';
+  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 64px 36px; gap:6px; align-items:center;';
   div.innerHTML = `
     <input type="text" placeholder="OT番号 (例: OT-102541-5)" value="${row.ot_number || ''}"
       style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;"
@@ -30919,7 +30936,6 @@ function renderPdChildRow(row) {
     <input type="number" min="1" placeholder="数量" value="${row.quantity != null ? row.quantity : 1}"
       style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;"
       onchange="markChildDirty(this)">
-    <div class="pdm-docs"></div>
     <button onclick="deletePdChildRow(this)" title="削除"
       style="padding:4px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:5px;cursor:pointer;font-size:13px;line-height:1;">✕</button>
   `;
@@ -30937,7 +30953,7 @@ function addPdChildRow() {
   const div = document.createElement('div');
   div.dataset.childId = '';
   div.dataset.isNew = 'true';
-  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 64px minmax(120px,auto) 36px; gap:6px; align-items:center;';
+  div.style.cssText = 'display:grid; grid-template-columns:1fr 1fr 64px 36px; gap:6px; align-items:center;';
   div.innerHTML = `
     <input type="text" placeholder="OT番号 (例: OT-102541-5)" value=""
       style="padding:6px 8px;border:1px solid #bfdbfe;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;background:#eff6ff;"
@@ -30948,7 +30964,6 @@ function addPdChildRow() {
     <input type="number" min="1" placeholder="数量" value="1"
       style="padding:6px 8px;border:1px solid #bfdbfe;border-radius:6px;font-size:12px;width:100%;box-sizing:border-box;background:#eff6ff;"
       onchange="markChildDirty(this)">
-    <div class="pdm-docs"></div>
     <button onclick="deletePdChildRow(this)" title="削除"
       style="padding:4px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:5px;cursor:pointer;font-size:13px;line-height:1;">✕</button>
   `;
@@ -30961,23 +30976,39 @@ function addPdChildRow() {
 window._pdmDocs = {}; window._pdmDocsTouched = new Set();
 function pdmDocsBind(row) {
   const ot = row.querySelector('input');
-  ot.addEventListener('input', () => pdmDocsCell(row));
-  pdmDocsCell(row);
+  ot.addEventListener('input', pdmDocsRefreshSoon);
+  pdmDocsRefreshSoon();
 }
-function pdmDocsCell(row) {
-  const cell = row.querySelector('.pdm-docs'); if (!cell) return;
-  const ot = row.querySelector('input').value.trim();
-  if (!ot) { cell.innerHTML = '<span style="font-size:10.5px;color:#cbd5e1;">OT番号を入力</span>'; return; }
-  const d = window._pdmDocs[ot] || {};
-  const e = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const btns = ctDocKinds().filter(([k]) => d[k]).map(([k, label]) =>
-    `<a class="ct-doc ct-doc-${k.replace('_url', '')}" href="${e(d[k])}" target="_blank" rel="noopener" title="${e(ot)} の${label}を開く">${label}</a>`).join('');
-  cell.innerHTML = btns + `<button type="button" class="ct-doc-edit${btns ? '' : ' empty'}" onclick="ctDocsOpen(decodeURIComponent('${encodeURIComponent(ot)}'),'modal')" title="${e(ot)} の図面URLを登録・変更">${btns ? '✎' : '＋ 図面登録'}</button>`;
+let _pdmDocsT = null;
+function pdmDocsRefreshSoon() { clearTimeout(_pdmDocsT); _pdmDocsT = setTimeout(pdmDocsRefresh, 150); }
+function pdmDocsCell() { pdmDocsRefreshSoon(); }
+// 図面の表（共通）：1行＝見出し（OT番号 or セット全体）＋登録済みの図面ボタン＋✎、その下にブレーキ資料（OTごと）
+//   rows: [{ label, sub, d: {approved_url..}, edit: "js", brakeOt }]
+function pdxDocsHtml(rows) {
+  const e = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  if (!rows.length) return '<div class="pdx-empty">OT番号を入れると、ここに図面の行ができます</div>';
+  return rows.map(r => {
+    const btns = ctDocKinds().filter(([k]) => r.d[k]).map(([k, label]) =>
+      `<a class="ct-doc ct-doc-${k.replace('_url', '')}" href="${e(r.d[k])}" target="_blank" rel="noopener" title="${e(r.label)} の${label}を開く">${label}</a>`).join('');
+    return `<div class="pdx-row${r.main ? ' main' : ''}"><div class="pdx-l">${e(r.label)}${r.sub ? `<small>${e(r.sub)}</small>` : ''}</div>`
+      + `<div class="pdx-b"><div class="pdx-btns">${btns || '<span class="pdx-none">図面なし</span>'}`
+      + (r.edit ? `<button type="button" class="pdx-edit" onclick="${r.edit}" title="${e(r.label)} の図面を登録・変更">${btns ? '✎ 変更' : '＋ 登録'}</button>` : '') + '</div>'
+      + (r.brakeOt && canSeeBrake() ? `<div class="pdoc-box" data-ot="${e(r.brakeOt)}"></div>` : '') + '</div></div>';
+  }).join('');
 }
+const PDX_KEYS = ['approved_url', 'drawing_url', 'old_drawing_url', 'component_url', 'child_drawing_url'];
+// 製品登録/変更モーダルの図面の表を描き直す
 function pdmDocsRefresh() {
-  document.querySelectorAll('#pd-child-rows [data-child-id]').forEach(pdmDocsCell);
+  const box = document.getElementById('pd-docs-table'); if (!box) return;
+  const pot = (document.getElementById('pd-ot_number')?.value || '').trim();
+  const kids = Array.from(document.querySelectorAll('#pd-child-rows [data-child-id]')).map(r => { const i = r.querySelectorAll('input'); return { ot: i[0].value.trim(), name: (i[1]?.value || '').trim() }; }).filter(k => k.ot);
+  const main = {}; PDX_KEYS.forEach(k => { const v = document.getElementById('pd-' + k)?.value.trim(); if (v) main[k] = v; });
+  const isSet = kids.length > 0;
+  const rows = [{ main: true, label: isSet ? 'セット全体' : (pot || '本体'), sub: isSet ? (pot || '') : '', d: main, edit: "ctDocsOpen('__main__','modal-main')", brakeOt: isSet ? '' : pot }];
+  kids.forEach(k => rows.push({ label: k.ot, sub: k.name, d: window._pdmDocs[k.ot] || {}, edit: `ctDocsOpen(decodeURIComponent('${encodeURIComponent(k.ot)}'),'modal')`, brakeOt: k.ot }));
+  box.innerHTML = pdxDocsHtml(rows);
+  pdocFill(box);
 }
-
 // OT番号欄に複数OT（例 OT-077052,OT-077053 ／ OT-076822-1,076823-1）を入れたら、内訳の行を自動で作る
 function pdSplitOts(v) {
   const parts = String(v || '').normalize('NFKC').split(/[,、，/]/).map(x => x.trim()).filter(Boolean);
@@ -30985,13 +31016,7 @@ function pdSplitOts(v) {
   return parts.map(x => { const m = x.match(/^(?:OT\s*-?\s*)?(\d{5,6})(-\d{1,2})?/i); return m ? 'OT-' + m[1].padStart(6, '0') + (m[2] || '') : ''; }).filter(Boolean);
 }
 // 製品登録/変更モーダルの工程別資料欄を、OT番号欄の内容に合わせて表示し直す
-function pdmPdocSync() {
-  const box = document.getElementById('pd-pdoc'); if (!box) return;
-  const v = document.getElementById('pd-ot_number')?.value || '';
-  box.dataset.ot = v;
-  const hint = document.getElementById('pd-pdoc-hint'); if (hint) hint.style.display = pdocOts(v).length ? 'none' : '';
-  pdocFill(box.parentElement);
-}
+function pdmPdocSync() { pdmDocsRefreshSoon(); }
 function pdOtToChildRows() {
   pdmPdocSync();
   const ots = pdSplitOts(document.getElementById('pd-ot_number')?.value);
@@ -31000,7 +31025,7 @@ function pdOtToChildRows() {
   const existing = Array.from(container.querySelectorAll('[data-child-id]')).map(r => r.querySelector('input').value.trim()).filter(Boolean);
   const add = ots.filter(o => !existing.includes(o));
   if (!add.length) return;
-  add.forEach(o => { addPdChildRow(); const rows = container.querySelectorAll('[data-child-id]'); const r = rows[rows.length - 1]; r.querySelector('input').value = o; r.dataset.dirty = 'true'; pdmDocsCell(r); });
+  add.forEach(o => { addPdChildRow(); const rows = container.querySelectorAll('[data-child-id]'); const r = rows[rows.length - 1]; r.querySelector('input').value = o; r.dataset.dirty = 'true'; }); pdmDocsRefreshSoon();
   if (typeof puToast === 'function') puToast(`セット詳細（内訳）に ${add.length} 行追加しました。内訳名称を入れてください`);
 }
 
@@ -31028,6 +31053,7 @@ async function deletePdChildRow(btn) {
     }
   }
   row.remove();
+  pdmDocsRefreshSoon();
   const container = document.getElementById('pd-child-rows');
   if (container.children.length === 0) {
     container.innerHTML = '<div style="text-align:center;padding:8px;font-size:11px;color:#9ca3af;">内訳データなし</div>';
