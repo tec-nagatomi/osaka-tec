@@ -1162,6 +1162,13 @@
   .ts-chip:hover { background:#e0f2fe; box-shadow:0 0 0 1px #7dd3fc; }
   .ts-wrap.q-on .ts-chip { opacity:.3; } .ts-wrap.q-on .ts-chip.hit { opacity:1; background:#fde047; box-shadow:0 0 0 1.5px #f59e0b; }
   .ts-none { color:#cbd5e1; }
+  .ts-chip.due { color:#9a3412; background:#fff7ed; box-shadow:inset 0 0 0 1px #fdba74; border-radius:4px; }
+  .ts-chip.due b { color:#9a3412; } .ts-chip.due::after { content:'納期'; font-size:9px; font-weight:800; color:#fff; background:#f97316; border-radius:3px; padding:0 3px; margin-left:3px; vertical-align:1px; }
+  #page-top .ms-view { display:inline-flex; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; margin-left:10px; }
+  #page-top .ms-view button { font:inherit; font-size:12px; font-weight:700; padding:6px 12px; border:none; background:#fff; color:#64748b; cursor:pointer; }
+  #page-top .ms-view button.on { background:#1d8fd6; color:#fff; }
+  #page-top .ms-dwrap .ts-table th { top:var(--msh,50px); }
+  #page-top .ms-due-note { font-size:11px; color:#9a3412; margin-left:8px; }
   .ts-empty { padding:30px; text-align:center; color:#94a3b8; font-size:13px; }
   .cdm-ts-title { color:#0369a1; }
   /* ===== TOP 再デザイン ===== */
@@ -26225,7 +26232,28 @@ async function ctDocsSave(ot, ctx = 'order') {
 //   取り込み：ヘッダー「月間予定インポート」でExcelを選ぶ → 今月以降の月シートを読み取り（色・結合も）
 //            → SUPABASE の monthly_schedule テーブルに月ごとに保存（全員の画面に反映）
 //   表示：TOPの「月間予定」タブ。左右2列（OKK & その他／出石）。品目を押すと明細、製作完了はグレーアウト
-const MS = { months: [], idx: 0, loaded: false };
+const MS = { months: [], idx: 0, loaded: false, view: (() => { try { return localStorage.getItem('msView') || 'excel'; } catch (e) { return 'excel'; } })(), didx: 0 };
+function msSetView(v) { MS.view = v; try { localStorage.setItem('msView', v); } catch (e) {} msRender(); }
+const msViewBtns = () => `<span class="ms-view"><button type="button" class="${MS.view !== 'data' ? 'on' : ''}" onclick="msSetView('excel')" title="取り込んだ月間予定表（Excel）をそのまま表示">月間予定表</button><button type="button" class="${MS.view === 'data' ? 'on' : ''}" onclick="msSetView('data')" title="受注データの出荷日（空白なら各注納期）で、週間予定と同じ形に細分化して表示">受注データ</button></span>`;
+// 受注データ表示：今月から4か月分。週間予定と同じ表（日付×取引先×機種(OT)台数）で1か月分を出す
+async function msRenderData(box) {
+  const now = new Date(), months = [];
+  for (let i = 0; i < 4; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push({ y: d.getFullYear(), m: d.getMonth() + 1 }); }
+  if (MS.didx >= months.length) MS.didx = 0;
+  const cur = months[MS.didx];
+  const days = []; for (let d = new Date(cur.y, cur.m - 1, 1); d.getMonth() === cur.m - 1; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0) days.push(new Date(d));
+  const from = psYmd(days[0]), to = psYmd(days[days.length - 1]);
+  const head = `<div class="ms-head"><div class="ms-tabs">${months.map((x, i) => `<button type="button" class="${i === MS.didx ? 'on' : ''}" onclick="MS.didx=${i};msRender()">${x.m}月<small>${x.y}</small></button>`).join('')}</div>${msViewBtns()}
+    <span class="ms-upd">受注データの出荷日で表示<span class="ms-due-note">（出荷日が空白の受注は各注納期で表示＝<span class="ts-chip due" style="cursor:default;margin:0;"><b>オレンジ</b></span>）</span>　品目を押すと明細を表示</span></div>`;
+  if (!box.querySelector('.ms-dwrap')) box.innerHTML = head + '<div class="ts-empty">読み込み中…</div>';
+  try { await tsEnsureJyuchu(from, to); } catch (e) { box.innerHTML = head + `<div class="ts-empty">受注データを読み込めませんでした：${msEsc(e.message)}</div>`; return; }
+  if (MS.view !== 'data' || document.getElementById('tp-month') !== box) return;
+  const { html, anyData } = tsBodyHtml(days, []);
+  box.innerHTML = head + `<div class="ms-dwrap"><table class="ts-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>出荷予定品　<small>機種(OT番号の下3桁＋枝番)台数・押すと受注とシールNoを表示</small></th></tr></thead><tbody>${html}</tbody></table>`
+    + (anyData ? '' : '<div class="ts-empty">この月の出荷予定（受注データ）はありません</div>') + '</div>';
+  const tr = box.querySelector('.ts-d.today');
+  if (tr) { const top = tr.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; box.scrollTop = Math.max(0, top - box.clientHeight / 3); }
+}
 function msXmlOf(cfb, path) {
   const i = cfb.FullPaths.findIndex(p => p.endsWith('/' + path));
   if (i < 0) return '';
@@ -26401,10 +26429,11 @@ function msRunsHtml(runs, a, b) {
 }
 async function msRender(force) {
   const box = document.getElementById('tp-month'); if (!box) return;
+  if (MS.view === 'data') { if (force) { MS.loaded = false; } return msRenderData(box); }
   if (!MS.loaded || force) box.innerHTML = '<div class="ts-empty">読み込み中…</div>';
   try { await msLoad(force); } catch (e) { box.innerHTML = `<div class="ts-empty">読み込めませんでした：${msEsc(e.message)}</div>`; return; }
   if (!MS.months.length) {
-    box.innerHTML = `<div class="ts-empty">月間予定がまだ取り込まれていません${hdrCanImport() ? '<br><small>ヘッダーの「📅 月間予定インポート」から 月間予定表2021.xlsx を選んでください</small>' : ''}</div>`;
+    box.innerHTML = `<div class="ms-head"><span></span>${msViewBtns()}</div><div class="ts-empty">月間予定がまだ取り込まれていません${hdrCanImport() ? '<br><small>ヘッダーの「📅 月間予定インポート」から 月間予定表2021.xlsx を選んでください</small>' : ''}</div>`;
     return;
   }
   const m = MS.months[MS.idx], blocks = (m.data && m.data.blocks) || [];
@@ -26447,7 +26476,7 @@ async function msRender(force) {
   };
   box.innerHTML = `
     <div class="ms-head">
-      <div class="ms-tabs">${MS.months.map((x, i) => { const [y, mo] = x.ym.split('-'); return `<button type="button" class="${i === MS.idx ? 'on' : ''}" onclick="MS.idx=${i};msRender()">${+mo}月<small>${y}</small></button>`; }).join('')}</div>
+      <div class="ms-tabs">${MS.months.map((x, i) => { const [y, mo] = x.ym.split('-'); return `<button type="button" class="${i === MS.idx ? 'on' : ''}" onclick="MS.idx=${i};msRender()">${+mo}月<small>${y}</small></button>`; }).join('')}</div>${msViewBtns()}
       <span class="ms-upd">${upd ? `取込 ${upd.getMonth() + 1}/${upd.getDate()} ${String(upd.getHours()).padStart(2, '0')}:${String(upd.getMinutes()).padStart(2, '0')}${m.updated_by ? '（' + msEsc(m.updated_by) + '）' : ''}` : ''}　品目を押すと明細を表示</span>
     </div>
     <div class="ms-grid">${blocks.map(b => `<div class="ms-blk">${blockHtml(b)}</div>`).join('')}</div>`;
@@ -27393,21 +27422,23 @@ async function tsEnsureJyuchu(from, to) {
   if (_tsJyBusy) { await _tsJyBusy; return tsEnsureJyuchu(from, to); }
   _tsJyBusy = (async () => {
     const f = need[0], t = need[need.length - 1];
-    const rows = await pnFetchAll(`jyuchu_data?select=id,seal_no,client,product_name,drawing_no,ot_number,category,order_no,ship_date&ship_date=gte.${f}&ship_date=lte.${t}&order=ship_date.asc,id.asc`);
+    // 出荷日が空白の受注は、各注納期（due_date）の日に出す
+    const rows = await pnFetchAll(`jyuchu_data?select=id,seal_no,client,product_name,drawing_no,ot_number,category,order_no,ship_date,due_date&or=(and(ship_date.gte.${f},ship_date.lte.${t}),and(ship_date.is.null,due_date.gte.${f},due_date.lte.${t}))&order=id.asc`);
     const needSet = new Set(need);
     need.forEach(k => { _tsJyLoaded.add(k); calJyuchuEvents[k] = []; });
     // 受注管理に登録済みの受注（注文No＋客先図番）があれば、その受注詳細を開けるようにつなぐ
     const ordKey = new Map(); (typeof allOrders !== 'undefined' ? allOrders : []).forEach(o => { if (o.orderno) ordKey.set(o.orderno + '|' + (o.drawingno || ''), o.id); });
     const synth = new Map(); let nid = -1;
     rows.forEach(r => {
-      const k = String(r.ship_date).slice(0, 10); if (!needSet.has(k)) return;   // 取得済みの日は二重に入れない
+      const dueOnly = !r.ship_date;
+      const k = String(r.ship_date || r.due_date || '').slice(0, 10); if (!needSet.has(k)) return;   // 取得済みの日は二重に入れない
       const okey = (r.order_no || '') + '|' + (r.drawing_no || '');
       let oid = ordKey.get(okey);
       if (oid == null) { if (!synth.has(okey + '|' + r.ot_number)) synth.set(okey + '|' + r.ot_number, nid--); oid = synth.get(okey + '|' + r.ot_number); }
       const name = r.product_name || r.drawing_no || '(不明)', ot = r.ot_number || '';
       const seal = /^9{3}$/.test(String(r.seal_no || '')) ? '' : String(r.seal_no || '');   // 999＝シールなし（パーツ）
       calJyuchuEvents[k].push({ label: name, shortLabel: name.length > 8 ? name.slice(0, 8) + '…' : name, drawingno: r.drawing_no || '', orderno: r.order_no || '', sealno: seal, order_id: oid,
-        client: r.client || '', ot, cat: r.category === 'パーツのみ' ? 'パーツ' : 'カバー', childOts: [ot || '-'], kids: [{ id: 'j' + r.id, seal: seal, delivery: k, name, ot: ot || '-' }], src: 'jyuchu' });
+        client: r.client || '', ot, cat: r.category === 'パーツのみ' ? 'パーツ' : 'カバー', childOts: [ot || '-'], kids: [{ id: 'j' + r.id, seal: seal, delivery: k, name, ot: ot || '-' }], src: 'jyuchu', dueOnly });
     });
   })();
   try { await _tsJyBusy; } finally { _tsJyBusy = null; }
@@ -27492,6 +27523,14 @@ function tsRender() {
   const qs = (document.getElementById('ts-q')?.value || '').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
   const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const WD = '日月火水木金土'; const today = psYmd(new Date());
+  const { html, anyData } = tsBodyHtml(days, qs);
+  wrap.classList.toggle('q-on', qs.length > 0);
+  wrap.innerHTML = `<table class="ts-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>出荷予定品　<small>機種(OT番号の下3桁＋枝番)台数・押すと受注とシールNoを表示</small></th></tr></thead><tbody>${html}</tbody></table>`
+    + (anyData ? '' : '<div class="ts-empty">この期間の出荷予定（受注データの出荷日）はありません</div>');
+}
+function tsBodyHtml(days, qs) {
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const WD = '日月火水木金土'; const today = psYmd(new Date());
   let anyData = false, html = '';
   window._tsChips = [];
   days.forEach((d, di) => {
@@ -27516,7 +27555,8 @@ function tsRender() {
         const hit = qs.length && qs.every(q => hay.includes(q));
         const idx = window._tsChips.push({ key, title: `${cl}　${md}`, evs: g.evs }) - 1;
         const tip = otList.map(([ot, o]) => `${ot}　${[...o.names].join(' / ')}　${o.n}台`).join('&#10;');
-        return `<span class="ts-chip${hit ? ' hit' : ''}" onclick="tsOpen(${idx})" title="${esc(tip).replace(/&amp;#10;/g, '&#10;')}"><b>${esc(md)}</b>${otList.map(([ot, o], i) => `${i ? ',' : ''}(${esc(tsOtShort(ot))})${o.n}台`).join('')}</span>`;
+        const due = g.evs.every(e => e.dueOnly), dueN = g.evs.filter(e => e.dueOnly).length;
+        return `<span class="ts-chip${hit ? ' hit' : ''}${due ? ' due' : ''}" onclick="tsOpen(${idx})" title="${esc(tip).replace(/&amp;#10;/g, '&#10;')}${dueN ? '&#10;※出荷日が空白のため各注納期で表示（' + dueN + '台）' : ''}"><b>${esc(md)}</b>${otList.map(([ot, o], i) => `${i ? ',' : ''}(${esc(tsOtShort(ot))})${o.n}台`).join('')}</span>`;
       }).join('');
       const n = [...byCl.get(cl).values()].reduce((a, g) => a + g.evs.length, 0);
       return { cl, n, chips };
@@ -27528,9 +27568,7 @@ function tsRender() {
     if (!rows.length) html += `<tr class="ts-r${wk}">${dateCell}<td class="ts-c"></td><td class="ts-i"><span class="ts-none">—</span></td></tr>`;
     else rows.forEach((r, i) => { html += `<tr class="ts-r${i === 0 ? wk : ''}">${i === 0 ? dateCell : ''}<td class="ts-c">${esc(r.cl)}<small>${r.n}台</small></td><td class="ts-i">${r.chips}</td></tr>`; });
   });
-  wrap.classList.toggle('q-on', qs.length > 0);
-  wrap.innerHTML = `<table class="ts-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>出荷予定品　<small>機種(OT番号の下3桁＋枝番)台数・押すと受注とシールNoを表示</small></th></tr></thead><tbody>${html}</tbody></table>`
-    + (anyData ? '' : '<div class="ts-empty">この期間の出荷予定（受注データの出荷日）はありません</div>');
+  return { html, anyData };
 }
 function tsOpen(i) {
   const c = (window._tsChips || [])[i]; if (!c) return;
