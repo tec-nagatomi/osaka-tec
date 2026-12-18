@@ -1010,6 +1010,27 @@
   .twd-meter { margin:8px 0 10px; }
   .twm-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px; }
   .twm-t { font-size:11.5px; font-weight:800; color:#475569; letter-spacing:.04em; }
+  .twh-btn { margin-left:8px; font:inherit; font-size:11px; font-weight:700; letter-spacing:0; padding:3px 10px; border-radius:999px; border:1px solid #bae6fd; background:#f0f9ff; color:#0369a1; cursor:pointer; }
+  .twh-btn:hover { background:#e0f2fe; }
+  #twh-ov { position:fixed; inset:0; z-index:5200; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:24px; }
+  #twh-ov .twh-box { background:#fff; border-radius:16px; width:min(760px,96vw); max-height:86vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(15,23,42,.3); overflow:hidden; }
+  #twh-ov .twh-head { display:flex; align-items:center; gap:12px; padding:14px 18px; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; }
+  #twh-ov .twh-t { font-size:16px; font-weight:800; } #twh-ov .twh-s { font-size:11.5px; opacity:.85; }
+  #twh-ov .twh-x { margin-left:auto; width:32px; height:32px; border-radius:50%; border:none; background:rgba(255,255,255,.2); color:#fff; font-size:18px; cursor:pointer; }
+  #twh-ov .twh-tabs { display:flex; gap:6px; padding:10px 18px; border-bottom:1px solid #e2e8f0; align-items:center; }
+  #twh-ov .twh-tab { font:inherit; font-size:12px; font-weight:700; padding:5px 14px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#475569; cursor:pointer; }
+  #twh-ov .twh-tab.on { background:#0369a1; border-color:#0369a1; color:#fff; }
+  #twh-ov .twh-cnt { margin-left:auto; font-size:12px; color:#64748b; } #twh-ov .twh-cnt b { font-size:16px; color:#0f172a; }
+  #twh-ov .twh-body { overflow:auto; padding:4px 18px 16px; }
+  #twh-ov .twh-day { font-size:12px; font-weight:800; color:#0369a1; margin:14px 0 6px; display:flex; gap:8px; align-items:baseline; } #twh-ov .twh-day small { color:#94a3b8; font-weight:600; }
+  #twh-ov table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  #twh-ov td { padding:7px 8px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+  #twh-ov td.tm { color:#64748b; width:52px; font-variant-numeric:tabular-nums; }
+  #twh-ov td.ot { font-family:monospace; color:#0369a1; white-space:nowrap; }
+  #twh-ov td.sl { font-family:monospace; color:#334155; white-space:nowrap; }
+  #twh-ov td.cl { color:#64748b; white-space:nowrap; font-size:11.5px; }
+  #twh-ov td.sh { color:#64748b; white-space:nowrap; font-size:11.5px; }
+  #twh-ov .twh-empty { text-align:center; color:#94a3b8; padding:40px 0; font-size:13px; }
   .twm-c { font-size:11.5px; color:#64748b; } .twm-c b { font-size:15px; color:#0f172a; }
   .twm-grid { display:grid; grid-template-rows:auto auto auto; column-gap:0; row-gap:3px; padding:8px 10px 6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
   .twm-band { grid-row:1; margin:0 3px; text-align:center; }
@@ -20990,7 +21011,7 @@ function startRealtime() {
     // postgres_changes イベント
     if (msg.event === 'postgres_changes' && msg.payload) {
       const tbl = msg.payload?.data?.table;
-      if (tbl === 'tw_done') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); }
+      if (tbl === 'tw_done') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); if (typeof twdOnRealtime === 'function') twdOnRealtime(); }
       else if (tbl) rtScheduleReload(tbl);
     }
     // phx_reply（join応答など）
@@ -27643,12 +27664,67 @@ async function twdFillMeters() {
       legend += '<div class="tws-lg" style="--mc:' + col + '" title="' + tip + '"><i></i><b>' + esc(name) + '</b><small>' + esc(dept) + '・' + u.n + '台・' + fmtD(u.last) + '</small></div>';
     });
     segs = grps.map(g => '<div class="tws-grp" style="width:' + (g.n / whole * 100) + '%;--mc:' + g.col + '">' + g.parts.join('') + '<span class="tws-dl">' + esc(g.dept || '—') + '</span></div>').join('');
-    box.innerHTML = '<div class="twm-head"><span class="twm-t">製作進捗</span><span class="twm-c">' + (routeN[gi] ? '工程 <b>' + fullN + '</b> / ' + routeN[gi] + '　' : '') + '<b>' + rate + '</b>%</span></div>'
+    box.innerHTML = '<div class="twm-head"><span class="twm-t">製作進捗<button type="button" class="twh-btn" onclick="event.stopPropagation();twhOpen(' + gi + ')" title="自分が製作完了した履歴を見る">製作履歴</button></span><span class="twm-c">' + (routeN[gi] ? '工程 <b>' + fullN + '</b> / ' + routeN[gi] + '　' : '') + '<b>' + rate + '</b>%</span></div>'
       + '<div class="tws-bar">' + segs + '<div class="tws-rest" style="flex:1"></div>'
       + Array.from({ length: steps - 1 }, (_, k) => '<i class="tws-tick" style="left:' + ((k + 1) / steps * 100) + '%"></i>').join('') + '</div>'
       + (users.length ? '<div class="tws-legend">' + legend + '</div>' : '<div class="twm-none">まだ誰も製作完了していません</div>');
   });
 }
+// ==================== 製作履歴（自分が製作完了した記録の一覧） ====================
+//   明細カードの「製作履歴」から開く。この製品（カードのOT）だけ／すべて を切り替えられる
+const TWH = { gi: null, mode: 'prod', rows: [] };
+async function twhOpen(gi) {
+  const uid = currentUser && currentUser.userid; if (!uid) return;
+  const g = (window._twdGroups || [])[gi];
+  TWH.gi = gi; TWH.mode = g ? 'prod' : 'all';
+  TWH.ots = g && g.ot && g.ot !== '-' ? [g.ot] : [];
+  TWH.keys = g ? new Set(g.units.map(u => u.ukey)) : new Set();
+  TWH.title = g ? ((g.ot && g.ot !== '-' ? g.ot + '　' : '') + (g.name || '')) : '';
+  document.getElementById('twh-ov')?.remove();
+  const ov = document.createElement('div'); ov.id = 'twh-ov';
+  ov.innerHTML = '<div class="twh-box" onclick="event.stopPropagation()"><div class="twh-head"><div><div class="twh-t">製作履歴</div><div class="twh-s">' + twhEsc((currentUser.loginname || uid)) + ' さんが製作完了した記録</div></div><button class="twh-x" onclick="twhClose()">×</button></div>'
+    + '<div class="twh-tabs"><button class="twh-tab" data-m="prod" onclick="twhMode(\'prod\')" title="' + twhEsc(TWH.title) + '">この製品</button><button class="twh-tab" data-m="all" onclick="twhMode(\'all\')">すべて</button><span class="twh-cnt"></span></div>'
+    + '<div class="twh-body"><div class="twh-empty">読み込み中…</div></div></div>';
+  ov.onclick = twhClose;
+  document.body.appendChild(ov);
+  if (!g) ov.querySelector('.twh-tab[data-m="prod"]').style.display = 'none';
+  try {
+    TWH.rows = await pnFetchAll(`tw_done?userid=eq.${encodeURIComponent(uid)}&select=unit_key,ot,ship_date,done_at,product_name,seal,client&order=done_at.desc`);
+  } catch (e) { ov.querySelector('.twh-body').innerHTML = '<div class="twh-empty">読み込みに失敗しました</div>'; return; }
+  twhRender();
+}
+function twhEsc(t) { return String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function twhClose() { document.getElementById('twh-ov')?.remove(); }
+function twhMode(m) { TWH.mode = m; twhRender(); }
+function twhRender() {
+  const ov = document.getElementById('twh-ov'); if (!ov) return;
+  ov.querySelectorAll('.twh-tab').forEach(b => b.classList.toggle('on', b.dataset.m === TWH.mode));
+  const rows = TWH.mode === 'prod'
+    ? TWH.rows.filter(r => TWH.keys.has(r.unit_key) || (r.ot && TWH.ots.some(o => o === r.ot)))
+    : TWH.rows;
+  ov.querySelector('.twh-cnt').innerHTML = '<b>' + rows.length + '</b> 台';
+  if (!rows.length) { ov.querySelector('.twh-body').innerHTML = '<div class="twh-empty">' + (TWH.mode === 'prod' ? 'この製品はまだ製作完了していません' : 'まだ製作完了の記録がありません') + '</div>'; return; }
+  const wd = ['日', '月', '火', '水', '木', '金', '土'];
+  const by = new Map();
+  rows.forEach(r => { const d = new Date(r.done_at); const k = d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + wd[d.getDay()] + '）'; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const sd = v => { if (!v) return ''; const m = String(v).match(/(\d+)-(\d+)-(\d+)/); return m ? '出荷 ' + (+m[2]) + '/' + (+m[3]) : ''; };
+  ov.querySelector('.twh-body').innerHTML = [...by.entries()].map(([day, list]) =>
+    '<div class="twh-day">' + day + '<small>' + list.length + '台</small></div><table>' + list.map(r => {
+      const d = new Date(r.done_at);
+      return '<tr><td class="tm">' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</td>'
+        + '<td class="ot">' + twhEsc(r.ot || '') + '</td><td>' + twhEsc(r.product_name || '') + '</td>'
+        + '<td class="sl">' + (r.seal ? 'No.' + twhEsc(r.seal) : '') + '</td><td class="cl">' + twhEsc(r.client || '') + '</td><td class="sh">' + sd(r.ship_date) + '</td></tr>';
+    }).join('') + '</table>').join('');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('twh-ov')) { e.stopPropagation(); twhClose(); } }, true);
+
+// 明細を開いている間は、誰かが製作完了を押したら（リアルタイム通知）進捗メーターを描き直す。通知が届かないときのために60秒ごとにも更新
+let _twdRtTimer = null;
+function twdOnRealtime() {
+  if (!document.getElementById('twd-overlay')?.classList.contains('open')) return;
+  clearTimeout(_twdRtTimer); _twdRtTimer = setTimeout(() => twdFillMeters(), 700);
+}
+setInterval(() => { if (!document.hidden && document.getElementById('twd-overlay')?.classList.contains('open')) twdFillMeters(); }, 60000);
 // カードの左に製品写真（受注詳細と同じギャラリー。写真の追加・削除・代表写真の変更もできる）
 async function twdFillPhotos(ov) {
   const boxes = [...ov.querySelectorAll('.twd-pdg')]; if (!boxes.length) return;
