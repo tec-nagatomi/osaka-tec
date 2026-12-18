@@ -283,7 +283,19 @@
   .ps-mode { display:inline-flex; border:1px solid #0e7490; border-radius:8px; overflow:hidden; }
   .ps-mode button { border:none; background:#fff; color:#0e7490; font-weight:800; font-size:12.5px; padding:6px 12px; cursor:pointer; }
   .ps-mode button.on { background:#0e7490; color:#fff; }
-  .ps-pc.prod { cursor:default; }
+  .ps-pc.prod { cursor:pointer; }
+  .ps-pc.unref b, .ps-pc.unref u, .ps-pc.unref i { color:#dc2626 !important; }
+  .ps-pc .ps-unref { align-self:center; font-style:normal; font-size:9.5px; font-weight:800; color:#fff; background:#dc2626; border-radius:3px; padding:0 4px; margin-left:2px; line-height:15px; }
+  .ps-prod-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; padding:10px 12px; border-radius:10px; background:#f0fdfa; border:1px solid #99f6e4; }
+  .ps-prod-bar .nm { font-size:15px; font-weight:900; color:#0f172a; }
+  .ps-prod-bar .sub { font-size:12px; color:#475569; }
+  .ps-prod-bar .need { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12px; color:#0e7490; width:100%; }
+  .ps-prod-bar .need b { color:#0f172a; }
+  .ps-prod-bar .need .ok { color:#64748b; text-decoration:line-through; }
+  .ps-prod-bar .ur { color:#fff; background:#dc2626; font-size:11px; font-weight:800; border-radius:4px; padding:1px 6px; }
+  .ps-prod-bar button { margin-left:auto; border:none; background:#0e7490; color:#fff; font-weight:800; font-size:13px; border-radius:8px; padding:8px 18px; cursor:pointer; }
+  .ps-prod-bar button:disabled { background:#94a3b8; cursor:default; }
+  .ps-prod-bar .ro { margin-left:auto; font-size:11px; color:#94a3b8; }
   .ps-pc.prod b { font-weight:700; color:#0f172a; }
   .ps-pc.prod .ps-pn { font-size:10.5px; color:#0e7490; background:#ecfeff; border-radius:4px; padding:0 4px; margin-left:2px; }
   .ps-search { display:inline-flex; align-items:center; gap:6px; }
@@ -3277,7 +3289,10 @@
   #pp-pop .pp-left { width:560px; flex:0 0 560px; display:flex; flex-direction:column; gap:10px; max-height:calc(92vh - 60px); }
   #pp-pop .pp-left .ppc { align-self:flex-start; }
   #pp-pop .pp-left .pp-usage { width:auto !important; min-width:0 !important; flex:1; min-height:120px; max-height:none !important; }
-  #pp-pop .pp-detail { flex-wrap:wrap; }
+  /* 出荷予定（このプレートが必要な日）はポップアップの右側に並べる。画面が狭いときだけ下に回り込む */
+  #pp-pop .pp-detail { flex-wrap:nowrap; }
+  #pp-pop .pp-detail > .pp-sched { flex:0 0 auto; }
+  @media (max-width: 1520px) { #pp-pop .pp-detail { flex-wrap:wrap; } }
   #pp-pop .pp-left { width:600px; flex:0 0 600px; }
   #pp-pop .pp-otinfo { width:340px; flex:0 0 340px; display:flex; flex-direction:column; max-height:calc(92vh - 60px); }
   #pp-pop .pp-otinfo.all { width:420px; flex-basis:420px; }
@@ -3342,7 +3357,7 @@
   #pp-pop .pp-oi-btns { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:6px; }
   #pp-pop .pp-oi-btns button { height:30px; padding:0 14px; border-radius:6px; font-weight:800; font-size:12.5px; cursor:pointer; border:1px solid #cbd5e1; background:#fff; }
   #pp-pop .pp-oi-btns .save { background:#7c3aed; border-color:#7c3aed; color:#fff; }
-  #pp-pop .pp-sched { width:min(480px, calc(96vw - 940px)); min-width:400px; display:flex; flex-direction:column; max-height:calc(92vh - 60px); }
+  #pp-pop .pp-sched { width:min(480px, calc(96vw - 1000px)); min-width:400px; display:flex; flex-direction:column; max-height:calc(92vh - 60px); }
   #pp-pop .pp-sc-title { font-size:13px; font-weight:800; color:#0f172a; border-left:4px solid #f59e0b; padding-left:8px; margin-bottom:6px; }
   #pp-pop .pp-sc-title span { font-size:11px; color:#64748b; font-weight:700; margin-left:4px; }
   #pp-pop .pp-sc-stock { font-size:12px; color:#475569; margin-bottom:6px; }
@@ -9936,8 +9951,14 @@ function psShort(c) {
 //   （XとYが同じ伝票・同じ注文Noで来る受注を、セットのP番号すべてで数えるため。単体の登録より優先）
 let _psPdBySet = new Map();   // SET品：「OT-106381-1|OT-106382」（並べ替えたOTの組み合わせ）→ 製品マスタ
 const psSetKey = ots => [...new Set(ots)].sort().join('|');
+let _psPartsIdx = new Map();   // パーツのみの製品（パンタ単品など）：図番・OT番号（「用」などを除く）→ 製品マスタ
+const psPartsKey = s => String(s || '').normalize('NFKC').toUpperCase().replace(/[（(].*$/, '').replace(/\s*(旧)?用.*$/, '').replace(/\s/g, '');
 function psIndexPdByOt(pds) {
-  _psPdByOt = new Map(); _psPdBySet = new Map();
+  _psPdByOt = new Map(); _psPdBySet = new Map(); _psPartsIdx = new Map();
+  pds.forEach(p => {
+    if (!/パーツ/.test(p.product_category || '')) return;
+    [psPartsKey(p.customer_drawing_no), 'OT:' + psPartsKey(p.ot_number)].forEach(k => { if (k && k !== 'OT:' && !_psPartsIdx.has(k)) _psPartsIdx.set(k, p); });
+  });
   const multi = [];
   pds.forEach(p => {
     const raw = String(p.ot_number || '').trim(); if (!raw) return;
@@ -9950,7 +9971,14 @@ function psIndexPdByOt(pds) {
 }
 // 受注データ（注文単位）→ 製品マスタ。1つの注文に複数のOT（XY軸SET＝X軸とY軸）があれば、SET品の製品を優先して
 //   SETの部品（X軸分＋Y軸分）で数える。以前はOTの若い方（X軸）だけで数えていたため、Y軸の分が抜けていた
+// 「1台分=4個」「1台分＝4コ」→ 4（見つからなければ 1）
+function psPerSet(r, pd) {
+  const m = [r.product_name, r.drawing_no, pd && pd.product_name, pd && pd.ot_number].map(x => String(x || '').normalize('NFKC')).join(' ').match(/1台分\s*=\s*(\d+)\s*[個コ]/);
+  return m ? Number(m[1]) || 1 : 1;
+}
 function psPdForRow(r) {
+  // パーツのみ（シールNoなし）の注文：パーツの製品（例 E670H(A64)X軸用ﾊﾟﾝﾀ）だけを探す。本体カバーの製品には当てない
+  if (r.no_seal) return _psPartsIdx.get(psPartsKey(r.drawing_no)) || _psPartsIdx.get('OT:' + psPartsKey(r.ot_number)) || null;
   if (Number(r.n_ots) > 1) {
     const ots = String(r.ots || '').split(',').filter(Boolean);
     const setPd = _psPdBySet.get(psSetKey(ots))
@@ -10228,6 +10256,41 @@ async function psImport(ev) {
 }
 
 let _psUsed = new Set();   // 使用登録済み：'P番号|出荷日|注文No'
+let _psUnref = new Set();  // 週間予定に記載のない受注：'出荷日|注文No'（赤字で表示）
+// 週間予定（TOPのPDF）に記載のない受注を調べる（前後の日に書かれている「日付ちがい」は除く）
+async function psLoadUnref() {
+  try {
+    const R = await tpCalcUnreflected();
+    _psUnref = new Set(R.rows.filter(x => !x.tec && x.ev && x.ev.orderno).map(x => x.key + '|' + x.ev.orderno));
+  } catch (e) { _psUnref = new Set(); console.warn('[パンタ予定表] 週間予定との照合をスキップ', e.message); }
+}
+// 製品名表示で製品を押したとき：使うプレートの詳細＋「製作完了」（台数分の全プレートを在庫から引き、製作済として記録）
+async function psProdOpen(ev, el, idx) {
+  const it = (window._psProd || [])[idx]; if (!it) return;
+  const x = it.x;
+  el.dataset.pp = encodeURIComponent(JSON.stringify([...new Map(x.lines.flatMap(l => l.parts).map(pp => [pp.no, { no: pp.no, qty: pp.qty }])).values()]));
+  el.dataset.from = 'master';   // 1枚でも出荷予定の一覧は出さず、製品のプレート詳細にする
+  await ppOpenPop(ev, el);
+  const pop = document.getElementById('pp-pop'); if (!pop || pop._src !== el) return;
+  pop._psMode = 'use';
+  pop._otSelLines = x.lines;
+  const fmt = v => Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v).toLocaleString('ja-JP') : v.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+  const dt = new Date(it.d + 'T00:00:00'), WD = '日月火水木金土';
+  const need = [...x.ps.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([p, n]) => {
+    const done = x.lines.every(l => !l.parts.some(pp => pp.no === p) || _psUsed.has(psUseKey(p, l.d, l.on)));
+    return `<span class="${done ? 'ok' : ''}">${p} <b>×${fmt(n)}</b>本</span>`;
+  }).join('');
+  const allDone = x.lines.every(l => l.parts.every(pp => _psUsed.has(psUseKey(pp.no, l.d, l.on))));
+  const canEdit = typeof canEditPage === 'function' ? canEditPage('panta') : true;
+  const bar = document.createElement('div'); bar.className = 'ps-prod-bar';
+  bar.innerHTML = `<span class="nm">${pnEsc(it.name)}</span>
+    <span class="sub">${dt.getMonth() + 1}/${dt.getDate()}(${WD[dt.getDay()]})　${pnEsc(it.client)}　<b>${fmt(x.u)}台</b>　注文 ${x.lines.length}件</span>
+    ${x.unref ? `<span class="ur">週間予定に記載なし ${fmt(x.unref)}台</span>` : ''}
+    ${allDone ? '<button type="button" disabled>製作済</button>' : canEdit ? `<button type="button" onclick="ppOtComplete(decodeURIComponent('${encodeURIComponent(it.name)}'), this)" title="この日のこの製品の台数分、使うプレートをすべて在庫から引き、製作済にします">製作完了</button>` : '<span class="ro">在庫の変更は進捗管理の編集権限が必要です</span>'}
+    <div class="need">必要本数：${need}</div>`;
+  pop.querySelector('.pp-pop-head')?.after(bar);
+  ppPlacePop(pop);
+}
 let _psLast = null;        // 最後に表示した予定表（rows, from, to）
 const psUseKey = (p, d, on) => `${p}|${String(d).slice(0, 10)}|${on || ''}`;
 async function psLoadUsed(from, to) {
@@ -10256,14 +10319,14 @@ async function psLoad() {
     if (!_pnMaster.length) await loadPantaPage();
     if (!_psPdByOt.size) {
       const pFilter = encodeURIComponent('[{"cat":"P"}]');
-      const pds = await pnFetchAll(`productdate?select=ot_number,customer_drawing_no,product_name,parts&parts=cs.${pFilter}`);
+      const pds = await pnFetchAll(`productdate?select=ot_number,customer_drawing_no,product_name,product_category,parts&parts=cs.${pFilter}`);
       _psPdByOt = new Map();
       psIndexPdByOt(pds);
     }
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/panta_ship_plan`, { method: 'POST', headers: sbHeaders(), body: JSON.stringify({ d_from: from, d_to: to }) });
     if (!res.ok) throw new Error('受注データの取得に失敗しました（' + res.status + '）');
     const rows = await res.json();
-    await psLoadUsed(from, to);
+    await Promise.all([psLoadUsed(from, to), psLoadUnref()]);
     _psLast = { rows, from, to };
     psRender(rows, from, to);
   } catch (e) { body.innerHTML = `<div class="pn-empty" style="color:#dc2626;">${pnEsc(e.message)}</div>`; }
@@ -10279,17 +10342,26 @@ function psRender(rows, from, to) {
   const body = document.getElementById('ps-body');
   document.getElementById('ps-mode-p')?.classList.toggle('on', _psMode !== 'prod');
   document.getElementById('ps-mode-prod')?.classList.toggle('on', _psMode === 'prod');
+  window._psProd = [];
   const data = new Map();   // date → Map(client → {p:Map, pend:Map, n})
   let total = 0;
   rows.forEach(r => {
+    // パーツのみ（シールNoなし）は、P番号が登録されたパンタの製品だけ（それ以外は表に出さない）
+    if (r.no_seal) { const p0 = psPdForRow(r); if (!p0 || !(p0.parts || []).some(x => x && x.cat === 'P' && x.no)) return; }
     const d = String(r.ship_date).slice(0, 10), c = psShort(r.client);
     if (!data.has(d)) data.set(d, new Map());
     const dm = data.get(d);
     if (!dm.has(c)) dm.set(c, { p: new Map(), pend: new Map(), n: 0, po: new Map(), prod: new Map() });
     const g = dm.get(c); g.n++;
-    const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
+    let units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
     const pd = psPdForRow(r);
     const ps = pd ? (pd.parts || []).filter(x => x && x.cat === 'P' && x.no) : [];
+    // パーツのみ：P番号が登録されたパンタの製品だけ数える（ワイパー・スプリング等は出さない）。
+    //   数量は「個」。品名・図番の「1台分=4個」で台数にする（4個＝1台分）
+    if (r.no_seal) {
+      const per = psPerSet(r, pd);
+      if (per > 1) units /= per;
+    }
     if (ps.length) {
       ps.forEach(x => {
         const n = (Number(x.qty) || 0) * units; g.p.set(x.no, (g.p.get(x.no) || 0) + n); total += n;
@@ -10300,6 +10372,11 @@ function psRender(rows, from, to) {
       if (!g.prod.has(nm)) g.prod.set(nm, { u: 0, ps: new Map(), ot: new Set() });
       const gp = g.prod.get(nm); gp.u += units; (String(r.ots || r.ot_number || '')).split(',').filter(Boolean).forEach(o => gp.ot.add(o));
       ps.forEach(x => gp.ps.set(x.no, (gp.ps.get(x.no) || 0) + (Number(x.qty) || 0) * units));
+      // 製品をクリックしたときの「製作完了」用（パンタ情報の製作完了と同じ形）
+      if (!gp.lines) gp.lines = [];
+      const unref = _psUnref.has(d + '|' + (r.order_no || ''));
+      gp.lines.push({ ot: nm, d, on: r.order_no || '', parts: ps, units, client: r.client || '', name: nm, otFull: pd.ot_number || r.ot_number || '', unref });
+      if (unref) { gp.unref = (gp.unref || 0) + units; ps.forEach(x => { if (!g.unrefP) g.unrefP = new Map(); g.unrefP.set(x.no, (g.unrefP.get(x.no) || 0) + (Number(x.qty) || 0) * units); }); }
     }
     else {
       // 製品マスタで「Pなし」（パンタを使わない）にした製品・品名にBS部品を含む製品は「Pなし」、それ以外は「P未登録」
@@ -10328,13 +10405,21 @@ function psRender(rows, from, to) {
         const ons = [...(g.po.get(p) || [])], usedN = ons.filter(on => _psUsed.has(psUseKey(p, d, on))).length;
         const uc = usedN && usedN === ons.length ? ' used' : usedN ? ' used part' : '';
         const ut = usedN ? ` title="${usedN === ons.length ? '製作済' : `一部製作済（${usedN}/${ons.length}件）`}"` : '';
+        const ur = g.unrefP && g.unrefP.get(p);
+        if (ur) return `<span class="ps-pc${uc} unref"${usedN ? ut : ` title="${pnEsc(`週間予定に記載のない製品の分 ×${fmt(ur)}本を含みます`)}"`} data-pp="${data}" data-hl="${p}" data-n="${n}" data-q="${pnEsc((p + ' ' + p.replace('P-000', 'P-') + ' ' + (m?.size || '')).toLowerCase())}" onclick="ppOpenPop(event,this)"><b>${p}</b><i>${pnEsc(m?.size || '')}</i><u>×${fmt(n)}</u><em class="ps-unref" title="週間予定に記載なし">記載なし ${fmt(ur)}</em>${usedN ? `<em class="ps-done">${usedN === ons.length ? '製作済' : `一部済 ${usedN}/${ons.length}`}</em>` : ''}</span>`;
         return `<span class="ps-pc${uc}"${ut} data-pp="${data}" data-hl="${p}" data-n="${n}" data-q="${pnEsc((p + ' ' + p.replace('P-000', 'P-') + ' ' + (m?.size || '')).toLowerCase())}" onclick="ppOpenPop(event,this)"><b>${p}</b><i>${pnEsc(m?.size || '')}</i><u>×${fmt(n)}</u>${usedN ? `<em class="ps-done">${usedN === ons.length ? '製作済' : `一部済 ${usedN}/${ons.length}`}</em>` : ''}</span>`;
       }).join('') || '<span class="ps-none">－</span>';
       // 製品名表示（週間予定と同じ「品名 ×台数」）。カーソルを合わせると使うP番号と本数
       const prodChips = [...g.prod.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([nm, x]) => {
         const tip = [...x.ps.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([p, n]) => `${p}（${_ppMaster?.get(p)?.size || ''}）×${fmt(n)}`).join('\n');
         const q = (nm + ' ' + [...x.ot].join(' ') + ' ' + [...x.ps.keys()].map(p => p + ' ' + p.replace('P-000', 'P-') + ' ' + (_ppMaster?.get(p)?.size || '')).join(' ')).toLowerCase();
-        return `<span class="ps-pc prod" data-q="${pnEsc(q)}" title="${pnEsc([...x.ot].join(', ') + '\n' + tip)}"><b>${pnEsc(nm)}</b> ×${fmt(x.u)}<span class="ps-pn">P${x.ps.size}</span></span>`;
+        // P番号表示と同じ製作済の記録（P番号・出荷日・注文No）で、製品ごとの製作済を出す（2つの表示が連動）
+        const allMk = x.lines.flatMap(l => l.parts.map(pp => psUseKey(pp.no, l.d, l.on)));
+        const doneN = allMk.filter(k => _psUsed.has(k)).length;
+        const uc = doneN && doneN === allMk.length ? ' used' : doneN ? ' used part' : '';
+        const idx = window._psProd.push({ d, client: c, name: nm, x }) - 1;
+        const urTip = x.unref ? `\n週間予定に記載なし ×${fmt(x.unref)}台` : '';
+        return `<span class="ps-pc prod${uc}${x.unref ? ' unref' : ''}" data-q="${pnEsc(q)}" title="${pnEsc([...x.ot].join(', ') + '\n' + tip + urTip)}\n（押すとプレート詳細・製作完了）" onclick="psProdOpen(event,this,${idx})"><b>${pnEsc(nm)}</b> ×${fmt(x.u)}<span class="ps-pn">P${x.ps.size}</span>${x.unref ? `<em class="ps-unref">記載なし${x.unref < x.u ? ' ' + fmt(x.unref) : ''}</em>` : ''}${doneN ? `<em class="ps-done">${uc === ' used' ? '製作済' : '一部済'}</em>` : ''}</span>`;
       }).join('') || '<span class="ps-none">－</span>';
       const pend = [...g.pend.entries()].sort((a, b) => a[0].split('\t')[1] < b[0].split('\t')[1] ? -1 : 1).map(([k, u]) => {
         const [nm, tag] = k.split('\t');
@@ -10551,7 +10636,7 @@ let _psPdByDrawing = new Map();
 async function psEnsureMaps() {
   if (_psPdByOt.size && _psPdByDrawing.size) return;
   const pFilter = encodeURIComponent('[{"cat":"P"}]');
-  const pds = await pnFetchAll(`productdate?select=ot_number,customer_drawing_no,product_name,parts&parts=cs.${pFilter}`);
+  const pds = await pnFetchAll(`productdate?select=ot_number,customer_drawing_no,product_name,product_category,parts&parts=cs.${pFilter}`);
   _psPdByOt = new Map(); _psPdByDrawing = new Map();
   psIndexPdByOt(pds);
   pds.forEach(p => {
@@ -10568,7 +10653,7 @@ async function psPlanRows(from, to) {
   _psPlanCache = { key, at: Date.now(), rows };
   return rows;
 }
-function psProductOf(r) { if (Number(r.n_ots) > 1) return psPdForRow(r); return _psPdByOt.get((r.ot_number || '').trim()) || _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null); }
+function psProductOf(r) { if (r.no_seal || Number(r.n_ots) > 1) return psPdForRow(r); return _psPdByOt.get((r.ot_number || '').trim()) || _psPdByDrawing.get((r.drawing_no || '').trim()) || (typeof _pnPdByDrawing !== 'undefined' ? _pnPdByDrawing.get((r.drawing_no || '').trim()) : null); }
 
 async function ppLoadSchedule(pno, pop, el) {
   const box = pop.querySelector('#pp-sched');
@@ -10583,7 +10668,8 @@ async function ppLoadSchedule(pno, pop, el) {
       const pd = psProductOf(r); if (!pd) return;
       const per = (pd.parts || []).filter(x => x && x.cat === 'P' && x.no === pno).reduce((a, x) => a + (Number(x.qty) || 0), 0);
       if (!per) return;
-      const units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
+      let units = (Number(r.quantity) || 0) * (Number(r.rows_day) || 0) / (Number(r.rows_total) || 1);
+      if (r.no_seal) units /= psPerSet(r, pd);   // パーツのみ：数量は個（1台分=4個 → 4個で1台分）
       const need = Math.round(per * units * 10) / 10;
       if (need > 0) lines.push({ otFull: pd.ot_number || r.ot_number || '', ot: otBase(pd.ot_number) || otBase(r.ot_number), d: String(r.ship_date).slice(0, 10), need, name: (/[,、，]/.test(pd.ot_number || '') ? pd.product_name : '') || r.product_name || pd.product_name || '', isSet: /[,、，]/.test(pd.ot_number || ''), client: psShort(r.client), on: r.order_no || '', units, per, parts: (pd.parts || []).filter(x => x && x.cat === 'P' && x.no), qty: Number(r.quantity) || 0, rows_day: Number(r.rows_day) || 0, rows_total: Number(r.rows_total) || 1 });
     });
@@ -24532,6 +24618,7 @@ async function ppOtComplete(b, btn) {
   } catch (e) { fails.push('製作済の記録：' + e.message); }
   if (_psLast) psRender(_psLast.rows, _psLast.from, _psLast.to);
   psRenderSchedule(pop);
+  { const pb = pop.querySelector('.ps-prod-bar button'); if (pb && !fails.length) { pb.disabled = true; pb.textContent = '製作済'; } }
   if (fails.length) alert('一部の処理に失敗しました。\n' + fails.join('\n'));
   else alert('在庫に反映しました。');
 }
