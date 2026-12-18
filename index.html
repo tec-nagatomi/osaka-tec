@@ -10016,7 +10016,11 @@ function psPdForRow(r) {
       return { ot_number: ots.join(','), product_name: r.product_name, parts: each.flatMap(p => p.parts || []) };
     if (setPd) return setPd;
   }
-  return _psPdByOt.get((r.ot_number || '').trim()) || (typeof _psPdByDrawing !== 'undefined' && _psPdByDrawing.get((r.drawing_no || '').trim())) || _pnPdByDrawing.get((r.drawing_no || '').trim());
+  // 左右で同じOT番号の製品（例 NV-5000 X右・X左）は、客先図番が一致して OT番号も同じ製品を優先
+  const dno = (r.drawing_no || '').trim(), rot = (r.ot_number || '').trim();
+  const byD = dno && ((typeof _psPdByDrawing !== 'undefined' && _psPdByDrawing.get(dno)) || (typeof _pnPdByDrawing !== 'undefined' && _pnPdByDrawing.get(dno)));
+  if (byD && rot && pdocOts(byD.ot_number || '').includes(rot)) return byD;
+  return _psPdByOt.get(rot) || byD;
 }
 function psYmd(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function psMonday(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
@@ -27835,7 +27839,7 @@ async function twdFillPhotos(ov) {
   }
   boxes.forEach(b => {
     const ot = b.dataset.ot, dno = b.dataset.dno;
-    const rec = pds.find(p => otsOf(p).includes(ot)) || (dno && pds.find(p => p.customer_drawing_no === dno)) || pds.find(p => otsOf(p).includes(baseOf(ot))) || null;
+    const rec = (dno && pds.find(p => p.customer_drawing_no === dno && otsOf(p).some(o => o === ot || o === baseOf(ot)))) || pds.find(p => otsOf(p).includes(ot)) || (dno && pds.find(p => p.customer_drawing_no === dno)) || pds.find(p => otsOf(p).includes(baseOf(ot))) || null;
     pdgMount(b.id, () => rec);
   });
 }
@@ -27869,7 +27873,9 @@ async function twdFillDocs(ov) {
     ['child_drawing_url', '子図面', 'ch', '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M8.6 7.5l6.8 3M8.6 16.5l6.8-3"/>'],
   ];
   boxes.forEach(b => {
-    let p = _twdPdCache.get(b.dataset.ot);
+    // 左右で同じOT番号の製品があるので、OT番号＋客先図番が一致する製品を最優先
+    let p = b.dataset.dno ? pds.find(x => x.customer_drawing_no === b.dataset.dno && otsOf(x).some(o => o === b.dataset.ot || o === baseOf(b.dataset.ot))) : null;
+    if (!p) p = _twdPdCache.get(b.dataset.ot);
     if (!p && b.dataset.dno) p = pds.find(x => x.customer_drawing_no === b.dataset.dno) || null;
     const btns = p ? DOCS.filter(([k]) => p[k]).map(([k, lbl, cls, ic]) =>
       `<a class="twd-doc ${cls}" href="${esc(p[k])}" target="_blank" rel="noopener" title="${esc(lbl)}を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${lbl}</a>`).join('') : '';
