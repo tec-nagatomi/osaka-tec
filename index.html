@@ -23651,7 +23651,9 @@ function renderDetailModal(p, children) {
       ? `<a class="dm-link" href="javascript:void(0)" onclick="openPdfEditor('${q(p.source_file_url)}','${q(p.source_file_name || '注文書')}',${p.id})" title="注文書の原本を開いて編集">${fileIcon}<span>${esc(p.source_file_name || '注文書を開く')}</span></a>`
       : `<a class="dm-link" href="${esc(p.source_file_url)}" target="_blank" rel="noopener" title="注文書の原本を開く">${fileIcon}<span>${esc(p.source_file_name || '注文書を開く')}</span></a>`)
     : '<span class="dm-muted">なし</span>';
-  const urlPills = pd ? [
+  // セットでない製品は、図面ボタンを子データの各行に出す（子データが無いときだけここに出す）
+  const docsInRows = !!pd && !(window._pdChildList || []).length && (children || []).length > 0;
+  const urlPills = pd && !docsInRows ? [
       ['承認図', pd.approved_url], ['図面', pd.drawing_url], ['旧図面', pd.old_drawing_url], ['構成パーツ', pd.component_url], ['子図面', pd.child_drawing_url]
     ].filter(x => x[1]).map(([label, url, c]) => `<a class="dm-url${c ? ' ' + c : ''}" href="${esc(url)}" target="_blank" rel="noopener">${extIcon}${label}</a>`).join('') : '';
   const near = isNearDeadline(p.deliverydate);
@@ -26099,11 +26101,13 @@ function ctDocKinds() { return CT_DOC_KINDS.filter(([k]) => k !== 'brake_url' ||
 // ctx: 'order'＝受注詳細（_detailProductdate）／'pd'＝製品登録の製品詳細（pdDetailCurrentId の製品）
 function ctDocsPd(ctx) {
   if (ctx === 'modal') return { designid: null, product_name: document.getElementById('pd-product_name')?.value || '', ot_docs: window._pdmDocs };
+  if (ctx === 'order-main') { const pd = _detailProductdate; if (!pd) return null; const d = {}; CT_DOC_KINDS.forEach(([k]) => { if (pd[k]) d[k] = pd[k]; }); return Object.assign(Object.create(pd), { ot_docs: { [pd.ot_number || '']: d }, _main: pd }); }
   return ctx === 'pd' ? (allProductdate || []).find(r => r.designid === pdDetailCurrentId) : _detailProductdate;
 }
 function ctDocsHtml(ot, isSet, ctx = 'order') {
+  if (!isSet && ctx === 'order' && _detailProductdate) { ctx = 'order-main'; ot = _detailProductdate.ot_number || ''; isSet = true; }
   const pd = ctDocsPd(ctx);
-  if (!pd || !ot || ot === '-' || !isSet) return '<span class="dm-muted">－</span>';
+  if (!pd || ((!ot || ot === '-') && ctx !== 'order-main') || !isSet) return '<span class="dm-muted">－</span>';
   const d = (pd.ot_docs || {})[ot] || {};
   const e = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const btns = ctDocKinds().filter(([k]) => d[k]).map(([k, label]) =>
@@ -26150,6 +26154,25 @@ async function ctDocsSave(ot, ctx = 'order') {
     return;
   }
   const btn = ov.querySelector('.ctd-save'); btn.disabled = true; btn.textContent = '保存中…';
+  if (ctx === 'order-main') {   // セットでない製品：製品マスタの図面情報（承認図URLなどの列）をそのまま更新
+    try {
+      const main = pd._main, body = {};
+      CT_DOC_KINDS.forEach(([k]) => { if (ov.querySelector(`.ctd-in[data-k="${k}"]`)) body[k] = rec[k] || null; });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${main.designid}`, {
+        method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      Object.assign(main, body);
+      const ap = (allProductdate || []).find(r => r.designid === main.designid); if (ap) Object.assign(ap, body);
+      ctDocsClose();
+      const tb = document.querySelector('#detail-view-content .child-table tbody');
+      if (tb) tb.innerHTML = buildChildRows(_detailChildren || []);
+      if (typeof puToast === 'function') puToast('図面情報を保存しました', '#0369a1');
+    } catch (err) {
+      alert('図面の保存に失敗しました：' + err.message); btn.disabled = false; btn.textContent = '保存';
+    }
+    return;
+  }
   try {
     // 保存直前に最新の ot_docs を読み直してから、このOTの分だけ差し替える（他の人の登録を消さない）
     const cur = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${pd.designid}&select=ot_docs`, { headers: sbHeaders() }).then(r => r.json());
