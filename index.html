@@ -21015,6 +21015,9 @@ function startRealtime() {
       else if (tbl) rtScheduleReload(tbl);
     }
     // phx_reply（join応答など）
+    if (msg.event === 'system' && msg.payload && msg.payload.status && msg.payload.status !== 'ok') {
+      console.warn('[RT] リアルタイム購読エラー', msg.payload);
+    }
     if (msg.event === 'phx_reply' && msg.payload?.status === 'error') {
       console.warn('[RT] phx_reply error', msg.payload);
     }
@@ -27718,13 +27721,13 @@ function twhRender() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('twh-ov')) { e.stopPropagation(); twhClose(); } }, true);
 
-// 明細を開いている間は、誰かが製作完了を押したら（リアルタイム通知）進捗メーターを描き直す。通知が届かないときのために60秒ごとにも更新
+// 明細を開いている間は、誰かが製作完了を押したら（リアルタイム通知）進捗メーターを描き直す。通知が届かないときのために20秒ごとにも更新
 let _twdRtTimer = null;
 function twdOnRealtime() {
   if (!document.getElementById('twd-overlay')?.classList.contains('open')) return;
   clearTimeout(_twdRtTimer); _twdRtTimer = setTimeout(() => twdFillMeters(), 700);
 }
-setInterval(() => { if (!document.hidden && document.getElementById('twd-overlay')?.classList.contains('open')) twdFillMeters(); }, 60000);
+setInterval(() => { if (!document.hidden && document.getElementById('twd-overlay')?.classList.contains('open')) twdFillMeters(); }, 20000);
 // カードの左に製品写真（受注詳細と同じギャラリー。写真の追加・削除・代表写真の変更もできる）
 async function twdFillPhotos(ov) {
   const boxes = [...ov.querySelectorAll('.twd-pdg')]; if (!boxes.length) return;
