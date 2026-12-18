@@ -20095,6 +20095,18 @@ async function tpExportUnreflected() {
   ws['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 28 }, { wch: 22 }, { wch: 6 }, { wch: 40 }];
   ws['!autofilter'] = { ref: `A3:K${data.length + 3}` };
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '未反映リスト');
+  // 別シート：月間予定表で受注データと照らし合わせられなかった品目（日付・セット名）
+  try {
+    const ms = await msUnmatchedList();
+    const mhead = ['日付', '曜日', '表', 'セット名（月間予定の記載）', 'その行の記載', 'MEMO'];
+    const mdata = ms.list.map(x => { const d = new Date(x.date + 'T00:00:00'); return [x.date.replace(/-/g, '/'), WD[d.getDay()], x.block, x.t, x.line, x.memo]; });
+    const ws2 = XLSX.utils.aoa_to_sheet([
+      [ms.months.length ? `月間予定で受注データが見つからなかった品目（${ms.months.join('・')}）　計 ${mdata.length}件` : '月間予定が取り込まれていません'],
+      ['※月間予定表の品目のうち、その日の受注データ（出荷日。空白なら各注納期）と照らし合わせられなかったもの。休日（赤い日）は含めない'], mhead, ...mdata]);
+    ws2['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 16 }, { wch: 36 }, { wch: 70 }, { wch: 20 }];
+    ws2['!autofilter'] = { ref: `A3:F${mdata.length + 3}` };
+    XLSX.utils.book_append_sheet(wb, ws2, '月間予定_照合なし');
+  } catch (e) { console.warn('[未反映リスト] 月間予定の照合に失敗', e); }
   const now = new Date(), p2 = n => String(n).padStart(2, '0');
   XLSX.writeFile(wb, `未反映リスト_週間予定_${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.xlsx`);
   return list.length;
@@ -26484,6 +26496,31 @@ async function msRender(force) {
   // 今日の行が見えるように（ページ全体は動かさず、月間予定の枠の中だけスクロール）
   const tr = box.querySelector('tr.today');
   if (tr) { const top = tr.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; box.scrollTop = Math.max(0, top - box.clientHeight / 3); }
+}
+// 月間予定表（今月から先）で、受注データと照らし合わせられなかった品目の一覧（未反映リストの別シート用）
+async function msUnmatchedList() {
+  await msLoad();
+  const list = [], months = [];
+  const today = psYmd(new Date());
+  for (const m of MS.months) {
+    const blocks = (m.data && m.data.blocks) || [];
+    const dates = blocks.flatMap(b => b.days.map(d => d.date)).sort();
+    if (!dates.length) continue;
+    const [y, mo] = m.ym.split('-'); months.push(`${y}年${+mo}月`);
+    await tsEnsureJyuchu(dates[0], dates[dates.length - 1]);
+    blocks.forEach(b => b.days.forEach(d => {
+      if ((d.fill || '').toUpperCase() === '#FF0000') return;   // 休日
+      const evs0 = tsEventsOf(d.date);
+      d.lines.forEach(ln => {
+        const txt = ln.runs.map(r => r.t).join('');
+        msSplitItems(txt).forEach(it => {
+          if (!twMatch(it.t, evs0).length) list.push({ date: d.date, block: b.title || '', t: it.t, line: txt.trim(), memo: ln.memo || '', past: d.date < today });
+        });
+      });
+    }));
+  }
+  list.sort((a, b) => a.date.localeCompare(b.date) || a.block.localeCompare(b.block, 'ja'));
+  return { list, months };
 }
 function msOpen(i) { const it = MS.items[i]; if (it && typeof twdOpen === 'function') twdOpen(it.date, it.evs, it.t); }
 // 製作完了のグレーアウト（自分＝TWDONE、他の人・部署を表示中＝TWVIEW。TOPの週間予定と同じ）
