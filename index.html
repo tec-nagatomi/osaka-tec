@@ -3284,6 +3284,7 @@
   .ob-dl.ok { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
   .cat-badge { display:inline-block; vertical-align:middle; font-size:10.5px; font-weight:700; line-height:1; padding:3px 7px 2px; border-radius:4px; border:1px solid; white-space:nowrap; }
   .cat-cover { background:#e0f2fe; color:#0369a1; border-color:#bae6fd; }
+  .cat-maki { background:#ecfeff; color:#0e7490; border-color:#a5f3fc; }
   .cat-other { background:#f3e8ff; color:#6d28d9; border-color:#e9d5ff; }
   .cat-sub { display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; min-width:16px; height:16px; padding:0 3px; box-sizing:border-box; margin-left:3px; border-radius:8px; background:#f3f4f6; color:#4b5563; border:1px solid #d1d5db; font-size:9px; font-weight:800; line-height:1; text-decoration:none; cursor:default; }
   .cat-sub.link { cursor:pointer; background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
@@ -5861,6 +5862,7 @@
             <select class="pd-form-input" id="pd-product_category">
               <option value="">選択してください</option>
               <option value="カバー">カバー</option>
+              <option value="巻取り">巻取り</option>
               <option value="パーツ">パーツ</option>
               <option value="搬送台">搬送台</option>
               <option value="作業費">作業費</option>
@@ -6059,7 +6061,7 @@ function pdIsBetter(a, b) {   // a の方を正とするなら true
   if (ua !== ub) return !ua;
   // それでも同じなら、品目区分が「カバー」の方を優先（ワイパー・ブラケット・搬送台など付属品より本体）
   if (a.product_category !== undefined && b.product_category !== undefined) {
-    const ca = a.product_category === 'カバー', cb = b.product_category === 'カバー';
+    const ca = catIsCover(a.product_category), cb = catIsCover(b.product_category);
     if (ca !== cb) return ca;
   }
   return (Number(a.designid) || 0) > (Number(b.designid) || 0);
@@ -19100,7 +19102,7 @@ async function planChildSync(orderId, drawingno, oldQty, newQty) {
   const pd = pdRes.ok ? (pdBest(await pdRes.json())[0] || null) : null;
   if (!pd || !pd.product_category) { plan.skip = '製品マスタ未登録のため子データは増減しません'; return plan; }
   plan.category = pd.product_category;
-  if (pd.product_category === 'カバー') {
+  if (catIsCover(pd.product_category)) {
     const cRes = await fetch(`${SUPABASE_URL}/rest/v1/productdate_child?parent_designid=eq.${pd.designid}&select=quantity`, { headers: H });
     const list = cRes.ok ? await cRes.json() : [];
     plan.perUnit = list.length ? list.reduce((s, c) => s + (c.quantity || 1), 0) : 1;
@@ -19140,7 +19142,7 @@ async function applyChildSync(plan) {
       const ds = [...new Set(plan.children.map(c => c.delivery || ''))];
       const delivery = ds.length === 1 && ds[0] ? ds[0] : null;
       const rows = [];
-      if (plan.category === 'カバー' && AUTO_SEALNO) {
+      if (catIsCover(plan.category) && AUTO_SEALNO) {
         const start = await allocSealNos(plan.add);
         if (start == null) throw new Error('シール番号の採番に失敗しました');
         for (let i = 0; i < plan.add; i++) rows.push({ order_id: plan.orderId, sealno: String(start + i), delivery, inspectionsheet: null });
@@ -20731,7 +20733,7 @@ async function doSaveNewRows(rows, silent = false) {
         for (const pd of pdList) {
           categoryMap.set(pd.customer_drawing_no, pd.product_category);
           // カバー以外はシール数算出をスキップ（パーツはシールなしで別途子データのみ作成）
-          if (pd.product_category !== 'カバー') {
+          if (!catIsCover(pd.product_category)) {
             console.log(`[seal] ${pd.customer_drawing_no} → カバー以外(${pd.product_category})のためシール数算出スキップ`);
             continue;
           }
@@ -20771,7 +20773,7 @@ async function doSaveNewRows(rows, silent = false) {
     const origRow = rows[i];
     const category = categoryMap.get(origRow.drawingno);
     const qty = parseInt(origRow.quantity) || 1;
-    if (category === 'カバー') {
+    if (catIsCover(category)) {
       // productdate_childがある → それのみ使用（_sealCountは無視）
       // productdate_childがない → デフォルト1枚/個（sealPerUnitMap側で処理済み）
       const sealCount = sealPerUnitMap.get(origRow.drawingno) || null;
@@ -22594,9 +22596,9 @@ function filterOrders() {
       if (!(r.has_child && !r.has_unset_delivery)) return false;
     }
     if (categoryFilter === 'カバー') {
-      if (r.pd_product_category !== 'カバー') return false;
+      if (!catIsCover(r.pd_product_category)) return false;
     } else if (categoryFilter === 'メンテ') {
-      if (r.pd_product_category === 'カバー') return false;
+      if (catIsCover(r.pd_product_category)) return false;
     }
     if (clientFilterValue) {
       // 全角英数を半角化し小文字化して比較（「株式会社ＩＺＵＳＨＩ」と「IZUSHI」等の表記揺れを吸収）
@@ -24113,7 +24115,7 @@ async function saveAllEdits() {
       childPlan = await planChildSync(p.id, parentPatch.drawingno || p.drawingno, p.quantity, parentPatch.quantity);
       if (!childPlan.skip) {
         const lines = [`数量 ${childPlan.oldQty} → ${childPlan.newQty} に変更します。`];
-        if (childPlan.add) lines.push(`子データを ${childPlan.add}件 追加します${childPlan.category === 'カバー' ? '（シール番号を新規採番）' : ''}。`);
+        if (childPlan.add) lines.push(`子データを ${childPlan.add}件 追加します${catIsCover(childPlan.category) ? '（シール番号を新規採番）' : ''}。`);
         if (childPlan.del.length) lines.push(`子データを ${childPlan.del.length}件 削除します（シールNo: ${childPlan.del.map(c => c.sealno || '-').join(', ')}）。`);
         if (childPlan.blocked) lines.push(`⚠️ ${childPlan.blocked}件はレーザー完了・積載済みのため削除できません（手動で調整してください）。`);
         if (!confirm(lines.join('\n') + '\n\nよろしいですか？')) {
@@ -24490,14 +24492,14 @@ function deliveryConfirmedBadgeHtml() {
 // 品目区分バッジ（カバー＝水色／それ以外（メンテ扱い）＝紫）。受注一覧・受注詳細・製品詳細で共通利用。
 function categoryBadgeHtml(cat) {
   if (!cat) return '<span style="font-size:12px;color:#9ca3af;">-</span>';
-  const cls = cat === 'カバー' ? 'cat-cover' : 'cat-other';
+  const cls = cat === 'カバー' ? 'cat-cover' : cat === '巻取り' ? 'cat-maki' : 'cat-other';
   return '<span class="cat-badge ' + cls + '">' + String(cat).replace(/[<>&]/g, '') + '</span>';
 }
 
 // 品目区分に応じたテキストカラー（OT番号などに使用）
 function categoryTextColor(cat) {
   if (!cat) return '#111827';
-  return cat === 'カバー' ? '#0369a1' : '#6d28d9';
+  return cat === 'カバー' ? '#0369a1' : cat === '巻取り' ? '#0e7490' : '#6d28d9';
 }
 
 // 第2品目区分バッジ(BK／P)。丸型・光沢グレー・白文字。カーソルを合わせると部品番号をツールチップ表示。
@@ -28374,7 +28376,7 @@ function openCalDayModal(dateKey, events, opts) {
               <thead><tr><th>No</th><th>品名</th><th>OT番号</th><th>受注番号</th><th>シールNo</th><th></th></tr></thead>
               <tbody>
                 ${g.orders.map((o, k) => `
-                  <tr class="cdm-row" data-cover="${o.cat === 'カバー' ? 1 : 0}" onclick="cdmOpenOrder(${o.order_id})" title="受注詳細を開く">
+                  <tr class="cdm-row" data-cover="${catIsCover(o.cat) ? 1 : 0}" onclick="cdmOpenOrder(${o.order_id})" title="受注詳細を開く">
                     <td class="cdm-no">${o.kids.length ? `<button type="button" class="cdm-tg" onclick="event.stopPropagation();cdmToggleKids(this)" title="子データを表示">▼</button>` : ''}<span class="cdm-no-n">${k + 1}</span></td>
                     <td class="cdm-name">${escH(o.label)}</td>
                     <td class="mono cdm-ot">${escH(o.ot) || '<span class="muted">—</span>'}</td>
@@ -29707,6 +29709,8 @@ async function printInspectionSheets(dateKey) {
 
 // ▼ マザックの検査表だけ、検査日の西暦を固定する（西暦ありで印刷したとき）
 const MAZAK_INSPECT_YEAR = 2027;
+// 品目区分「巻取り」はカバーと同じ扱い（シール番号の採番・子データの作成・カバーの絞り込み）
+function catIsCover(c) { return c === 'カバー' || c === '巻取り'; }
 // オークマの検査表か（客先図番が2つ書いてある様式は、印刷時に受注の客先図番だけにする）
 function isOkumaInspectItem(item) {
   if (!item) return false;
@@ -31217,7 +31221,7 @@ async function backfillChildrenForDrawing(drawingno, category) {
 
     // カバーの場合はproductdate_childの数量合計をシール数として使用（未登録なら1枚/個）
     let sealPerUnit = 1;
-    if (category === 'カバー') {
+    if (catIsCover(category)) {
       const pdRes = await fetch(`${SUPABASE_URL}/rest/v1/productdate?customer_drawing_no=eq.${encodeURIComponent(drawingno)}&select=designid,customer_drawing_no,ot_number,product_category`, { headers: H });
       if (pdRes.ok) {
         const pdList = pdBest(await pdRes.json());
@@ -31235,8 +31239,8 @@ async function backfillChildrenForDrawing(drawingno, category) {
     const childRows = [];
     targets.forEach(o => {
       const qty = parseInt(o.quantity) || 1;
-      const count = category === 'カバー' ? qty * sealPerUnit : qty;
-      const needsSeal = category === 'カバー';
+      const count = catIsCover(category) ? qty * sealPerUnit : qty;
+      const needsSeal = catIsCover(category);
       for (let n = 1; n <= count; n++) {
         // 出荷日は受注の出荷日（orders.shippingdate）があれば引き継ぐ
         childRows.push({ order_id: o.id, sealno: needsSeal ? null : '', delivery: o.shippingdate || null, inspectionsheet: null, _needsSeal: needsSeal, _drawingno: drawingno });
