@@ -57,6 +57,14 @@
   .nav-item:hover { color: #111827; }
   .nav-item.active { color: #1d4ed8; border-bottom-color: #1d4ed8; font-weight: 500; }
   .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  /* 件数バッジ：発注管理の仕入先カードと同じ「動く黄色」の小さい版（メニュー・依頼一覧タブ・勤怠の承認待ちタブ） */
+  .nav-badge, .pu-reqbadge, .kt-tabs button b { position:relative; display:inline-flex !important; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; margin-left:4px; border-radius:11px;
+    background:linear-gradient(155deg, #ffd580 0%, #f59e0b 45%, #d97706 100%) !important; color:#fff !important; font-size:11.5px; font-weight:800; line-height:1; border:2px solid #fff;
+    box-shadow:0 2px 6px rgba(217,119,6,.45), inset 0 1px 2px rgba(255,255,255,.7), inset 0 -2px 4px rgba(0,0,0,.15); text-shadow:0 1px 1px rgba(0,0,0,.25);
+    animation:puBadgePulse 1.8s ease-in-out infinite; vertical-align:middle; }
+  .nav-badge::after, .pu-reqbadge::after, .kt-tabs button b::after { content:''; position:absolute; inset:-2px; border-radius:11px; animation:puBadgeRing 1.8s ease-out infinite; pointer-events:none; }
+  .nav-badge[style*="display:none"], .nav-badge[style*="display: none"], .pu-reqbadge[style*="display:none"], .pu-reqbadge[style*="display: none"] { display:none !important; }
+  @media (prefers-reduced-motion: reduce) { .nav-badge, .pu-reqbadge, .kt-tabs button b, .nav-badge::after, .pu-reqbadge::after, .kt-tabs button b::after { animation:none; } }
 
   /* ---- Pages ---- */
   .page { display: none; }
@@ -609,8 +617,7 @@
   .pu-tab { border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:8px;
     padding:6px 16px; font-size:13px; font-weight:700; cursor:pointer; }
   .pu-tab.active { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
-  .pu-reqbadge { display:inline-block; min-width:18px; padding:1px 5px; margin-left:6px; border-radius:9px;
-    background:#f59e0b; color:#fff; font-size:11px; font-weight:800; text-align:center; }
+
   .pu-toolbar { display:flex; align-items:center; gap:8px; padding:10px 0; flex-wrap:wrap; }
   .pu-input { border:1px solid #cbd5e1; border-radius:7px; padding:7px 10px; font-size:13px; background:#fff; }
   #pu-search { width:260px; }
@@ -3334,7 +3341,7 @@
   .kt-tabs { display:flex; gap:6px; }
   .kt-tabs button { font:inherit; font-size:13px; font-weight:700; padding:8px 16px; border-radius:10px 10px 0 0; border:1px solid #e2e8f0; border-bottom:none; background:#f8fafc; color:#64748b; cursor:pointer; }
   .kt-tabs button.on { background:#fff; color:#0369a1; box-shadow:inset 0 3px 0 #0ea5e9; }
-  .kt-tabs button b { background:#ef4444; color:#fff; border-radius:999px; padding:0 7px; font-size:11px; margin-left:4px; }
+
   .kt-tbl { width:100%; border-collapse:collapse; font-size:13px; }
   .kt-tbl th { text-align:left; font-size:11px; color:#64748b; font-weight:700; padding:6px 8px; border-bottom:2px solid #e2e8f0; }
   .kt-tbl td { padding:8px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
@@ -3386,6 +3393,11 @@
   .kt-rk-r { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#334155; line-height:1.5; margin-top:4px; }
   .kt-rk-r .kt-ovf { margin-left:0; flex-shrink:0; white-space:nowrap; } .kt-rk-r.ng > span:last-child { color:#7f1d1d; }
   .kt-frisk { margin-top:8px; padding:8px 10px; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; } .kt-frisk > b { font-size:12px; color:#9a3412; }
+  .kt-rk-fold > summary { cursor:pointer; list-style:none; margin:0; } .kt-rk-fold > summary::-webkit-details-marker { display:none; } .kt-rk-fold > summary::before { content:'▸ '; color:#d97706; } .kt-rk-fold[open] > summary::before { content:'▾ '; }
+  .kt-rk-fold > summary u { color:#0369a1; text-decoration:none; font-weight:700; } .kt-rk-fold { padding-top:12px; padding-bottom:12px; } .kt-rk-fold[open] > summary { margin-bottom:8px; }
+  .kt-rk-wrap { max-height:26vh; overflow:auto; overscroll-behavior:contain; padding-right:4px; }
+  .kt-scroll { overflow:auto; overscroll-behavior:contain; border-radius:8px; }
+  .kt-scroll thead th { position:sticky; top:0; z-index:2; background:#fff; box-shadow:0 1px 0 #e2e8f0; }
   .kt-sunb { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:6px; background:#ede9fe; color:#6d28d9; font-size:10.5px; font-weight:700; }
   .kt-sun { font-size:10.5px; color:#6d28d9; margin-top:2px; }
   .kt-yr small { color:#94a3b8; } .kt-yr.warn { color:#d97706; } .kt-yr.over { color:#dc2626; }
@@ -4204,7 +4216,7 @@
   </div>
   <div class="nav-item" data-page="kintai" onclick="showPage('kintai',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-    勤怠管理
+    勤怠管理<span class="nav-badge" id="nav-badge-kintai" style="display:none;" title="あなたの承認待ち"></span>
   </div>
   <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
@@ -4228,7 +4240,7 @@
   </div>
   <div class="nav-item" data-page="purchase" onclick="showPage('purchase',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="18" cy="18" r="3"/><circle cx="9" cy="18" r="3"/><path d="M15 5v6H9V5"/></svg>
-    発注管理
+    発注管理<span class="nav-badge" id="nav-badge-purchase" style="display:none;" title="依頼一覧の依頼中"></span>
   </div>
   <div class="nav-item" data-page="outsourcing" onclick="showPage('outsourcing',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l4 4"/></svg>
@@ -13394,6 +13406,9 @@ async function puLoadRequests(render) {
     badge.style.display = pendingGroupCount ? '' : 'none';
     badge.textContent = pendingGroupCount;
   }
+  // 上のメニュー「発注管理」の横にも（依頼一覧を見られる人だけ）
+  const nb = document.getElementById('nav-badge-purchase');
+  if (nb) { const show = pendingGroupCount > 0 && (typeof puCanSeeRequestsTab !== 'function' || puCanSeeRequestsTab()); nb.style.display = show ? '' : 'none'; nb.textContent = pendingGroupCount > 99 ? '99+' : pendingGroupCount; }
   if (render || document.getElementById('pu-requests-view').style.display !== 'none') {
     puRenderSupplierList();
     if (_puSelectedCompany || _puReqSearchQuery) puRenderRequests();
@@ -23734,6 +23749,8 @@ async function doLogin(restoreId) {
     startRealtime();
     // 発注管理の依頼データ購読＆TOP画面テロップの初期化（ログイン中は常時稼働）
     puLoadRequests();
+    // 勤怠管理の承認待ち件数（メニューの赤い数字）
+    if (typeof ktNavRefresh === 'function') ktNavRefresh();
     // TOPページの週間予定PDFを、自分が保存した書き込み済みバージョン（あれば）で表示
     if (typeof loadTopWeeklyPdf === 'function') loadTopWeeklyPdf();
     puStartAutoRefresh();
@@ -28063,12 +28080,16 @@ function ktOverFlags(r) { return (!ktRiskViewer() || !ktLive(r) || r.status === 
 const ktRiskViewer = () => ktIsChief() || ktIsLeader() || permIsAdmin() || !!ktMe().perm_full_access;
 const ktRiskBadge = k => `<span class="kt-ovf${k.level === 'warn' ? ' warn' : ''}" title="${ktEsc(k.reason)}">${ktEsc(k.label)}</span>`;
 // 理由つきの一覧カード（people＝[{name, sub, risks}]）
-function ktRiskCard(title, people) {
+function ktRiskCard(title, people, fold = false) {
   const list = people.filter(p => p.risks.length); if (!list.length) return '';
   list.sort((a, b) => b.risks.filter(k => k.level === 'ng').length - a.risks.filter(k => k.level === 'ng').length);
-  return `<div class="kt-card kt-riskcard"><div class="kt-ct">${title}<small>${list.length}人　赤＝違反の恐れ・黄＝注意</small></div>`
+  const ngN = list.filter(p => p.risks.some(k => k.level === 'ng')).length;
+  if (fold) return `<details class="kt-card kt-riskcard kt-rk-fold" ${KT.riskOpen ? 'open' : ''} ontoggle="KT.riskOpen=this.open;ktFitScroll()"><summary class="kt-ct">${title}<small>${list.length}人${ngN ? `（違反の恐れ ${ngN}人）` : ''}　赤＝違反の恐れ・黄＝注意　<u>${KT.riskOpen ? '閉じる' : '開いて理由を見る'}</u></small></summary><div class="kt-rk-wrap">`
     + list.map(p => `<div class="kt-rk"><div class="kt-rk-h"><b>${ktEsc(p.name)}</b>${p.sub ? `<small>${ktEsc(p.sub)}</small>` : ''}</div>`
-      + p.risks.map(k => `<div class="kt-rk-r ${k.level}"><span class="kt-ovf${k.level === 'warn' ? ' warn' : ''}">${ktEsc(k.label)}</span><span>${ktEsc(k.reason)}</span></div>`).join('') + '</div>').join('') + '</div>';
+      + p.risks.map(k => `<div class="kt-rk-r ${k.level}"><span class="kt-ovf${k.level === 'warn' ? ' warn' : ''}">${ktEsc(k.label)}</span><span>${ktEsc(k.reason)}</span></div>`).join('') + '</div>').join('') + '</div></details>';
+  return `<div class="kt-card kt-riskcard"><div class="kt-ct">${title}<small>${list.length}人　赤＝違反の恐れ・黄＝注意</small></div><div class="kt-rk-wrap">`
+    + list.map(p => `<div class="kt-rk"><div class="kt-rk-h"><b>${ktEsc(p.name)}</b>${p.sub ? `<small>${ktEsc(p.sub)}</small>` : ''}</div>`
+      + p.risks.map(k => `<div class="kt-rk-r ${k.level}"><span class="kt-ovf${k.level === 'warn' ? ' warn' : ''}">${ktEsc(k.label)}</span><span>${ktEsc(k.reason)}</span></div>`).join('') + '</div>').join('') + '</div></div>';
 }
 const KT_FIELD = ['タレパン', 'バフ', 'ブレーキ', 'レーザー', '機械加工', '溶接', '組立'];
 const ktEsc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -28116,11 +28137,29 @@ async function ktLoad() {
     ]);
     KT.users = users; KT.hRows = rows.filter(ktCanSee); KT.yAll = rows.filter(r => r.work_date >= `${y}-01-01`); KT.yRows = KT.hRows.filter(r => r.work_date >= `${y}-01-01`);
     KT.all = rows.filter(r => r.work_date >= mFrom && r.work_date <= mTo); KT.rows = KT.yRows.filter(r => r.work_date >= mFrom && r.work_date <= mTo);
+    ktNavSoon();
   } catch (e) { root.innerHTML = `<div class="ts-empty" style="color:#dc2626;">読み込みに失敗しました：${ktEsc(e.message)}</div>`; return; }
   ktRender();
 }
+// 上のメニュー「勤怠管理」の横に、自分が承認できる件数（どの画面にいても更新）
+let _ktNavT = null;
+async function ktNavRefresh() {
+  const nb = document.getElementById('nav-badge-kintai'); if (!nb || !currentUser) return;
+  if (!(ktIsChief() || ktIsLeader())) { nb.style.display = 'none'; return; }
+  try {
+    const [rows, users] = await Promise.all([
+      pnFetchAll('ot_requests?status=in.(申請中,班長承認)&select=id,userid,department,status,work_date&order=id.desc'),
+      KT.users.length ? Promise.resolve(KT.users) : pnFetchAll('loginuser?select=userid,loginname,department,factory,is_leader,leader_depts,kt_chief_of,kt_exempt,kt_only_chief&order=department.asc,loginname.asc')
+    ]);
+    if (!KT.users.length) KT.users = users;
+    const n = rows.filter(ktCanApprove).length;
+    nb.style.display = n ? '' : 'none'; nb.textContent = n > 99 ? '99+' : n;
+  } catch (e) { /* 取得失敗時は前の表示のまま */ }
+}
+function ktNavSoon() { clearTimeout(_ktNavT); _ktNavT = setTimeout(ktNavRefresh, 700); }
+setInterval(() => { if (currentUser && document.visibilityState === 'visible') ktNavRefresh(); }, 60000);
 let _ktRt = null;
-function ktOnRealtime() { if (!document.getElementById('page-kintai')?.classList.contains('active')) return; clearTimeout(_ktRt); _ktRt = setTimeout(ktLoad, 600); }
+function ktOnRealtime() { ktNavSoon(); if (!document.getElementById('page-kintai')?.classList.contains('active')) return; clearTimeout(_ktRt); _ktRt = setTimeout(ktLoad, 600); }
 // リアルタイム（websocket）が切れていても反映されるよう、勤怠管理を開いている間は20秒ごと＋画面に戻ったときにも読み直す
 const ktActive = () => !!document.getElementById('page-kintai')?.classList.contains('active') && document.visibilityState === 'visible';
 setInterval(() => { if (ktActive() && !document.querySelector('#kt-root input:focus, #kt-root select:focus')) ktLoad(); }, 20000);
@@ -28191,12 +28230,12 @@ function ktRender() {
     const list = ppl.map(u => ({ u, h: ktHours(KT.rows, u.userid), ok: ktHours(KT.rows, u.userid, false), yh: ktYearHours(u.userid), sun: ktSunHours(KT.rows, u.userid), mc: ktMaxConsec(u.userid, KT.ym), sd: ktSunDays(u.userid, KT.ym), n: KT.rows.filter(r => r.userid === u.userid && r.status !== '却下').length })).sort((a, b) => b.h - a.h || (a.u.department || '').localeCompare(b.u.department || '', 'ja'));
     const nOver = list.filter(x => x.h >= KT_LIMIT).length, nWarn = list.filter(x => x.h >= KT_WARN && x.h < KT_LIMIT).length;
     const seg = `<div class="kt-seg">${[['all', '全体'], ['dept', '部署'], ['person', '個人']].map(([k, l]) => `<button class="${KT.view === k ? 'on' : ''}" onclick="ktView('${k}')">${l}</button>`).join('')}</div>`;
-    body = seg + (KT.view !== 'person' ? ktAvgHtml(y, m, KT.view) : ktRiskCard('今月の注意・警告（36協定）', list.map(x => ({ name: x.u.loginname || x.u.userid, sub: x.u.department || '', risks: ktRisks(x.u.userid, KT.ym) }))) + `<div class="kt-card"><div class="kt-ct">${ktIsChief() ? ktChiefGroups().join('・') + '全員' : ktEsc(ktMyDepts().join('・'))}の残業時間　${y}年${m}月<small>承認済＋承認待ちで計算　${nOver ? `<span class="kt-over">${KT_LIMIT}時間超 ${nOver}人</span>` : ''}${nWarn ? `<span class="kt-warn">${KT_WARN}時間以上 ${nWarn}人</span>` : ''}${list.filter(x => x.yh >= KT_YEAR_WARN).length ? `<span class="kt-warn">年${KT_YEAR_WARN}時間以上 ${list.filter(x => x.yh >= KT_YEAR_WARN).length}人</span>` : ''}</small></div>
-      <table class="kt-tbl kt-list"><thead><tr><th>名前</th><th>部署</th><th>回数</th><th>承認済</th><th style="width:38%">今月の残業（承認待ちを含む）</th><th>年累計</th></tr></thead><tbody>`
+    body = seg + (KT.view !== 'person' ? ktAvgHtml(y, m, KT.view) : ktRiskCard('今月の注意・警告（36協定）', list.map(x => ({ name: x.u.loginname || x.u.userid, sub: x.u.department || '', risks: ktRisks(x.u.userid, KT.ym) })), true) + `<div class="kt-card"><div class="kt-ct">${ktIsChief() ? ktChiefGroups().join('・') + '全員' : ktEsc(ktMyDepts().join('・'))}の残業時間　${y}年${m}月<small>承認済＋承認待ちで計算　${nOver ? `<span class="kt-over">${KT_LIMIT}時間超 ${nOver}人</span>` : ''}${nWarn ? `<span class="kt-warn">${KT_WARN}時間以上 ${nWarn}人</span>` : ''}${list.filter(x => x.yh >= KT_YEAR_WARN).length ? `<span class="kt-warn">年${KT_YEAR_WARN}時間以上 ${list.filter(x => x.yh >= KT_YEAR_WARN).length}人</span>` : ''}</small></div>
+      <div class="kt-scroll"><table class="kt-tbl kt-list"><thead><tr><th>名前</th><th>部署</th><th>回数</th><th>承認済</th><th style="width:38%">今月の残業（承認待ちを含む）</th><th>年累計</th></tr></thead><tbody>`
       + list.map(x => { const pct = Math.min(100, x.h / KT_LIMIT * 100), okp = Math.min(100, x.ok / KT_LIMIT * 100), cls = x.h >= KT_LIMIT ? 'over' : x.h >= KT_WARN ? 'warn' : '';
         return `<tr class="${cls}" onclick="ktUser('${ktEsc(x.u.userid)}')"><td class="kt-who">${ktEsc(x.u.loginname || x.u.userid)}${x.u.is_leader ? '<span class="kt-lead">班長</span>' : ''}${ktRisks(x.u.userid, KT.ym).filter(k => k.level === 'ng').map(ktRiskBadge).join('')}</td><td>${ktEsc(x.u.department || '')}<small style="color:#94a3b8;margin-left:4px;">${ktEsc(x.u.factory || '')}</small></td><td>${x.n}</td><td class="kt-h">${x.ok.toFixed(1).replace(/\.0$/, '')}<small>h</small></td>`
           + `<td><div class="kt-lbar ${cls}"><i class="p" style="width:${pct}%"></i><i class="o" style="width:${okp}%"></i><em style="left:${KT_WARN / KT_LIMIT * 100}%"></em><span>${x.h.toFixed(1).replace(/\.0$/, '')}h</span></div>${x.sun ? `<div class="kt-sun">日曜出勤 ${x.sun}h（別枠）</div>` : ''}</td><td class="kt-h kt-yr ${x.yh >= KT_YEAR ? 'over' : x.yh >= KT_YEAR_WARN ? 'warn' : ''}">${x.yh.toFixed(1).replace(/\.0$/, '')}<small>/${KT_YEAR}</small></td></tr>`; }).join('')
-      + `</tbody></table></div>` + (KT.open ? ktUserHtml(KT.open) : ''));
+      + `</tbody></table></div></div>` + (KT.open ? ktUserHtml(KT.open) : ''));
   }
   root.innerHTML = `<div class="kt-head"><div class="kt-title">勤怠管理<small>残業・休日出勤</small></div>
       <div class="kt-month"><button onclick="ktMonth(-1)">‹</button><b>${y}年${m}月</b><button onclick="ktMonth(1)">›</button></div>
@@ -28206,7 +28245,19 @@ function ktRender() {
   keep.forEach(([id, v]) => { const el = document.getElementById(id); if (el && v != null && v !== '' && id !== 'kt-hours') el.value = v; });
   ktFormSync();
   const hs = keep.find(k => k[0] === 'kt-hours')[1], hel = document.getElementById('kt-hours'); if (hel && hs && [...hel.options].some(o => o.value === hs)) hel.value = hs;
+  ktFitScroll();
 }
+// 個人・部署のリストは画面の下端までの高さにして、リストの中だけスクロール（画面全体は動かさない）
+function ktFitScroll() {
+  document.querySelectorAll('#kt-root .kt-scroll').forEach(el => {
+    const top = el.getBoundingClientRect().top + window.scrollY, below = el.parentElement.querySelector('.kt-avg-note') ? 34 : 18;
+    el.style.maxHeight = Math.max(200, window.innerHeight - top - below - 16) + 'px';
+    // まだ画面がはみ出すなら、その分だけ縮める
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 0) el.style.maxHeight = Math.max(200, parseFloat(el.style.maxHeight) - over - 2) + 'px';
+  });
+}
+window.addEventListener('resize', () => { if (document.getElementById('page-kintai')?.classList.contains('active')) ktFitScroll(); });
 // 平均残業時間（会社全体・現場・事務所・部署ごと）。固定給の人は人数に入れない。承認済＋承認待ちで計算
 function ktView(v) { KT.view = v; try { localStorage.setItem('ktView', v); } catch (e) {} ktRender(); }
 function ktAvgHtml(y, m, part = 'all') {
@@ -28220,11 +28271,11 @@ function ktAvgHtml(y, m, part = 'all') {
   const max = Math.max(KT_WARN, ...depts.map(x => x.avg));
   const head = `<div class="kt-card"><div class="kt-ct">${part === 'dept' ? '部署ごとの' : ''}平均残業時間　${y}年${m}月<small>1人あたり・承認済＋承認待ちで計算・固定給の人は除く</small></div>`;
   if (part !== 'dept') return head + `<div class="kt-avg">${tile('会社全体', all, 1)}${tile('現場', field)}${tile('事務所', office)}</div></div>`;
-  return head + `<table class="kt-tbl kt-list kt-avg-tbl"><thead><tr><th>部署</th><th>人数</th><th>承認済</th><th style="width:55%">1人あたりの残業（承認待ちを含む）</th></tr></thead><tbody>`
+  return head + `<div class="kt-scroll"><table class="kt-tbl kt-list kt-avg-tbl"><thead><tr><th>部署</th><th>人数</th><th>承認済</th><th style="width:55%">1人あたりの残業（承認待ちを含む）</th></tr></thead><tbody>`
     + depts.map(x => { const cls = x.avg >= KT_LIMIT ? 'over' : x.avg >= KT_WARN ? 'warn' : '';
       return `<tr class="${cls}${mine.has(x.d) ? ' me' : ''}"><td class="kt-who">${ktEsc(x.d)}<small style="color:#94a3b8;margin-left:4px;font-weight:500;">${x.g}</small></td><td>${x.n}人</td><td class="kt-h">${f1(x.okAvg)}<small>h</small></td>`
         + `<td><div class="kt-lbar ${cls}"><i class="p" style="width:${Math.min(100, x.avg / max * 100)}%"></i><i class="o" style="width:${Math.min(100, x.okAvg / max * 100)}%"></i><i class="avg" style="left:${Math.min(100, all.avg / max * 100)}%" title="会社全体の平均 ${f1(all.avg)}時間"></i><span>${f1(x.avg)}h</span></div></td></tr>`; }).join('')
-    + `</tbody></table><div class="kt-avg-note"><i></i>会社全体の平均（${f1(all.avg)}時間）</div></div>`;
+    + `</tbody></table></div><div class="kt-avg-note"><i></i>会社全体の平均（${f1(all.avg)}時間）</div></div>`;
 }
 function ktUser(uid) { KT.open = KT.open === uid ? null : uid; ktRender(); }
 function ktUserHtml(uid) {
