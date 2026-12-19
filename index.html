@@ -4177,7 +4177,7 @@
       </div>
       <section class="tp-card tp-week">
         <div class="tp-card-h tp-week-h">
-          <span class="tp-week-ttl">週間予定 <span id="tw-view-banner"></span><span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button><button type="button" id="tp-tab-month" onclick="tpTab('month')" title="月間予定表（今月から先の月）。品目を押すと明細を表示">月間予定</button></span></span>
+          <span class="tp-week-ttl">週間予定 <span id="tw-view-banner"></span><span class="ts-tabs"><button type="button" id="ts-tab-pdf" class="on" onclick="tpTab('week')" title="週間予定のPDF。品目を押すと明細を表示">週間予定</button><button type="button" id="tp-tab-parts" onclick="tpTab('parts')" title="受注データの区分「パーツのみ」の出荷予定（ワイパー・スプリング・パンタ単品など）">パーツのみ</button><button type="button" id="tp-tab-maki" onclick="tpTab('maki')" title="品名に「巻取り」が付く受注の出荷予定">巻取り</button><button type="button" id="tp-tab-month" onclick="tpTab('month')" title="月間予定表（今月から先の月）。品目を押すと明細を表示">月間予定</button></span></span>
           <div id="ts-tools" style="display:none;align-items:center;gap:6px;">
             <button class="topweek-btn" onclick="tsShift(-7)">◀ 前週</button>
             <button class="topweek-btn" onclick="tsShift(0)">今週</button>
@@ -19993,10 +19993,14 @@ function tpPartsShow(on) {
   if (pv) pv.style.display = on ? 'block' : 'none';
   if (pw) pw.style.display = on ? 'none' : 'block';
   document.getElementById('ts-tab-pdf')?.classList.toggle('on', !on);
-  document.getElementById('tp-tab-parts')?.classList.toggle('on', !!on);
+  document.getElementById('tp-tab-parts')?.classList.toggle('on', !!on && TPP_MODE === 'parts');
+  document.getElementById('tp-tab-maki')?.classList.toggle('on', !!on && TPP_MODE === 'maki');
   const z = document.getElementById('tp-zoom-tools'); if (z) z.style.display = on ? 'none' : 'flex';
 }
-// 週間予定の見出しタブ：週間予定（PDF）／パーツのみ
+// パーツのみ／巻取り の一覧（どちらも同じ表の形。TPP_MODE で切り替え）
+let TPP_MODE = 'parts';
+const TPP_MAKI_RE = /巻取|巻き取|ﾏｷﾄﾘ|マキトリ/;
+// 週間予定の見出しタブ：週間予定（PDF）／パーツのみ／巻取り／月間予定
 function tpTab(v) {
   // 月間予定
   if (v === 'month') { msShow(true); msRender(); return; }
@@ -20006,15 +20010,31 @@ function tpTab(v) {
     document.getElementById('tp-parts').style.display = 'none';
   }
   const shown = document.getElementById('tp-parts')?.style.display === 'block';
-  if ((v === 'parts') !== shown) tpPartsToggle();
+  if (v === 'parts' || v === 'maki') { if (shown && TPP_MODE === v) return; TPP_MODE = v; tpPartsRender(); return; }
+  if (shown) { tpPartsShow(false); topweekDefault(); }
 }
 async function tpPartsToggle() {
   const pv = document.getElementById('tp-parts'); if (!pv) return;
   if (pv.style.display !== 'none') { tpPartsShow(false); topweekDefault(); return; }
+  tpPartsRender();
+}
+async function tpPartsRender() {
+  const pv = document.getElementById('tp-parts'); if (!pv) return;
+  const maki = TPP_MODE === 'maki';
   tpPartsShow(true);
   pv.innerHTML = '<div class="ts-empty">集計中…</div>';
   try {
-    const R = await tpCalcUnreflected();
+    let R;
+    try { R = await tpCalcUnreflected(); }
+    catch (e) { if (!maki) throw e; const t = psYmd(new Date()); R = { from: t, to: t, rows: [] }; }   // 巻取りは週間予定PDFが無くても出す
+    const pdfTo = R.to;
+    // 巻取り：受注データの出荷日に入っている先の日付まで全部出す（週間予定PDFの期間より先は、巻取りのある日だけ）
+    if (maki) {
+      const today = psYmd(new Date());
+      const last = await pnFetchAll(`jyuchu_data?select=ship_date&ship_date=gte.${today}&or=(product_name.like.*巻取*,product_name.like.*巻き取*,product_name.like.*ﾏｷﾄﾘ*)&order=ship_date.desc&limit=1`).catch(() => []);
+      const maxShip = last[0] && String(last[0].ship_date).slice(0, 10);
+      if (maxShip && maxShip > R.to) { R = Object.assign({}, R, { to: maxShip }); await tsEnsureJyuchu(R.from, maxShip); }
+    }
     const unl = new Set(R.rows.filter(r => !r.tec).map(r => r.ev));   // 週間予定に記載なし
     const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     const WD = '日月火水木金土'; const today = psYmd(new Date());
@@ -20023,7 +20043,8 @@ async function tpPartsToggle() {
     for (let d = new Date(R.from + 'T00:00:00'); psYmd(d) <= R.to; d.setDate(d.getDate() + 1)) {
       if (d.getDay() === 0) continue;
       const k = psYmd(d);
-      const evs = tsEventsOf(k).filter(ev => ev.cat === 'パーツ');
+      const evs = tsEventsOf(k).filter(ev => maki ? TPP_MAKI_RE.test(twEvName(ev).normalize('NFKC').replace(/ﾏｷﾄﾘ/g, '巻取')) || TPP_MAKI_RE.test(twEvName(ev)) : ev.cat === 'パーツ');
+      if (maki && k > pdfTo && !evs.length) continue;   // 週間予定PDFより先は、巻取りのある日だけ
       // 販売先 → 品名＋OT番号
       const byCl = new Map();
       evs.forEach(ev => {
@@ -20049,10 +20070,11 @@ async function tpPartsToggle() {
         html += `<tr class="ts-r${ci === 0 ? wk : ''}">${ci === 0 ? dateCell : ''}<td class="ts-c">${esc(cl)}<small>${n}台</small></td><td class="ts-i">${chips}</td></tr>`;
       });
     }
-    pv.innerHTML = `<div class="tpp-head">パーツのみの出荷予定 <b>${nItems}</b>件・<b>${nUnits}</b>台
+    if (maki !== (TPP_MODE === 'maki')) return;   // 集計中に別のタブへ切り替えた
+    pv.innerHTML = `<div class="tpp-head">${maki ? '巻取り' : 'パーツのみ'}の出荷予定 <b>${nItems}</b>件・<b>${nUnits}</b>台
         <span class="tpp-leg"><i class="dot"></i>週間予定に記載なし ${nUnl}台</span>
-        <small>（受注データの区分「パーツのみ」　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
-      <table class="ts-table tpp-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>パーツ（品名×台数）</th></tr></thead><tbody>${html}</tbody></table>`;
+        <small>（${maki ? '受注データの品名に「巻取り」が付くもの' : '受注データの区分「パーツのみ」'}　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
+      <table class="ts-table tpp-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>${maki ? '巻取り' : 'パーツ'}（品名×台数）</th></tr></thead><tbody>${html}</tbody></table>`;
   } catch (e) { pv.innerHTML = `<div class="ts-empty" style="color:#dc2626;">集計に失敗しました：${e.message}</div>`; }
 }
 // 週間予定PDFの期間の受注データのうち、週間予定のどの品目にも当たらなかったもの
@@ -26439,7 +26461,7 @@ function msShow(on) {
     const z = document.getElementById('tp-zoom-tools'); if (z) z.style.display = 'none';
   }
   document.getElementById('tp-tab-month')?.classList.toggle('on', !!on);
-  if (on) { document.getElementById('ts-tab-pdf')?.classList.remove('on'); document.getElementById('tp-tab-parts')?.classList.remove('on'); }
+  if (on) { document.getElementById('ts-tab-pdf')?.classList.remove('on'); document.getElementById('tp-tab-parts')?.classList.remove('on'); document.getElementById('tp-tab-maki')?.classList.remove('on'); }
 }
 async function msLoad(force) {
   if (MS.loaded && !force) return;
