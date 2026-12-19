@@ -23665,7 +23665,7 @@ async function doLogin(restoreId) {
 
   try {
     const url = SUPABASE_URL_LOGIN
-      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,process,is_leader,leader_depts,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
+      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,process,is_leader,leader_depts,kt_chief_of,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
       + encodeURIComponent(userid);
     const res = await fetch(url, {
       headers: {
@@ -27935,8 +27935,9 @@ async function twdFillMeters() {
 
 // ==================== 勤怠管理（残業・休日出勤の申請と承認） ====================
 //   申請：現場の各ユーザーが当日15:30までに申請（残業は30分単位、休日出勤は基本4h/8h）
-//   承認：①同じ部署の班長 → ②工場長。班長がいない部署・班長本人の申請は工場長だけ。フルアクセスはどちらも承認できる
-//   見られる範囲：本人＋同じ部署の班長＋工場長・フルアクセス（全員）
+//   承認：①同じ部署の班長 → ②最終承認者（現場＝工場長、事務所＝loginuser.kt_chief_of='事務所' の人）
+//         班長がいない部署・班長本人・最終承認者本人の申請は班長を飛ばす。フルアクセスはどちらも承認できる
+//   見られる範囲：本人＋同じ部署の班長＋その区分の最終承認者・フルアクセス（全員）
 //   月の上限 40時間（承認済＋申請中で数え、30時間から注意・40時間で警告）
 const KT = { ym: null, rows: [], users: [], tab: 'mine', open: null };
 const KT_LIMIT = 40, KT_WARN = 30, KT_DEADLINE = '15:30';
@@ -27944,18 +27945,26 @@ const KT_FIELD = ['タレパン', 'バフ', 'ブレーキ', 'レーザー', '機
 const ktEsc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const ktYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ktMe = () => currentUser || {};
-const ktIsChief = () => ktMe().department === '工場長' || permIsAdmin();
+// 区分：現場の部署か事務所か
+const ktGroup = dept => KT_FIELD.includes(dept) ? '現場' : '事務所';
+// 自分が最終承認する区分
+const ktChiefGroups = (u = ktMe(), withAdmin = true) => (withAdmin && u === ktMe() && permIsAdmin()) ? ['現場', '事務所'] : [...new Set([u.kt_chief_of, u.department === '工場長' ? '現場' : ''].filter(Boolean))];
+const ktIsChief = () => ktChiefGroups().length > 0;
+const ktIsChiefOf = dept => ktChiefGroups().includes(ktGroup(dept));
+const ktChiefName = g => { const c = KT.users.find(u => u.kt_chief_of === g) || (g === '現場' ? KT.users.find(u => u.department === '工場長') : null); return c ? (c.loginname || c.userid) : ''; };
+// 最終承認者の呼び方（現場＝工場長、事務所＝その人の名前）
+const ktChiefLbl = dept => ktGroup(dept) === '現場' ? '工場長' : (ktChiefName('事務所') || '最終承認者');
 const ktIsLeader = () => !!ktMe().is_leader;
 // 班長が承認する所属：自分の所属＋leader_depts（例 山本悠＝ブレーキ＋バフ）
 const ktLeads = (u, dept) => !!u && !!u.is_leader && !!dept && (u.department === dept || (u.leader_depts || []).includes(dept));
 const ktMyDepts = () => { const me = ktMe(); return me.is_leader ? [me.department, ...(me.leader_depts || [])].filter(Boolean) : []; };
 const ktLeaderOf = dept => KT.users.filter(u => ktLeads(u, dept));
-function ktCanSee(r) { const me = ktMe(); return ktIsChief() || r.userid === me.userid || ktLeads(me, r.department); }
+function ktCanSee(r) { const me = ktMe(); return ktIsChiefOf(r.department) || r.userid === me.userid || ktLeads(me, r.department); }
 // この申請を今の人が承認できるか
 function ktCanApprove(r) {
   const me = ktMe(); if (r.userid === me.userid && !permIsAdmin()) return false;
-  if (r.status === '申請中') return ktLeads(me, r.department) || ktIsChief();
-  if (r.status === '班長承認') return ktIsChief();
+  if (r.status === '申請中') return ktLeads(me, r.department) || ktIsChiefOf(r.department);
+  if (r.status === '班長承認') return ktIsChiefOf(r.department);
   return false;
 }
 // pending=true：承認済＋承認待ち（申請中・班長承認）／false：承認済だけ
@@ -27969,7 +27978,7 @@ async function ktLoad() {
   try {
     const [rows, users] = await Promise.all([
       pnFetchAll(`ot_requests?work_date=gte.${from}&work_date=lte.${to}&status=neq.取消&order=work_date.desc,id.desc`),
-      KT.users.length ? Promise.resolve(KT.users) : pnFetchAll('loginuser?select=userid,loginname,department,factory,is_leader,leader_depts&order=department.asc,loginname.asc')
+      KT.users.length ? Promise.resolve(KT.users) : pnFetchAll('loginuser?select=userid,loginname,department,factory,is_leader,leader_depts,kt_chief_of&order=department.asc,loginname.asc')
     ]);
     KT.rows = rows.filter(ktCanSee); KT.users = users;
   } catch (e) { root.innerHTML = `<div class="ts-empty" style="color:#dc2626;">読み込みに失敗しました：${ktEsc(e.message)}</div>`; return; }
@@ -27986,13 +27995,13 @@ function ktGauge(h, label) {
 }
 function ktStatus(r) {
   const c = { '申請中': 'pend', '班長承認': 'mid', '承認済': 'ok', '却下': 'ng' }[r.status] || '';
-  const t = r.status === '申請中' ? '班長の承認待ち' : r.status === '班長承認' ? '工場長の承認待ち' : r.status;
+  const t = r.status === '申請中' ? '班長の承認待ち' : r.status === '班長承認' ? `${ktChiefLbl(r.department)}の承認待ち` : r.status;
   return `<span class="kt-st ${c}">${t}</span>`;
 }
 function ktRow(r, opts = {}) {
   const d = new Date(r.work_date + 'T00:00:00'), wd = '日月火水木金土'[d.getDay()];
   const who = opts.who ? `<td class="kt-who">${ktEsc(r.username || r.userid)}<small>${ktEsc(r.department || '')}</small></td>` : '';
-  const flow = [r.leader_by ? `班長 ${ktEsc(r.leader_by)}` : '', r.chief_by ? `工場長 ${ktEsc(r.chief_by)}` : '', r.reject_by ? `却下 ${ktEsc(r.reject_by)}${r.reject_reason ? '：' + ktEsc(r.reject_reason) : ''}` : ''].filter(Boolean).join(' → ');
+  const flow = [r.leader_by ? `班長 ${ktEsc(r.leader_by)}` : '', r.chief_by ? `${ktGroup(r.department) === '現場' ? '工場長 ' : '最終 '}${ktEsc(r.chief_by)}` : '', r.reject_by ? `却下 ${ktEsc(r.reject_by)}${r.reject_reason ? '：' + ktEsc(r.reject_reason) : ''}` : ''].filter(Boolean).join(' → ');
   const acts = [];
   if (opts.approve && ktCanApprove(r)) acts.push(`<button class="kt-b ok" onclick="ktApprove(${r.id})">承認</button><button class="kt-b ng" onclick="ktReject(${r.id})">却下</button>`);
   if (r.userid === ktMe().userid && r.status === '申請中') acts.push(`<button class="kt-b" onclick="ktCancel(${r.id})">取消</button>`);
@@ -28007,10 +28016,10 @@ function ktRender() {
   const myH = ktHours(KT.rows, me.userid);
   const pendingForMe = KT.rows.filter(ktCanApprove);
   const canList = ktIsChief() || ktIsLeader();
-  const tabs = [['mine', '自分の申請'], ...(ktIsChief() || ktIsLeader() ? [['approve', `承認待ち${pendingForMe.length ? ` <b>${pendingForMe.length}</b>` : ''}`]] : []), ...(canList ? [['list', ktIsChief() ? '全員の残業時間' : '部署の残業時間']] : [])];
+  const tabs = [['mine', '自分の申請'], ...(ktIsChief() || ktIsLeader() ? [['approve', `承認待ち${pendingForMe.length ? ` <b>${pendingForMe.length}</b>` : ''}`]] : []), ...(canList ? [['list', ktIsChief() ? (ktChiefGroups().length > 1 ? '全員の残業時間' : `${ktChiefGroups()[0]}全員の残業時間`) : '部署の残業時間']] : [])];
   if (!tabs.some(t => t[0] === KT.tab)) KT.tab = 'mine';
   const now = new Date(), today = ktYmd(now);
-  const form = `<div class="kt-card kt-form"><div class="kt-ct">残業・休日出勤の申請<small>当日 ${KT_DEADLINE} までに申請　班長 → 工場長 の順に承認</small></div>
+  const form = `<div class="kt-card kt-form"><div class="kt-ct">残業・休日出勤の申請<small>当日 ${KT_DEADLINE} までに申請　班長 → ${ktEsc(ktChiefLbl(me.department))} の順に承認</small></div>
     <div class="kt-fr"><label>日付<input type="date" id="kt-date" value="${today}" onchange="ktFormSync()"></label>
       <label>区分<select id="kt-kind" onchange="ktFormSync()"><option>残業</option><option>休日出勤</option></select></label>
       <label>時間<select id="kt-hours"></select></label>
@@ -28027,10 +28036,10 @@ function ktRender() {
         + `<div class="kt-bulk"><button class="kt-b ok" onclick="ktApproveAll()">表示中をまとめて承認</button></div>` : '<div class="kt-empty">承認待ちの申請はありません</div>')
       + '</div>' + (others.length ? `<div class="kt-card"><div class="kt-ct">最近の申請<small>${y}年${m}月</small></div><table class="kt-tbl"><thead><tr><th>日付</th><th>申請者</th><th>区分</th><th>時間</th><th>理由</th><th>状態</th><th></th></tr></thead><tbody>${others.map(r => ktRow(r, { who: 1 })).join('')}</tbody></table></div>` : '');
   } else {
-    const ppl = KT.users.filter(u => (ktIsChief() ? KT_FIELD.includes(u.department) : ktMyDepts().includes(u.department)));
+    const ppl = KT.users.filter(u => (ktIsChief() ? ktIsChiefOf(u.department) || ktMyDepts().includes(u.department) : ktMyDepts().includes(u.department)) && u.department !== '社長');
     const list = ppl.map(u => ({ u, h: ktHours(KT.rows, u.userid), ok: ktHours(KT.rows, u.userid, false), n: KT.rows.filter(r => r.userid === u.userid && r.status !== '却下').length })).sort((a, b) => b.h - a.h || (a.u.department || '').localeCompare(b.u.department || '', 'ja'));
     const nOver = list.filter(x => x.h >= KT_LIMIT).length, nWarn = list.filter(x => x.h >= KT_WARN && x.h < KT_LIMIT).length;
-    body = `<div class="kt-card"><div class="kt-ct">${ktIsChief() ? '現場全員' : ktEsc(ktMyDepts().join('・'))}の残業時間　${y}年${m}月<small>承認済＋承認待ちで計算　${nOver ? `<span class="kt-over">40時間超 ${nOver}人</span>` : ''}${nWarn ? `<span class="kt-warn">30時間以上 ${nWarn}人</span>` : ''}</small></div>
+    body = `<div class="kt-card"><div class="kt-ct">${ktIsChief() ? ktChiefGroups().join('・') + '全員' : ktEsc(ktMyDepts().join('・'))}の残業時間　${y}年${m}月<small>承認済＋承認待ちで計算　${nOver ? `<span class="kt-over">40時間超 ${nOver}人</span>` : ''}${nWarn ? `<span class="kt-warn">30時間以上 ${nWarn}人</span>` : ''}</small></div>
       <table class="kt-tbl kt-list"><thead><tr><th>名前</th><th>部署</th><th>回数</th><th>承認済</th><th style="width:45%">今月の残業（承認待ちを含む）</th></tr></thead><tbody>`
       + list.map(x => { const pct = Math.min(100, x.h / KT_LIMIT * 100), okp = Math.min(100, x.ok / KT_LIMIT * 100), cls = x.h >= KT_LIMIT ? 'over' : x.h >= KT_WARN ? 'warn' : '';
         return `<tr class="${cls}" onclick="ktUser('${ktEsc(x.u.userid)}')"><td class="kt-who">${ktEsc(x.u.loginname || x.u.userid)}${x.u.is_leader ? '<span class="kt-lead">班長</span>' : ''}</td><td>${ktEsc(x.u.department || '')}<small style="color:#94a3b8;margin-left:4px;">${ktEsc(x.u.factory || '')}</small></td><td>${x.n}</td><td class="kt-h">${x.ok.toFixed(1).replace(/\.0$/, '')}<small>h</small></td>`
@@ -28084,10 +28093,10 @@ async function ktSubmit() {
   if (after > KT_LIMIT && !confirm(`この申請で今月の残業が ${after}時間になり、${KT_LIMIT}時間を超えます。申請しますか？`)) return;
   const late = ktIsLate(date);
   if (late && !confirm(`${KT_DEADLINE} を過ぎているため「期限後」の申請になります。申請しますか？`)) return;
-  // 班長本人、または部署に班長がいないときは、工場長の承認だけ
-  const noLeader = me.is_leader || !ktLeaderOf(me.department).length;
+  // 班長本人・最終承認者本人、または部署に班長がいないときは、班長を飛ばして最終承認だけ
+  const noLeader = me.is_leader || ktChiefGroups(me, false).length > 0 || !ktLeaderOf(me.department).length;
   const body = { userid: me.userid, username: me.loginname || me.userid, department: me.department || null, factory: me.factory || null, work_date: date, kind, hours, reason: reason || null, late,
-    status: noLeader ? '班長承認' : '申請中', ...(noLeader ? { leader_by: me.is_leader ? (me.loginname || me.userid) + '（本人）' : '（班長なし）', leader_at: new Date().toISOString() } : {}) };
+    status: noLeader ? '班長承認' : '申請中', ...(noLeader ? { leader_by: me.is_leader || ktChiefGroups(me, false).length ? (me.loginname || me.userid) + '（本人）' : '（班長なし）', leader_at: new Date().toISOString() } : {}) };
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/ot_requests`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
@@ -28104,7 +28113,7 @@ async function ktPatch(id, body) {
 function ktApproveBody(r) {
   const me = ktMe(), nm = me.loginname || me.userid, at = new Date().toISOString();
   if (r.status === '申請中') {
-    if (ktLeads(me, r.department) && !ktIsChief()) return { status: '班長承認', leader_by: nm, leader_at: at };
+    if (ktLeads(me, r.department) && !ktIsChiefOf(r.department)) return { status: '班長承認', leader_by: nm, leader_at: at };
     return { status: '承認済', leader_by: r.leader_by || nm, leader_at: r.leader_at || at, chief_by: nm, chief_at: at };   // 工場長・フルアクセスは一度で承認済
   }
   return { status: '承認済', chief_by: nm, chief_at: at };
