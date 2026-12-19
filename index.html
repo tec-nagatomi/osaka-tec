@@ -20065,6 +20065,18 @@ async function tpCalcUnreflected() {
   const items = twAllItems();
   const used = new Set();
   items.forEach(o => twMatch(o.t, tsEventsOf(o.d)).forEach(ev => used.add(ev)));
+  // 反映済みの判定（決まり）：①週間予定の日付＝受注データの出荷日 ②週間予定のセット名（5R-1・E04 など）が品名に一部でも書かれている
+  //   軸・向き・OT番号の略記が合わなくても、同じ日に同じセット名の品目があれば反映済みとする
+  items.forEach(o => {
+    const ks = twParse(o.t).models.map(twKey).filter(k => k.length >= 2 && (/\d/.test(k) || k.length >= 3));
+    if (!ks.length) return;
+    tsEventsOf(o.d).forEach(ev => {
+      if (used.has(ev)) return;
+      const nk = twKey(twEvName(ev));
+      // 5R-1 が 5R-10 に当たらないよう、セット名のすぐ後ろが数字のものは除く
+      if (ks.some(k => { let i = nk.indexOf(k); while (i >= 0) { if (!/\d/.test(nk[i + k.length] || '')) return true; i = nk.indexOf(k, i + 1); } return false; })) used.add(ev);
+    });
+  });
   // 同じ日に当たらなかったカバー：前後3日の同じ品目に当たれば「週間予定の日付ちがい」（パーツは機種名だけで決めつけない）
   const near = new Map();   // イベント → 週間予定に書かれている日
   for (const n of [1, -1, 2, -2, 3, -3]) items.forEach(o => twMatch(o.t, tsEventsOf(shift(o.d, -n)).filter(ev => !used.has(ev) && ev.cat !== 'パーツ')).forEach(ev => { if (!near.has(ev)) near.set(ev, o.d); }));
