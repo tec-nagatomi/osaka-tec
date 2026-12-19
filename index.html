@@ -19821,7 +19821,8 @@ function twParse(text) {
   (body.match(/\(([XYZWUB]{1,4})[^)]*\)/g) || []).forEach(g => g.slice(1, -1).replace(/[^XYZWUB]/g, '').split('').forEach(a => axes.add(a)));
   if (/ALL|以外/i.test(body)) axes.clear();
   // 向き：Z軸後 / Y前 / X右、「Z軸上6台下5台」の 下 も
-  const dirs = new Set(); (body.match(/[XYZWUB]\d?軸?([前後左右上下])/g) || []).forEach(g => dirs.add(g.slice(-1)));
+  // 「前ｶﾊﾞ」「前カバー」の前は向きではなく部品名（例 5R-1(XZ前ｶﾊﾞ保)1SET ＝ X軸・Z軸・前ｶﾊﾞｰ・配線保護ｶﾊﾞｰ）
+  const dirs = new Set(); (body.match(/[XYZWUB]\d?軸?([前後左右上下])(?![ｶカ][ﾊバ]|ｶﾊﾞ)/g) || []).forEach(g => dirs.add(g.slice(-1)));
   (body.match(/(?:台|SET)([前後左右上下])/gi) || []).forEach(g => dirs.add(g.slice(-1)));
   if (/以外/.test(body)) dirs.clear();
   // 軸の書かれていない「○SET」「○台」があれば全軸・全向き分（例：HCN-6800Ⅱ 5SET(LG)+X軸1台、DuraV 5100 5台,Y後6台）
