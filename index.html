@@ -5865,6 +5865,8 @@
               <option value="搬送台">搬送台</option>
               <option value="作業費">作業費</option>
             </select>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;color:#0369a1;cursor:pointer;" title="チェックすると、TOPの週間予定「巻取り」タブにこの製品の受注を出します（品名に巻取りが無くても）">
+              <input type="checkbox" id="pd-is_maki" style="width:15px;height:15px;"> 巻取り（TOPの「巻取り」に出す）</label>
           </div>
           <div class="pd-form-group">
             <label class="pd-form-label">販売先</label>
@@ -20000,6 +20002,22 @@ function tpPartsShow(on) {
 // パーツのみ／巻取り の一覧（どちらも同じ表の形。TPP_MODE で切り替え）
 let TPP_MODE = 'parts';
 const TPP_MAKI_RE = /巻取|巻き取|ﾏｷﾄﾘ|マキトリ/;
+// 製品マスタで「巻取り」の印が付いた製品（品名に巻取りが無いもの）。受注とは客先図番（カッコの前）か品名で照らし合わせる
+let _tppMaki = null;
+const tppDno = v => String(v || '').normalize('NFKC').replace(/\(.*$/, '').replace(/\s/g, '').toUpperCase();
+const tppNm = v => String(v || '').normalize('NFKC').replace(/\s/g, '');
+async function tppMakiLoad() {
+  const rows = await pnFetchAll('productdate?is_maki=eq.true&select=product_name,customer_drawing_no').catch(() => []);
+  const extra = rows.filter(r => !TPP_MAKI_RE.test(r.product_name || ''));
+  _tppMaki = { dno: new Set(extra.map(r => tppDno(r.customer_drawing_no)).filter(x => x.length >= 4)), nm: new Set(extra.map(r => tppNm(r.product_name)).filter(Boolean)) };
+  return _tppMaki;
+}
+function tppIsMaki(ev) {
+  const n = twEvName(ev);
+  if (TPP_MAKI_RE.test(n) || TPP_MAKI_RE.test(n.normalize('NFKC'))) return true;
+  if (!_tppMaki) return false;
+  return _tppMaki.dno.has(tppDno(ev.drawingno)) || _tppMaki.nm.has(tppNm(n));
+}
 // 週間予定の見出しタブ：週間予定（PDF）／パーツのみ／巻取り／月間予定
 function tpTab(v) {
   // 月間予定
@@ -20031,7 +20049,9 @@ async function tpPartsRender() {
     // 巻取り：受注データの出荷日に入っている先の日付まで全部出す（週間予定PDFの期間より先は、巻取りのある日だけ）
     if (maki) {
       const today = psYmd(new Date());
-      const last = await pnFetchAll(`jyuchu_data?select=ship_date&ship_date=gte.${today}&or=(product_name.like.*巻取*,product_name.like.*巻き取*,product_name.like.*ﾏｷﾄﾘ*)&order=ship_date.desc&limit=1`).catch(() => []);
+      const mk = await tppMakiLoad();
+      const ors = ['product_name.like.*巻取*', 'product_name.like.*巻き取*', 'product_name.like.*ﾏｷﾄﾘ*', ...[...mk.dno].map(d => `drawing_no.like.${encodeURIComponent(d)}*`)];
+      const last = await pnFetchAll(`jyuchu_data?select=ship_date&ship_date=gte.${today}&or=(${ors.join(',')})&order=ship_date.desc&limit=1`).catch(() => []);
       const maxShip = last[0] && String(last[0].ship_date).slice(0, 10);
       if (maxShip && maxShip > R.to) { R = Object.assign({}, R, { to: maxShip }); await tsEnsureJyuchu(R.from, maxShip); }
     }
@@ -20043,7 +20063,7 @@ async function tpPartsRender() {
     for (let d = new Date(R.from + 'T00:00:00'); psYmd(d) <= R.to; d.setDate(d.getDate() + 1)) {
       if (d.getDay() === 0) continue;
       const k = psYmd(d);
-      const evs = tsEventsOf(k).filter(ev => maki ? TPP_MAKI_RE.test(twEvName(ev).normalize('NFKC').replace(/ﾏｷﾄﾘ/g, '巻取')) || TPP_MAKI_RE.test(twEvName(ev)) : ev.cat === 'パーツ');
+      const evs = tsEventsOf(k).filter(ev => maki ? tppIsMaki(ev) : ev.cat === 'パーツ');
       if (maki && k > pdfTo && !evs.length) continue;   // 週間予定PDFより先は、巻取りのある日だけ
       // 販売先 → 品名＋OT番号
       const byCl = new Map();
@@ -20073,7 +20093,7 @@ async function tpPartsRender() {
     if (maki !== (TPP_MODE === 'maki')) return;   // 集計中に別のタブへ切り替えた
     pv.innerHTML = `<div class="tpp-head">${maki ? '巻取り' : 'パーツのみ'}の出荷予定 <b>${nItems}</b>件・<b>${nUnits}</b>台
         <span class="tpp-leg"><i class="dot"></i>週間予定に記載なし ${nUnl}台</span>
-        <small>（${maki ? '受注データの品名に「巻取り」が付くもの' : '受注データの区分「パーツのみ」'}　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
+        <small>（${maki ? '受注データの品名に「巻取り」が付くもの＋製品マスタで「巻取り」に印を付けた製品' : '受注データの区分「パーツのみ」'}　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
       <table class="ts-table tpp-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>${maki ? '巻取り' : 'パーツ'}（品名×台数）</th></tr></thead><tbody>${html}</tbody></table>`;
   } catch (e) { pv.innerHTML = `<div class="ts-empty" style="color:#dc2626;">集計に失敗しました：${e.message}</div>`; }
 }
@@ -30939,6 +30959,7 @@ function openPdModal(id) {
       el.value = v;
     });
     pdSyncMakerSelect(rec.maker || '');
+    { const mk = document.getElementById('pd-is_maki'); if (mk) mk.checked = !!rec.is_maki; }
     window._pdmDocs = JSON.parse(JSON.stringify(rec.ot_docs || {})); window._pdmDocsTouched = new Set();
     pdPartsRender(pdPartsOf(rec));
     // 子レコードセクション表示・読み込み
@@ -31286,6 +31307,7 @@ async function savePdRecord() {
     ot_number:              document.getElementById('pd-ot_number').value.trim() || null,
     customer_drawing_no:    document.getElementById('pd-customer_drawing_no').value.trim() || null,
     product_category:       document.getElementById('pd-product_category').value.trim() || null,
+    is_maki:                !!document.getElementById('pd-is_maki')?.checked || /巻取|巻き取|ﾏｷﾄﾘ/.test(document.getElementById('pd-product_name')?.value || ''),
     parts:                  pdPartsCollect(),
     second_category:        pdPartsCollect()[0]?.cat || null,
     part_number:            pdPartsCollect()[0]?.no  || null,
