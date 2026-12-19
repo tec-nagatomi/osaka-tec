@@ -3284,6 +3284,62 @@
   .ob-dl.ok { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
   .cat-badge { display:inline-block; vertical-align:middle; font-size:10.5px; font-weight:700; line-height:1; padding:3px 7px 2px; border-radius:4px; border:1px solid; white-space:nowrap; }
   .cat-cover { background:#e0f2fe; color:#0369a1; border-color:#bae6fd; }
+
+  /* ===== 勤怠管理 ===== */
+  .kt-wrap { max-width:1200px; margin:0 auto; padding:16px 20px 40px; display:flex; flex-direction:column; gap:14px; }
+  .kt-head { display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; border-radius:16px; padding:16px 20px; box-shadow:0 6px 20px rgba(3,105,161,.25); }
+  .kt-title { font-size:20px; font-weight:800; } .kt-title small { display:block; font-size:11px; font-weight:600; opacity:.85; }
+  .kt-month { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.15); border-radius:999px; padding:4px; }
+  .kt-month b { font-size:14px; min-width:90px; text-align:center; } .kt-month button { width:28px; height:28px; border-radius:50%; border:none; background:rgba(255,255,255,.25); color:#fff; font-size:16px; cursor:pointer; }
+  .kt-gauge { margin-left:auto; min-width:320px; background:#fff; color:#0f172a; border-radius:12px; padding:10px 14px; }
+  .kt-gl { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:700; color:#475569; }
+  .kt-gl b { font-size:22px; color:#0369a1; } .kt-gl b small { font-size:11px; color:#94a3b8; }
+  .kt-bar { position:relative; height:10px; background:#e2e8f0; border-radius:999px; margin:6px 0 4px; overflow:visible; }
+  .kt-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg,#38bdf8,#0284c7); }
+  .kt-bar em { position:absolute; top:-3px; bottom:-3px; width:2px; background:#f59e0b; }
+  .kt-gs { font-size:11px; color:#64748b; font-weight:600; }
+  .kt-gauge.warn .kt-gl b { color:#d97706; } .kt-gauge.warn .kt-bar i { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
+  .kt-gauge.over .kt-gl b, .kt-gauge.over .kt-gs { color:#dc2626; } .kt-gauge.over .kt-bar i { background:linear-gradient(90deg,#f87171,#dc2626); }
+  .kt-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .kt-ct { font-size:14px; font-weight:800; color:#0f172a; margin-bottom:10px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .kt-ct small { font-size:11.5px; font-weight:600; color:#64748b; display:inline-flex; gap:8px; align-items:center; }
+  .kt-fr { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .kt-fr label { display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:700; color:#64748b; }
+  .kt-fr label.grow { flex:1; min-width:220px; }
+  .kt-fr input, .kt-fr select { font:inherit; font-size:14px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a; }
+  .kt-submit { font:inherit; font-size:14px; font-weight:800; padding:9px 22px; border:none; border-radius:10px; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; cursor:pointer; box-shadow:0 3px 10px rgba(3,105,161,.3); }
+  .kt-note { margin-top:8px; font-size:12px; color:#b45309; min-height:16px; }
+  .kt-tabs { display:flex; gap:6px; }
+  .kt-tabs button { font:inherit; font-size:13px; font-weight:700; padding:8px 16px; border-radius:10px 10px 0 0; border:1px solid #e2e8f0; border-bottom:none; background:#f8fafc; color:#64748b; cursor:pointer; }
+  .kt-tabs button.on { background:#fff; color:#0369a1; box-shadow:inset 0 3px 0 #0ea5e9; }
+  .kt-tabs button b { background:#ef4444; color:#fff; border-radius:999px; padding:0 7px; font-size:11px; margin-left:4px; }
+  .kt-tbl { width:100%; border-collapse:collapse; font-size:13px; }
+  .kt-tbl th { text-align:left; font-size:11px; color:#64748b; font-weight:700; padding:6px 8px; border-bottom:2px solid #e2e8f0; }
+  .kt-tbl td { padding:8px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+  .kt-tbl tr.we td.kt-d { color:#2563eb; }
+  .kt-d { font-weight:800; white-space:nowrap; } .kt-d small { font-weight:600; color:#94a3b8; margin-left:3px; }
+  .kt-who { font-weight:700; white-space:nowrap; } .kt-who small { display:block; font-size:10.5px; color:#94a3b8; font-weight:600; }
+  .kt-h { font-weight:800; font-size:15px; color:#0369a1; white-space:nowrap; } .kt-h small { font-size:10px; color:#94a3b8; margin-left:1px; }
+  .kt-rs { color:#334155; }
+  .kt-kind { font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; background:#e0f2fe; color:#0369a1; white-space:nowrap; } .kt-kind.hol { background:#ede9fe; color:#6d28d9; }
+  .kt-late { font-size:10px; font-weight:800; color:#fff; background:#f97316; border-radius:4px; padding:1px 5px; margin-left:6px; }
+  .kt-st { font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .kt-st.pend { background:#fef3c7; color:#92400e; } .kt-st.mid { background:#dbeafe; color:#1d4ed8; } .kt-st.ok { background:#dcfce7; color:#15803d; } .kt-st.ng { background:#fee2e2; color:#b91c1c; }
+  .kt-flow { font-size:10.5px; color:#94a3b8; margin-top:3px; }
+  .kt-act { white-space:nowrap; text-align:right; }
+  .kt-b { font:inherit; font-size:12px; font-weight:700; padding:5px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:#475569; cursor:pointer; margin-left:4px; }
+  .kt-b.ok { background:#16a34a; border-color:#16a34a; color:#fff; } .kt-b.ng { color:#dc2626; border-color:#fecaca; }
+  .kt-bulk { text-align:right; margin-top:10px; }
+  .kt-empty { text-align:center; color:#94a3b8; padding:24px 0; font-size:13px; }
+  .kt-list tr { cursor:pointer; } .kt-list tr:hover td { background:#f8fafc; }
+  .kt-list tr.over td.kt-who { color:#dc2626; } .kt-list tr.warn td.kt-who { color:#b45309; }
+  .kt-lead { font-size:9.5px; font-weight:800; color:#0369a1; background:#e0f2fe; border-radius:4px; padding:0 4px; margin-left:5px; }
+  .kt-lbar { position:relative; height:18px; background:#f1f5f9; border-radius:6px; overflow:hidden; }
+  .kt-lbar i { position:absolute; left:0; top:0; bottom:0; } .kt-lbar i.p { background:#bae6fd; } .kt-lbar i.o { background:#0ea5e9; }
+  .kt-lbar.warn i.p { background:#fde68a; } .kt-lbar.warn i.o { background:#f59e0b; } .kt-lbar.over i.p { background:#fecaca; } .kt-lbar.over i.o { background:#dc2626; }
+  .kt-lbar em { position:absolute; top:0; bottom:0; width:2px; background:#f59e0b; opacity:.7; }
+  .kt-lbar span { position:absolute; right:6px; top:0; line-height:18px; font-size:11px; font-weight:800; color:#0f172a; }
+  .kt-over { color:#fff; background:#dc2626; border-radius:999px; padding:1px 8px; font-weight:800; } .kt-warn { color:#fff; background:#f59e0b; border-radius:999px; padding:1px 8px; font-weight:800; }
   .cat-maki { background:#ecfeff; color:#0e7490; border-color:#a5f3fc; }
   .cat-other { background:#f3e8ff; color:#6d28d9; border-color:#e9d5ff; }
   .cat-sub { display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; min-width:16px; height:16px; padding:0 3px; box-sizing:border-box; margin-left:3px; border-radius:8px; background:#f3f4f6; color:#4b5563; border:1px solid #d1d5db; font-size:9px; font-weight:800; line-height:1; text-decoration:none; cursor:default; }
@@ -4066,11 +4122,11 @@
         <table class="orders-table" style="width:100%;">
           <thead>
             <tr>
-              <th>ログインID</th><th>氏名</th><th>所属</th><th>所属工場</th>
+              <th>ログインID</th><th>氏名</th><th>所属</th><th>所属工場</th><th class="ua-th-c">班長<br><small>残業承認</small></th>
               <th class="ua-th-c">フル<br>アクセス</th><th class="ua-th-c">ダッシュ<br>ボード</th><th class="ua-th-c">受注<br>管理</th><th class="ua-th-c">出荷<br>管理</th><th class="ua-th-c">進捗<br>管理</th><th class="ua-th-c">在庫<br>管理</th><th class="ua-th-c">製品<br>登録/変更</th><th class="ua-th-c">発注<br>管理</th><th class="ua-th-c">外注<br>管理</th><th class="ua-th-c">依頼一覧<br>発注履歴</th><th></th>
             </tr>
           </thead>
-          <tbody id="ua-tbody"><tr><td colspan="15" style="text-align:center;color:#9ca3af;">読込中…</td></tr></tbody>
+          <tbody id="ua-tbody"><tr><td colspan="16" style="text-align:center;color:#9ca3af;">読込中…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -4082,6 +4138,10 @@
   <div class="nav-item active" data-page="top" onclick="showPage('top',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     TOP
+  </div>
+  <div class="nav-item" data-page="kintai" onclick="showPage('kintai',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+    勤怠管理
   </div>
   <div class="nav-item" data-page="dashboard" onclick="showPage('dashboard',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
@@ -4280,6 +4340,7 @@
   #page-dashboard .db-loading { padding:80px 0; text-align:center; color:var(--db-sub); font-size:13px; }
   #page-dashboard .db-foot { margin-top:14px; font-size:11px; color:#94a3b8; line-height:1.7; }
 </style>
+<div id="page-kintai" class="page"><div class="kt-wrap" id="kt-root"></div></div>
 <div id="page-dashboard" class="page">
   <div class="db-wrap">
     <div class="db-head">
@@ -15321,6 +15382,7 @@ function showPage(name, navEl) {
   permUpdateMode(name);
   if (name === 'orders') { loadOrders(); renderCalendar(); }
   if (name === 'dashboard') loadDashboard();
+  if (name === 'kintai') ktLoad();
   if (name === 'productdate') loadProductdate();
   if (name === 'progress') renderFloors();
   if (name === 'schedule') loadShippingPage();
@@ -15526,9 +15588,9 @@ function closeUserAdmin() {
 }
 async function uaLoadUsers() {
   const tbody = document.getElementById('ua-tbody');
-  tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#9ca3af;">読込中…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="16" style="text-align:center;color:#9ca3af;">読込中…</td></tr>';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/loginuser?select=id,userid,loginname,department,factory,perm_admin,perm_requests_view,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&order=loginname.asc`, { headers: sbHeaders() });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/loginuser?select=id,userid,loginname,department,factory,is_leader,perm_admin,perm_requests_view,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&order=loginname.asc`, { headers: sbHeaders() });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     _uaUsers = await res.json();
     uaRenderUsers();
@@ -15539,7 +15601,7 @@ async function uaLoadUsers() {
 function uaEsc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function uaRenderUsers() {
   const tbody = document.getElementById('ua-tbody');
-  const cols = 7 + PERM_MODULES.length;
+  const cols = 8 + PERM_MODULES.length;
   if (!_uaUsers.length) { tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center;color:#9ca3af;">ユーザーがいません</td></tr>`; return; }
   const q = (document.getElementById('ua-search')?.value || '').trim();
   const list = q ? _uaUsers.filter(u => [u.userid, u.loginname, u.department, u.factory].join(' ').includes(q)) : _uaUsers;
@@ -15559,6 +15621,7 @@ function uaRenderUsers() {
       <td><input type="text" value="${uaEsc(u.loginname)}" data-field="loginname" style="width:64px;border:1px solid #d1d5db;border-radius:4px;padding:3px 5px;font-size:12px;"></td>
       <td><input type="text" value="${uaEsc(u.department)}" data-field="department" style="width:72px;border:1px solid #d1d5db;border-radius:4px;padding:3px 5px;font-size:12px;"></td>
       <td><input type="text" value="${uaEsc(u.factory)}" data-field="factory" style="width:72px;border:1px solid #d1d5db;border-radius:4px;padding:3px 5px;font-size:12px;"></td>
+      <td style="text-align:center;"><input type="checkbox" ${u.is_leader ? 'checked' : ''} title="同じ所属の残業・休日出勤の申請を承認する" onchange="uaTogglePerm(${u.id},'is_leader',this.checked)"></td>
       <td style="text-align:center;"><input type="checkbox" ${admin ? 'checked' : ''} onchange="uaToggleAdmin(${u.id},this)"></td>
       ${PERM_MODULES.map(sel).join('')}
       <td style="text-align:center;"><input type="checkbox" ${(admin || u.perm_requests_view) ? 'checked' : ''} ${admin ? 'disabled' : ''} onchange="uaTogglePerm(${u.id},'perm_requests_view',this.checked)"></td>
@@ -20066,7 +20129,8 @@ async function tpPartsRender() {
       if (d.getDay() === 0) continue;
       const k = psYmd(d);
       const evs = tsEventsOf(k).filter(ev => maki ? tppIsMaki(ev) : ev.cat === 'パーツ');
-      if (maki && k > pdfTo && !evs.length) continue;   // 週間予定PDFより先は、巻取りのある日だけ
+      if (maki && k > pdfTo && !evs.length) continue;
+      if (psOffSat(d) && !evs.length) continue;   // 2027年から土曜は休み（出荷のある土曜だけ出す）   // 週間予定PDFより先は、巻取りのある日だけ
       // 販売先 → 品名＋OT番号
       const byCl = new Map();
       evs.forEach(ev => {
@@ -21092,6 +21156,7 @@ function startRealtime() {
     // postgres_changes イベント
     if (msg.event === 'postgres_changes' && msg.payload) {
       const tbl = msg.payload?.data?.table;
+      if (tbl === 'ot_requests' && typeof ktOnRealtime === 'function') ktOnRealtime();
       if (tbl === 'tw_done') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); if (typeof twdOnRealtime === 'function') twdOnRealtime(); }
       else if (tbl) rtScheduleReload(tbl);
     }
@@ -21136,6 +21201,7 @@ function rtJoinChannel() {
           { event: '*', schema: 'public', table: 'productdate_memos' },
           { event: '*', schema: 'public', table: 'laser_assign_copy' },
           { event: '*', schema: 'public', table: 'tw_done' },
+          { event: '*', schema: 'public', table: 'ot_requests' },
         ],
       },
     },
@@ -23565,7 +23631,7 @@ async function doLogin(restoreId) {
 
   try {
     const url = SUPABASE_URL_LOGIN
-      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,process,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
+      + '/rest/v1/loginuser?select=id,userid,orders_cols,loginname,department,process,is_leader,leader_depts,authority,password,factory,perm_full_access,perm_catalog_manage,perm_requests_view,perm_admin,perm_dashboard,perm_orders,perm_shipping,perm_progress,perm_inventory,perm_productdate,perm_purchase,perm_outsourcing&userid=eq.'
       + encodeURIComponent(userid);
     const res = await fetch(url, {
       headers: {
@@ -27580,7 +27646,7 @@ function tpRenderHero() {
   if (g) g.textContent = `${h < 11 ? 'おはようございます' : h < 18 ? 'おつかれさまです' : '遅くまでおつかれさまです'}${nm ? '、' + nm + 'さん' : ''}`;
   const st = document.getElementById('tp-stats'); if (!st) return;
   const mon = psMonday(d), today = psYmd(d);
-  const next = new Date(d); do { next.setDate(next.getDate() + 1); } while (next.getDay() === 0);
+  const next = new Date(d); do { next.setDate(next.getDate() + 1); } while (next.getDay() === 0 || psOffSat(next));
   const sum = (from, to) => { let n = 0; for (let x = new Date(from + 'T00:00:00'); psYmd(x) <= to; x.setDate(x.getDate() + 1)) n += tsEventsOf(psYmd(x)).length; return n; };
   const wkEnd = new Date(mon); wkEnd.setDate(wkEnd.getDate() + 6);
   const nwS = new Date(mon); nwS.setDate(nwS.getDate() + 7); const nwE = new Date(mon); nwE.setDate(nwE.getDate() + 13);
@@ -27644,6 +27710,8 @@ function tsRender() {
   wrap.innerHTML = `<table class="ts-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>出荷予定品　<small>機種(OT番号の下3桁＋枝番)台数・押すと受注とシールNoを表示</small></th></tr></thead><tbody>${html}</tbody></table>`
     + (anyData ? '' : '<div class="ts-empty">この期間の出荷予定（受注データの出荷日）はありません</div>');
 }
+// 2027年1月から完全週休二日制：土曜は休み（カレンダーでは、出荷予定の無い土曜を出さない）
+function psOffSat(d) { return d.getDay() === 6 && d.getFullYear() >= 2027; }
 function tsBodyHtml(days, qs) {
   const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const WD = '日月火水木金土'; const today = psYmd(new Date());
@@ -27651,6 +27719,7 @@ function tsBodyHtml(days, qs) {
   window._tsChips = [];
   days.forEach((d, di) => {
     const key = psYmd(d); const evs = tsEventsOf(key);
+    if (psOffSat(d) && !evs.length) return;   // 2027年から土曜は休み（出荷のある土曜だけ出す）
     // 販売先 → 機種 → OT番号
     const byCl = new Map();
     evs.forEach(ev => {
@@ -27829,6 +27898,203 @@ async function twdFillMeters() {
       + (users.length ? '<div class="tws-legend">' + legend + '</div>' : '<div class="twm-none">まだ誰も製作完了していません</div>');
   });
 }
+
+// ==================== 勤怠管理（残業・休日出勤の申請と承認） ====================
+//   申請：現場の各ユーザーが当日15:30までに申請（残業は30分単位、休日出勤は基本4h/8h）
+//   承認：①同じ部署の班長 → ②工場長。班長がいない部署・班長本人の申請は工場長だけ。フルアクセスはどちらも承認できる
+//   見られる範囲：本人＋同じ部署の班長＋工場長・フルアクセス（全員）
+//   月の上限 40時間（承認済＋申請中で数え、30時間から注意・40時間で警告）
+const KT = { ym: null, rows: [], users: [], tab: 'mine', open: null };
+const KT_LIMIT = 40, KT_WARN = 30, KT_DEADLINE = '15:30';
+const KT_FIELD = ['タレパン', 'バフ', 'ブレーキ', 'レーザー', '機械加工', '溶接', '組立'];
+const ktEsc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const ktYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const ktMe = () => currentUser || {};
+const ktIsChief = () => ktMe().department === '工場長' || permIsAdmin();
+const ktIsLeader = () => !!ktMe().is_leader;
+// 班長が承認する所属：自分の所属＋leader_depts（例 山本悠＝ブレーキ＋バフ）
+const ktLeads = (u, dept) => !!u && !!u.is_leader && !!dept && (u.department === dept || (u.leader_depts || []).includes(dept));
+const ktMyDepts = () => { const me = ktMe(); return me.is_leader ? [me.department, ...(me.leader_depts || [])].filter(Boolean) : []; };
+const ktLeaderOf = dept => KT.users.filter(u => ktLeads(u, dept));
+function ktCanSee(r) { const me = ktMe(); return ktIsChief() || r.userid === me.userid || ktLeads(me, r.department); }
+// この申請を今の人が承認できるか
+function ktCanApprove(r) {
+  const me = ktMe(); if (r.userid === me.userid && !permIsAdmin()) return false;
+  if (r.status === '申請中') return ktLeads(me, r.department) || ktIsChief();
+  if (r.status === '班長承認') return ktIsChief();
+  return false;
+}
+// pending=true：承認済＋承認待ち（申請中・班長承認）／false：承認済だけ
+function ktHours(list, uid, pending = true) { return list.filter(r => r.userid === uid && (r.status === '承認済' || (pending && (r.status === '申請中' || r.status === '班長承認')))).reduce((a, r) => a + Number(r.hours || 0), 0); }
+async function ktLoad() {
+  const root = document.getElementById('kt-root'); if (!root || !currentUser) return;
+  if (!KT.ym) { const d = new Date(); KT.ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+  if (!root.innerHTML) root.innerHTML = '<div class="ts-empty">読み込み中…</div>';
+  const [y, m] = KT.ym.split('-').map(Number);
+  const from = `${KT.ym}-01`, to = ktYmd(new Date(y, m, 0));
+  try {
+    const [rows, users] = await Promise.all([
+      pnFetchAll(`ot_requests?work_date=gte.${from}&work_date=lte.${to}&status=neq.取消&order=work_date.desc,id.desc`),
+      KT.users.length ? Promise.resolve(KT.users) : pnFetchAll('loginuser?select=userid,loginname,department,factory,is_leader,leader_depts&order=department.asc,loginname.asc')
+    ]);
+    KT.rows = rows.filter(ktCanSee); KT.users = users;
+  } catch (e) { root.innerHTML = `<div class="ts-empty" style="color:#dc2626;">読み込みに失敗しました：${ktEsc(e.message)}</div>`; return; }
+  ktRender();
+}
+let _ktRt = null;
+function ktOnRealtime() { if (!document.getElementById('page-kintai')?.classList.contains('active')) return; clearTimeout(_ktRt); _ktRt = setTimeout(ktLoad, 600); }
+function ktMonth(d) { const [y, m] = KT.ym.split('-').map(Number); const x = new Date(y, m - 1 + d, 1); KT.ym = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; ktLoad(); }
+function ktTab(t) { KT.tab = t; ktRender(); }
+function ktGauge(h, label) {
+  const pct = Math.min(100, h / KT_LIMIT * 100), cls = h >= KT_LIMIT ? 'over' : h >= KT_WARN ? 'warn' : '';
+  return `<div class="kt-gauge ${cls}"><div class="kt-gl"><span>${label}</span><b>${h.toFixed(1).replace(/\.0$/, '')}<small> / ${KT_LIMIT}時間</small></b></div><div class="kt-bar"><i style="width:${pct}%"></i><em style="left:${KT_WARN / KT_LIMIT * 100}%"></em></div>`
+    + `<div class="kt-gs">${h >= KT_LIMIT ? '⚠ 40時間を超えています' : h >= KT_WARN ? `あと ${(KT_LIMIT - h).toFixed(1).replace(/\.0$/, '')}時間で上限` : `残り ${(KT_LIMIT - h).toFixed(1).replace(/\.0$/, '')}時間`}</div></div>`;
+}
+function ktStatus(r) {
+  const c = { '申請中': 'pend', '班長承認': 'mid', '承認済': 'ok', '却下': 'ng' }[r.status] || '';
+  const t = r.status === '申請中' ? '班長の承認待ち' : r.status === '班長承認' ? '工場長の承認待ち' : r.status;
+  return `<span class="kt-st ${c}">${t}</span>`;
+}
+function ktRow(r, opts = {}) {
+  const d = new Date(r.work_date + 'T00:00:00'), wd = '日月火水木金土'[d.getDay()];
+  const who = opts.who ? `<td class="kt-who">${ktEsc(r.username || r.userid)}<small>${ktEsc(r.department || '')}</small></td>` : '';
+  const flow = [r.leader_by ? `班長 ${ktEsc(r.leader_by)}` : '', r.chief_by ? `工場長 ${ktEsc(r.chief_by)}` : '', r.reject_by ? `却下 ${ktEsc(r.reject_by)}${r.reject_reason ? '：' + ktEsc(r.reject_reason) : ''}` : ''].filter(Boolean).join(' → ');
+  const acts = [];
+  if (opts.approve && ktCanApprove(r)) acts.push(`<button class="kt-b ok" onclick="ktApprove(${r.id})">承認</button><button class="kt-b ng" onclick="ktReject(${r.id})">却下</button>`);
+  if (r.userid === ktMe().userid && r.status === '申請中') acts.push(`<button class="kt-b" onclick="ktCancel(${r.id})">取消</button>`);
+  return `<tr class="${d.getDay() === 0 || psOffSat(d) ? 'we' : ''}"><td class="kt-d">${d.getMonth() + 1}/${d.getDate()}<small>${wd}</small></td>${who}`
+    + `<td><span class="kt-kind ${r.kind === '休日出勤' ? 'hol' : ''}">${r.kind}</span></td><td class="kt-h">${Number(r.hours).toFixed(1).replace(/\.0$/, '')}<small>h</small></td>`
+    + `<td class="kt-rs">${ktEsc(r.reason || '')}${r.late ? '<span class="kt-late">期限後</span>' : ''}</td><td>${ktStatus(r)}${flow ? `<div class="kt-flow">${flow}</div>` : ''}</td><td class="kt-act">${acts.join('')}</td></tr>`;
+}
+function ktRender() {
+  const root = document.getElementById('kt-root'); if (!root) return;
+  const me = ktMe(), [y, m] = KT.ym.split('-').map(Number);
+  const mine = KT.rows.filter(r => r.userid === me.userid);
+  const myH = ktHours(KT.rows, me.userid);
+  const pendingForMe = KT.rows.filter(ktCanApprove);
+  const canList = ktIsChief() || ktIsLeader();
+  const tabs = [['mine', '自分の申請'], ...(ktIsChief() || ktIsLeader() ? [['approve', `承認待ち${pendingForMe.length ? ` <b>${pendingForMe.length}</b>` : ''}`]] : []), ...(canList ? [['list', ktIsChief() ? '全員の残業時間' : '部署の残業時間']] : [])];
+  if (!tabs.some(t => t[0] === KT.tab)) KT.tab = 'mine';
+  const now = new Date(), today = ktYmd(now);
+  const form = `<div class="kt-card kt-form"><div class="kt-ct">残業・休日出勤の申請<small>当日 ${KT_DEADLINE} までに申請　班長 → 工場長 の順に承認</small></div>
+    <div class="kt-fr"><label>日付<input type="date" id="kt-date" value="${today}" onchange="ktFormSync()"></label>
+      <label>区分<select id="kt-kind" onchange="ktFormSync()"><option>残業</option><option>休日出勤</option></select></label>
+      <label>時間<select id="kt-hours"></select></label>
+      <label class="grow">理由・作業内容<input type="text" id="kt-reason" placeholder="例：〇〇の納期対応、組立"></label>
+      <button class="kt-submit" onclick="ktSubmit()">申請する</button></div><div class="kt-note" id="kt-note"></div></div>`;
+  let body = '';
+  if (KT.tab === 'mine') {
+    body = `<div class="kt-card"><div class="kt-ct">自分の申請　${y}年${m}月<small>${mine.length}件</small></div>`
+      + (mine.length ? `<table class="kt-tbl"><thead><tr><th>日付</th><th>区分</th><th>時間</th><th>理由</th><th>状態</th><th></th></tr></thead><tbody>${mine.map(r => ktRow(r)).join('')}</tbody></table>` : '<div class="kt-empty">この月の申請はありません</div>') + '</div>';
+  } else if (KT.tab === 'approve') {
+    const others = KT.rows.filter(r => !ktCanApprove(r) && r.userid !== me.userid).slice(0, 50);
+    body = `<div class="kt-card"><div class="kt-ct">承認待ち<small>${pendingForMe.length}件</small></div>`
+      + (pendingForMe.length ? `<table class="kt-tbl"><thead><tr><th>日付</th><th>申請者</th><th>区分</th><th>時間</th><th>理由</th><th>状態</th><th></th></tr></thead><tbody>${pendingForMe.map(r => ktRow(r, { who: 1, approve: 1 })).join('')}</tbody></table>`
+        + `<div class="kt-bulk"><button class="kt-b ok" onclick="ktApproveAll()">表示中をまとめて承認</button></div>` : '<div class="kt-empty">承認待ちの申請はありません</div>')
+      + '</div>' + (others.length ? `<div class="kt-card"><div class="kt-ct">最近の申請<small>${y}年${m}月</small></div><table class="kt-tbl"><thead><tr><th>日付</th><th>申請者</th><th>区分</th><th>時間</th><th>理由</th><th>状態</th><th></th></tr></thead><tbody>${others.map(r => ktRow(r, { who: 1 })).join('')}</tbody></table></div>` : '');
+  } else {
+    const ppl = KT.users.filter(u => (ktIsChief() ? KT_FIELD.includes(u.department) : ktMyDepts().includes(u.department)));
+    const list = ppl.map(u => ({ u, h: ktHours(KT.rows, u.userid), ok: ktHours(KT.rows, u.userid, false), n: KT.rows.filter(r => r.userid === u.userid && r.status !== '却下').length })).sort((a, b) => b.h - a.h || (a.u.department || '').localeCompare(b.u.department || '', 'ja'));
+    const nOver = list.filter(x => x.h >= KT_LIMIT).length, nWarn = list.filter(x => x.h >= KT_WARN && x.h < KT_LIMIT).length;
+    body = `<div class="kt-card"><div class="kt-ct">${ktIsChief() ? '現場全員' : ktEsc(ktMyDepts().join('・'))}の残業時間　${y}年${m}月<small>承認済＋承認待ちで計算　${nOver ? `<span class="kt-over">40時間超 ${nOver}人</span>` : ''}${nWarn ? `<span class="kt-warn">30時間以上 ${nWarn}人</span>` : ''}</small></div>
+      <table class="kt-tbl kt-list"><thead><tr><th>名前</th><th>部署</th><th>回数</th><th>承認済</th><th style="width:45%">今月の残業（承認待ちを含む）</th></tr></thead><tbody>`
+      + list.map(x => { const pct = Math.min(100, x.h / KT_LIMIT * 100), okp = Math.min(100, x.ok / KT_LIMIT * 100), cls = x.h >= KT_LIMIT ? 'over' : x.h >= KT_WARN ? 'warn' : '';
+        return `<tr class="${cls}" onclick="ktUser('${ktEsc(x.u.userid)}')"><td class="kt-who">${ktEsc(x.u.loginname || x.u.userid)}${x.u.is_leader ? '<span class="kt-lead">班長</span>' : ''}</td><td>${ktEsc(x.u.department || '')}<small style="color:#94a3b8;margin-left:4px;">${ktEsc(x.u.factory || '')}</small></td><td>${x.n}</td><td class="kt-h">${x.ok.toFixed(1).replace(/\.0$/, '')}<small>h</small></td>`
+          + `<td><div class="kt-lbar ${cls}"><i class="p" style="width:${pct}%"></i><i class="o" style="width:${okp}%"></i><em style="left:${KT_WARN / KT_LIMIT * 100}%"></em><span>${x.h.toFixed(1).replace(/\.0$/, '')}h</span></div></td></tr>`; }).join('')
+      + `</tbody></table></div>` + (KT.open ? ktUserHtml(KT.open) : '');
+  }
+  root.innerHTML = `<div class="kt-head"><div class="kt-title">勤怠管理<small>残業・休日出勤</small></div>
+      <div class="kt-month"><button onclick="ktMonth(-1)">‹</button><b>${y}年${m}月</b><button onclick="ktMonth(1)">›</button></div>
+      ${ktGauge(myH, `${ktEsc(me.loginname || me.userid)} さんの今月の残業`)}</div>
+    ${form}
+    <div class="kt-tabs">${tabs.map(([k, l]) => `<button class="${KT.tab === k ? 'on' : ''}" onclick="ktTab('${k}')">${l}</button>`).join('')}</div>${body}`;
+  ktFormSync();
+}
+function ktUser(uid) { KT.open = KT.open === uid ? null : uid; ktRender(); }
+function ktUserHtml(uid) {
+  const u = KT.users.find(x => x.userid === uid) || { loginname: uid };
+  const list = KT.rows.filter(r => r.userid === uid);
+  return `<div class="kt-card"><div class="kt-ct">${ktEsc(u.loginname)} さんの申請<small>${list.length}件</small></div>`
+    + (list.length ? `<table class="kt-tbl"><thead><tr><th>日付</th><th>区分</th><th>時間</th><th>理由</th><th>状態</th><th></th></tr></thead><tbody>${list.map(r => ktRow(r, { approve: 1 })).join('')}</tbody></table>` : '<div class="kt-empty">申請はありません</div>') + '</div>';
+}
+function ktFormSync() {
+  const kind = document.getElementById('kt-kind')?.value, hs = document.getElementById('kt-hours'); if (!hs) return;
+  const cur = hs.value;
+  const opts = kind === '休日出勤' ? [4, 8, 2, 3, 5, 6, 7] : [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
+  hs.innerHTML = opts.map(h => `<option value="${h}">${h}時間${kind === '休日出勤' && h === 4 ? '（半日）' : kind === '休日出勤' && h === 8 ? '（終日）' : ''}</option>`).join('');
+  hs.value = opts.map(String).includes(cur) ? cur : String(kind === '休日出勤' ? 4 : 1);
+  const date = document.getElementById('kt-date')?.value, note = document.getElementById('kt-note');
+  const late = ktIsLate(date);
+  const d = date ? new Date(date + 'T00:00:00') : null, we = d && (d.getDay() === 0 || psOffSat(d));   // 2026年の土曜は出勤日
+  const msgs = [];
+  if (late) msgs.push(`<span class="kt-late">期限後</span> ${KT_DEADLINE} を過ぎています。申請はできますが「期限後」として届きます`);
+  if (we && kind === '残業') msgs.push('土日は「休日出勤」で申請してください');
+  const h = ktHours(KT.rows, ktMe().userid);
+  if (h >= KT_LIMIT) msgs.push(`<b style="color:#dc2626;">今月はすでに ${KT_LIMIT}時間を超えています</b>`);
+  if (note) note.innerHTML = msgs.join('　');
+}
+function ktIsLate(date) {
+  if (!date) return false; const now = new Date(), today = ktYmd(now);
+  if (date < today) return true;
+  if (date > today) return false;
+  const [hh, mm] = KT_DEADLINE.split(':').map(Number);
+  return now.getHours() * 60 + now.getMinutes() > hh * 60 + mm;
+}
+async function ktSubmit() {
+  const me = ktMe();
+  const date = document.getElementById('kt-date').value, kind = document.getElementById('kt-kind').value;
+  const hours = Number(document.getElementById('kt-hours').value), reason = document.getElementById('kt-reason').value.trim();
+  if (!date || !hours) { alert('日付と時間を入れてください'); return; }
+  if (KT.rows.some(r => r.userid === me.userid && r.work_date === date && r.kind === kind && r.status !== '却下')) { if (!confirm(`${date} の${kind}はすでに申請しています。もう1件申請しますか？`)) return; }
+  const after = ktHours(KT.rows, me.userid) + (date.slice(0, 7) === KT.ym ? hours : 0);
+  if (after > KT_LIMIT && !confirm(`この申請で今月の残業が ${after}時間になり、${KT_LIMIT}時間を超えます。申請しますか？`)) return;
+  const late = ktIsLate(date);
+  if (late && !confirm(`${KT_DEADLINE} を過ぎているため「期限後」の申請になります。申請しますか？`)) return;
+  // 班長本人、または部署に班長がいないときは、工場長の承認だけ
+  const noLeader = me.is_leader || !ktLeaderOf(me.department).length;
+  const body = { userid: me.userid, username: me.loginname || me.userid, department: me.department || null, factory: me.factory || null, work_date: date, kind, hours, reason: reason || null, late,
+    status: noLeader ? '班長承認' : '申請中', ...(noLeader ? { leader_by: me.is_leader ? (me.loginname || me.userid) + '（本人）' : '（班長なし）', leader_at: new Date().toISOString() } : {}) };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/ot_requests`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
+    document.getElementById('kt-reason').value = '';
+    if (date.slice(0, 7) !== KT.ym) KT.ym = date.slice(0, 7);
+    KT.tab = 'mine'; await ktLoad();
+    if (typeof puToast === 'function') puToast('申請しました', '#0369a1');
+  } catch (e) { alert('申請に失敗しました：' + e.message); }
+}
+async function ktPatch(id, body) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/ot_requests?id=eq.${id}`, { method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify({ ...body, updated_at: new Date().toISOString() }) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+}
+function ktApproveBody(r) {
+  const me = ktMe(), nm = me.loginname || me.userid, at = new Date().toISOString();
+  if (r.status === '申請中') {
+    if (ktLeads(me, r.department) && !ktIsChief()) return { status: '班長承認', leader_by: nm, leader_at: at };
+    return { status: '承認済', leader_by: r.leader_by || nm, leader_at: r.leader_at || at, chief_by: nm, chief_at: at };   // 工場長・フルアクセスは一度で承認済
+  }
+  return { status: '承認済', chief_by: nm, chief_at: at };
+}
+async function ktApprove(id) {
+  const r = KT.rows.find(x => x.id === id); if (!r || !ktCanApprove(r)) return;
+  try { await ktPatch(id, ktApproveBody(r)); await ktLoad(); } catch (e) { alert('承認に失敗しました：' + e.message); }
+}
+async function ktApproveAll() {
+  const list = KT.rows.filter(ktCanApprove); if (!list.length) return;
+  if (!confirm(`${list.length}件をまとめて承認しますか？`)) return;
+  try { for (const r of list) await ktPatch(r.id, ktApproveBody(r)); await ktLoad(); } catch (e) { alert('承認に失敗しました：' + e.message); ktLoad(); }
+}
+async function ktReject(id) {
+  const r = KT.rows.find(x => x.id === id); if (!r || !ktCanApprove(r)) return;
+  const why = prompt('却下の理由（任意）', ''); if (why === null) return;
+  const me = ktMe();
+  try { await ktPatch(id, { status: '却下', reject_by: me.loginname || me.userid, reject_at: new Date().toISOString(), reject_reason: why || null }); await ktLoad(); } catch (e) { alert('却下に失敗しました：' + e.message); }
+}
+async function ktCancel(id) {
+  if (!confirm('この申請を取り消しますか？')) return;
+  try { await ktPatch(id, { status: '取消' }); await ktLoad(); } catch (e) { alert('取消に失敗しました：' + e.message); }
+}
+
 // ==================== 製作履歴（自分が製作完了した記録の一覧） ====================
 //   明細カードの「製作履歴」から開く。この製品（カードのOT）だけ／すべて を切り替えられる
 const TWH = { gi: null, mode: 'prod', rows: [] };
