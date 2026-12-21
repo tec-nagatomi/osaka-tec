@@ -709,6 +709,20 @@
   .twk-none { color:#94a3b8; } .twk-note { color:#64748b; font-size:11px; }
   .twk-apply { height:30px; padding:0 12px; border:none; border-radius:8px; background:#7c3aed; color:#fff; font-size:12.5px; font-weight:800; cursor:pointer; } .twk-apply:hover { background:#6d28d9; }
   .twk-add { height:28px; padding:0 10px; border:1px solid #c4b5fd; border-radius:8px; background:#fff; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; } .twk-add:hover { background:#f5f3ff; }
+  .twa-box.twk-box { width:min(1080px, 100%); }
+  .twk-tool { display:flex; gap:12px; align-items:center; padding:10px 18px; font-size:12.5px; color:#475569; border-bottom:1px solid #f1f5f9; }
+  .twk-f { height:28px; padding:0 10px; border:1px solid #c4b5fd; border-radius:999px; background:#f5f3ff; color:#6d28d9; font-weight:700; cursor:pointer; }
+  .twk-wrap { max-height:65vh; overflow:auto; padding:0 10px 10px; }
+  .twk-tbl { width:100%; border-collapse:collapse; font-size:12.5px; } .twk-tbl th { position:sticky; top:0; background:#fff; text-align:left; font-size:11px; color:#64748b; padding:8px 6px; border-bottom:1px solid #e2e8f0; }
+  .twk-tbl td { padding:8px 6px; border-bottom:1px solid #f1f5f9; vertical-align:top; } .twk-tbl td.n { white-space:nowrap; } .twk-tbl td.big { font-size:15px; font-weight:800; color:#6d28d9; }
+  .twk-tbl tr.zero td { color:#94a3b8; } .twk-tbl tr.zero td.big { color:#94a3b8; }
+  .twk-ot { font-family:ui-monospace,monospace; font-size:11.5px; color:#0369a1; } .twk-sm { font-size:11px; color:#94a3b8; }
+  .twk-used { display:inline-block; margin:0 4px 3px 0; padding:1px 6px; border-radius:6px; background:#ede9fe; color:#5b21b6; font-size:11px; }
+  .twk-tbl td.act { white-space:nowrap; } .twk-tbl td.act button { height:28px; padding:0 10px; margin-left:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+  .twk-tbl td.act button:hover { background:#f1f5f9; } .twk-tbl td.act button.del { color:#dc2626; border-color:#fca5a5; } .twk-tbl td.act button.del:hover { background:#fef2f2; }
+  .twk-empty { text-align:center; color:#94a3b8; padding:30px !important; }
+  .tpw-stock-btn { width:100%; margin-top:8px; height:36px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border:1.5px solid #c4b5fd; border-radius:10px; background:#f5f3ff; color:#5b21b6; font-size:13px; font-weight:800; cursor:pointer; }
+  .tpw-stock-btn span { font-size:11.5px; font-weight:700; color:#7c3aed; } .tpw-stock-btn:hover { background:#ede9fe; }
   .twa-ov { position:fixed; inset:0; z-index:10050; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
   .twa-box { width:min(760px, 100%); max-height:92vh; overflow:auto; background:#fff; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
   .twa-h { display:flex; align-items:center; gap:10px; padding:14px 18px; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; border-radius:14px 14px 0 0; position:sticky; top:0; z-index:1; }
@@ -4373,6 +4387,7 @@
         <div class="tpw-who" id="tpw-who"></div>
         <div class="tpw-stats" id="tpw-stats"></div>
         <div class="tpw-list" id="tpw-list"><div class="tpw-none">読み込み中…</div></div>
+        <div id="tpw-stock"></div>
       </aside>
       </div>
       <section class="tp-card tp-week">
@@ -21304,7 +21319,7 @@ function startRealtime() {
     if (msg.event === 'postgres_changes' && msg.payload) {
       const tbl = msg.payload?.data?.table;
       if (tbl === 'ot_requests' && typeof ktOnRealtime === 'function') ktOnRealtime();
-      if (tbl === 'tw_stock') { if (document.getElementById('twd-overlay')?.classList.contains('open')) twdStockFill(); }
+      if (tbl === 'tw_stock') { if (document.getElementById('twd-overlay')?.classList.contains('open')) twdStockFill(); twkTopFill(); }
       if (tbl === 'tw_done' || tbl === 'tw_start') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); if (typeof twdOnRealtime === 'function') twdOnRealtime(); }
       else if (tbl) rtScheduleReload(tbl);
     }
@@ -23821,6 +23836,8 @@ async function doLogin(restoreId) {
     startRealtime();
     // 発注管理の依頼データ購読＆TOP画面テロップの初期化（ログイン中は常時稼働）
     puLoadRequests();
+    // 作り置き一覧ボタン（タレパン）
+    if (typeof twkTopFill === 'function') twkTopFill();
     // 勤怠管理の承認待ち件数（メニューの赤い数字）
     if (typeof ktNavRefresh === 'function') ktNavRefresh();
     // TOPページの週間予定PDFを、自分が保存した書き込み済みバージョン（あれば）で表示
@@ -28909,7 +28926,7 @@ async function twdStockFill() {
       <span class="twk-tx">${left ? `<b>${TW_STOCK_DEPTS[0]}の作り置き ${left}台</b><small>${my.map(l => `${fmt(l.made_at)} ${twaName(l.userid)} ${l.qty_left}台`).join('・')}</small>` : `<span class="twk-none">${TW_STOCK_DEPTS[0]}の作り置きはありません</span>`}</span>
       ${left && can && n ? `<button type="button" class="twk-apply" onclick="twdStockApply(${gi}, this)">この注文に ${n}台 当てはめる</button>` : ''}
       ${left && !n ? `<span class="twk-note">この注文は${TW_STOCK_DEPTS[0]}が済んでいます</span>` : ''}
-      ${can ? `<button type="button" class="twk-add" onclick="twdStockAdd(${gi}, this)">＋ 余分に作った台数を記録</button>` : ''}
+      ${can ? `<button type="button" class="twk-add" onclick="twdStockAdd(${gi}, this)">＋ 余分に作った台数を記録</button><button type="button" class="twk-add" onclick="twkOpen(${rec.designid})">一覧・修正</button>` : ''}
     </div>`;
   });
 }
@@ -28958,6 +28975,98 @@ async function twdStockApply(gi, btn) {
   } catch (e) { alert('当てはめに失敗しました：' + e.message); }
   if (btn) btn.disabled = false;
   await twDoneLoad(); twdSyncButtons(); twdFillMeters(); twdStockFill();
+}
+// ---- 作り置きの一覧（取消・修正・当てはめの取消）。タレパンの人と管理者 ----
+const TWK = { rows: [], used: {}, all: false, only: null };
+async function twkLoad() {
+  const users = await twaUsers();
+  TWK.rows = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}${TWK.all ? '' : '&qty_left=gt.0'}&select=*&order=made_at.desc`);
+  const ids = TWK.rows.filter(r => r.qty_left < r.qty).map(r => r.id);
+  TWK.used = {};
+  if (ids.length) (await pnFetchAll(`tw_done?stock_id=in.(${ids.join(',')})&select=stock_id,ot,seal,ship_date`)).forEach(d => { (TWK.used[d.stock_id] = TWK.used[d.stock_id] || []).push(d); });
+  return users;
+}
+async function twkOpen(designid = null) {
+  TWK.only = designid;
+  let ov = document.getElementById('twk-ov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'twk-ov'; ov.className = 'twa-ov'; ov.addEventListener('click', e => { if (e.target === ov) twkClose(); }); document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="twa-box twk-box"><div class="twa-h"><b>作り置き一覧</b><span>読み込み中…</span><button type="button" class="twa-x" onclick="twkClose()">×</button></div></div>';
+  try { await twkLoad(); } catch (e) { ov.querySelector('span').textContent = '読み込みに失敗しました：' + e.message; return; }
+  twkRender();
+}
+function twkClose() { document.getElementById('twk-ov')?.remove(); twkTopFill(); if (document.getElementById('twd-overlay')?.classList.contains('open')) twdStockFill(); }
+function twkRender() {
+  const ov = document.getElementById('twk-ov'); if (!ov) return;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const fmt = iso => { const d = new Date(iso); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const can = twStockMine();
+  const rows = TWK.rows.filter(r => TWK.only == null || Number(r.designid) === Number(TWK.only));
+  const left = rows.reduce((a, r) => a + r.qty_left, 0);
+  ov.innerHTML = `<div class="twa-box twk-box">
+    <div class="twa-h"><b>作り置き一覧</b><span>${TW_STOCK_DEPTS[0]}　残り ${left}台（${rows.filter(r => r.qty_left > 0).length}件）</span><button type="button" class="twa-x" onclick="twkClose()">×</button></div>
+    <div class="twk-tool">
+      ${TWK.only != null ? `<button type="button" class="twk-f on" onclick="TWK.only=null;twkRender()">この製品だけ ✕</button>` : ''}
+      <label><input type="checkbox" ${TWK.all ? 'checked' : ''} onchange="TWK.all=this.checked;twkLoad().then(twkRender)"> 使い切った分も表示</label>
+    </div>
+    <div class="twk-wrap"><table class="twk-tbl"><thead><tr><th>製品</th><th>作った人・日時</th><th>記録</th><th>残り</th><th>作業時間/台</th><th>当てはめ済み</th>${can ? '<th></th>' : ''}</tr></thead><tbody>
+    ${rows.length ? rows.map(r => { const used = TWK.used[r.id] || [];
+      return `<tr class="${r.qty_left ? '' : 'zero'}"><td><b class="twk-ot">${esc(r.ot || '')}</b><div>${esc(r.product_name || '')}</div></td>
+        <td>${esc(twaName(r.userid))}<div class="twk-sm">${fmt(r.made_at)}</div></td>
+        <td class="n">${r.qty}台</td><td class="n big">${r.qty_left}台</td>
+        <td class="n">${r.work_min != null ? twMinTx(Number(r.work_min)) : '—'}</td>
+        <td>${used.length ? used.map(d => `<span class="twk-used">${esc(d.ot || '')}${d.seal ? ' No.' + esc(d.seal) : ''}</span>`).join('') : '<span class="twk-sm">—</span>'}</td>
+        ${can ? `<td class="act"><button type="button" onclick="twkEdit(${r.id})">修正</button>${used.length ? `<button type="button" onclick="twkUnapply(${r.id})">当てはめ取消</button>` : ''}<button type="button" class="del" onclick="twkDel(${r.id})">取消</button></td>` : ''}</tr>`; }).join('')
+      : `<tr><td colspan="7" class="twk-empty">作り置きはありません</td></tr>`}
+    </tbody></table></div></div>`;
+}
+const twkPatch = (id, body) => fetch(`${SUPABASE_URL}/rest/v1/tw_stock?id=eq.${id}`, { method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
+// 修正：残りの台数と作業時間を直す（記録の台数は「当てはめ済み＋残り」）
+async function twkEdit(id) {
+  const r = TWK.rows.find(x => x.id === id); if (!r) return;
+  const usedN = r.qty - r.qty_left;
+  const v = prompt(`${r.ot || ''} ${r.product_name || ''}\n残りの台数を入れてください${usedN ? `（当てはめ済み ${usedN}台は別）` : ''}`, String(r.qty_left));
+  if (v == null) return; const n = parseInt(String(v).normalize('NFKC'), 10);
+  if (!(n >= 0 && n < 1000)) { alert('台数を数字で入れてください'); return; }
+  const w = prompt('1台あたりの作業時間（分）。分からなければ空のまま', r.work_min != null ? String(r.work_min) : '');
+  if (w == null) return; const wm = String(w).trim() === '' ? null : Number(String(w).normalize('NFKC'));
+  if (wm != null && !(wm >= 0)) { alert('作業時間は分の数字で入れてください'); return; }
+  try { await twkPatch(id, { qty: usedN + n, qty_left: n, work_min: wm }); } catch (e) { alert('修正に失敗しました：' + e.message); return; }
+  await twkLoad(); twkRender();
+}
+// 取消：まだ当てはめていなければ記録ごと消す。当てはめ済みがあれば、残りだけ0にする
+async function twkDel(id) {
+  const r = TWK.rows.find(x => x.id === id); if (!r) return;
+  const usedN = r.qty - r.qty_left;
+  try {
+    if (!usedN) {
+      if (!confirm(`${r.ot || ''} ${r.product_name || ''}\n作り置き ${r.qty}台（${twaName(r.userid)}）の記録を取り消しますか？`)) return;
+      const x = await fetch(`${SUPABASE_URL}/rest/v1/tw_stock?id=eq.${id}`, { method: 'DELETE', headers: sbHeaders() }); if (!x.ok) throw new Error('HTTP ' + x.status);
+    } else {
+      if (!r.qty_left) { alert('残りがないので取り消すものはありません。当てはめを戻すときは「当てはめ取消」を使ってください'); return; }
+      if (!confirm(`当てはめ済みの ${usedN}台はそのまま残し、残りの ${r.qty_left}台を取り消しますか？`)) return;
+      await twkPatch(id, { qty: usedN, qty_left: 0 });
+    }
+  } catch (e) { alert('取消に失敗しました：' + e.message); return; }
+  await twkLoad(); twkRender();
+}
+// 当てはめ取消：この作り置きから入れた製作完了を消して、残りに戻す
+async function twkUnapply(id) {
+  const r = TWK.rows.find(x => x.id === id), used = TWK.used[id] || []; if (!r || !used.length) return;
+  if (!confirm(`この作り置きから当てはめた ${used.length}台（${used.map(d => d.seal ? 'No.' + d.seal : d.ot).join('、')}）の製作完了を取り消して、残りに戻しますか？`)) return;
+  try {
+    const x = await fetch(`${SUPABASE_URL}/rest/v1/tw_done?stock_id=eq.${id}`, { method: 'DELETE', headers: sbHeaders() }); if (!x.ok) throw new Error('HTTP ' + x.status);
+    await twkPatch(id, { qty_left: r.qty_left + used.length });
+  } catch (e) { alert('当てはめ取消に失敗しました：' + e.message); return; }
+  await twkLoad(); twkRender();
+  if (document.getElementById('twd-overlay')?.classList.contains('open')) { await twDoneLoad(); twdSyncButtons(); twdFillMeters(); }
+}
+// TOPの「自分の製作実績」の下：作り置きの一覧ボタン（タレパンの人・管理者）
+async function twkTopFill() {
+  const box = document.getElementById('tpw-stock'); if (!box) return;
+  if (!twStockMine()) { box.innerHTML = ''; return; }
+  let n = 0, c = 0;
+  try { const r = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&qty_left=gt.0&select=qty_left`); c = r.length; n = r.reduce((a, x) => a + x.qty_left, 0); } catch (e) {}
+  box.innerHTML = `<button type="button" class="tpw-stock-btn" onclick="twkOpen()">📦 作り置き一覧<span>${n ? `残り ${n}台（${c}件）` : 'なし'}</span></button>`;
 }
 // 製作開始・再開（1台）
 async function twdStart(i, btn) {
