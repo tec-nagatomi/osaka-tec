@@ -28819,7 +28819,8 @@ async function twaAsk(mode, units, preset = {}) {
   const users = await twaUsers(), me = currentUser.userid;
   const last = (() => { try { return JSON.parse(localStorage.getItem('twaLast') || '[]'); } catch (e) { return []; } })();
   let sel = new Set((preset.members || []).filter(x => x !== me));
-  const tasks = {}; TW_TASKS.forEach(t => tasks[t] = new Set((preset.tasks && preset.tasks[t]) || []));
+  // 作業した人の初期値：ログイン中の本人（前に選んだ内容があればそれ）
+  const tasks = {}; TW_TASKS.forEach(t => tasks[t] = new Set(preset.tasks ? (preset.tasks[t] || []) : [me]));
   const mine = users.filter(u => TW_TEAM_DEPTS.includes(u.department) && u.userid !== me);
   let step = 1;   // 完了：1＝共同作業者 → 2＝段取り・コーキング・ワイパー取付・パンタ取付
   return new Promise(resolve => {
