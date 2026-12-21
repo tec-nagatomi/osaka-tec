@@ -1161,10 +1161,10 @@
   .twd-start small { display:block; font-size:9.5px; font-weight:700; line-height:1; margin-top:1px; } .twd-start.on { line-height:1.05; padding:0 8px; }
   .twd-start.on { background:repeating-linear-gradient(135deg,#f59e0b 0 8px,#fbbf24 8px 16px); color:#fff; border-color:#d97706; text-shadow:0 1px 1px rgba(0,0,0,.2); }
   .twd-unit.wip { border-color:#f59e0b !important; background:#fffbeb !important; }
-  .twd-card-all.st { background:#fff; color:#15803d; border:1.5px solid #16a34a; margin-right:6px; } .twd-card-all.st:hover { background:#f0fdf4; }
+  .twd-card-all.st { background:#16a34a; color:#fff; border:none; margin-right:6px; } .twd-card-all.st:hover { background:#15803d; }
   .twd-card-all.st.on { background:#f59e0b; color:#fff; }
-  .twd-card-all.ps { background:#fff; color:#475569; border:1.5px solid #94a3b8; margin-right:6px; } .twd-card-all.ps:hover { background:#f1f5f9; }
-  .twd-pause { height:30px; padding:0 10px; border:1px solid #94a3b8; border-radius:8px; background:#fff; color:#475569; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; } .twd-pause:hover { background:#f1f5f9; }
+  .twd-card-all.ps { background:#64748b; color:#fff; border:none; margin-right:6px; } .twd-card-all.ps:hover { background:#475569; }
+  .twd-pause { height:30px; padding:0 12px; border:none; border-radius:8px; background:#64748b; color:#fff; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; box-shadow:0 1px 2px rgba(71,85,105,.35); } .twd-pause:hover { background:#475569; }
   .twd-start.re { background:#fffbeb; }
   .twd-st { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; height:30px; padding:0 8px; border-radius:8px; background:repeating-linear-gradient(135deg,#f59e0b 0 8px,#fbbf24 8px 16px); color:#fff; font-size:12px; font-weight:800; line-height:1.05; cursor:pointer; white-space:nowrap; text-shadow:0 1px 1px rgba(0,0,0,.2); }
   .twd-st small { font-size:9.5px; font-weight:700; } .twd-st.pau { background:#e2e8f0; color:#475569; text-shadow:none; }
@@ -19929,7 +19929,10 @@ function twItemAt(x, y) {
   const push = () => { if (cur && cur.t.trim()) { cur.t = cur.t.trim(); items.push(cur); } cur = null; };
   row.forEach(it => {
     const gap = cur ? it.x - cur.x1 : 0;
-    if (cur && gap > Math.max(6, it.h * 0.62)) push();
+    // 「3SET」「5台」など数量だけの文字は、色や書体がちがって少し離れていても前の機種名の続き（5R-5(W) 3SET）
+    const qty = /^[\d０-９]+(\.\d+)?\s*(台|SET|ＳＥＴ|ｾｯﾄ|セット|本|枚|個|組|一連)/i.test(it.str.trim());
+    if (cur && qty && gap <= it.h * 3) { /* つなげる */ }
+    else if (cur && gap > Math.max(6, it.h * 0.62)) push();
     // 小さな隙間でも「…1台」「…SET」「…)」の後ろに機種名らしい語が続けば別の品目（30K Y軸左1台 25Ex Y軸左1台）
     else if (cur && gap > 1.5 && /(台|SET|本|\)|一連)\s*$/.test(cur.t) && /^(旧)?[A-Za-z0-9][A-Za-z0-9\-\/]*[A-Za-z]/.test(it.str.trim()) && !/^[XYZWUB][A-C]?\d*(台|SET|本|軸|[前後左右上下])/.test(it.str.trim())) push();
     // 1つの文字列の中に全角空白・連続空白があれば、そこでも区切る
