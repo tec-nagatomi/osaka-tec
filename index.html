@@ -721,6 +721,16 @@
   .twk-tbl td.act { white-space:nowrap; } .twk-tbl td.act button { height:28px; padding:0 10px; margin-left:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
   .twk-tbl td.act button:hover { background:#f1f5f9; } .twk-tbl td.act button.del { color:#dc2626; border-color:#fca5a5; } .twk-tbl td.act button.del:hover { background:#fef2f2; }
   .twk-empty { text-align:center; color:#94a3b8; padding:30px !important; }
+  #tw-done-layer .tw-wip-mark { position:absolute; pointer-events:none; border:2px solid #f59e0b; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px); animation:twWipPulse 1.6s ease-in-out infinite; }
+  #tw-done-layer .tw-wip-mark i { position:absolute; right:-2px; top:-13px; font-style:normal; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; }
+  @keyframes twWipPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow:0 0 0 3px rgba(245,158,11,.2); } }
+  #page-top .ms-it.wip { background:repeating-linear-gradient(135deg,#fde68a 0 6px,#fef3c7 6px 12px); box-shadow:0 0 0 1.5px #f59e0b; }
+  #page-top .ts-chip.wip { background:repeating-linear-gradient(135deg,#fde68a 0 6px,#fef3c7 6px 12px); box-shadow:inset 0 0 0 1.5px #f59e0b; position:relative; }
+  #page-top .ts-chip.wip::before { content:'仕掛'; font-size:9px; font-weight:800; color:#fff; background:#f59e0b; border-radius:3px; padding:0 3px; margin-right:3px; vertical-align:1px; }
+  .tpw-grp.wip { border-color:#f59e0b !important; } .tpw-grp.wip .tpw-day { background:repeating-linear-gradient(135deg,#fde68a 0 8px,#fef3c7 8px 16px) !important; color:#92400e; }
+  .tpw-wst { display:block; font-size:10.5px; font-weight:800; color:#b45309; margin-top:1px; } .tpw-wst.pau { color:#64748b; }
+  .tpw-ship { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:800; font-family:inherit; white-space:nowrap; }
+  .tpw-ship.late { background:#f1f5f9; color:#64748b; }
   .tpw-stock-btn { width:100%; margin-top:8px; height:36px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border:1.5px solid #c4b5fd; border-radius:10px; background:#f5f3ff; color:#5b21b6; font-size:13px; font-weight:800; cursor:pointer; }
   .tpw-stock-btn span { font-size:11.5px; font-weight:700; color:#7c3aed; } .tpw-stock-btn:hover { background:#ede9fe; }
   .twa-ov { position:fixed; inset:0; z-index:10050; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
@@ -26848,12 +26858,12 @@ function msMarkDone() {
   const box = document.getElementById('tp-month'); if (!box || box.style.display !== 'block' || !MS.items) return;
   const tv = (typeof TPW !== 'undefined' && TPW.views[TPW.idx]) || null;
   const other = !!(tv && tv.key !== 'me' && typeof TWVIEW !== 'undefined' && TWVIEW.key === tv.key);
-  const set = other ? TWVIEW.set : TWDONE.set;
+  const set = other ? TWVIEW.set : TWDONE.set, W = twWipSet();
   box.querySelectorAll('.ms-it[data-i]').forEach(el => {
     const it = MS.items[+el.dataset.i]; if (!it) return;
-    const n = it.keys.filter(k => set.has(k)).length;
-    el.classList.toggle('done', n > 0); el.classList.toggle('other', other && n > 0);
-    if (n) el.title = `${it.t}：製作完了 ${n}/${it.keys.length}台`;
+    const n = it.keys.filter(k => set.has(k)).length, w = it.keys.filter(k => !set.has(k) && W.has(k)).length;
+    el.classList.toggle('done', n > 0); el.classList.toggle('other', other && n > 0); el.classList.toggle('wip', w > 0);
+    if (n || w) el.title = `${it.t}：${w ? `仕掛中 ${w}台　` : ''}${n ? `製作完了 ${n}/${it.keys.length}台` : ''}`;
   });
 }
 
@@ -29074,7 +29084,7 @@ async function twdStart(i, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave([u], 'start');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); }
+  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // 中断（1台）：それまでの時間を残して止める
 async function twdPause(i, btn) {
@@ -29082,13 +29092,13 @@ async function twdPause(i, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave([u], 'pause');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); }
+  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // 仕掛中・中断中の札を押したとき：製作開始を取り消す（作業時間も消える）
 async function twdStartCancel(i) {
   const u = (window._twdUnits || [])[i]; if (!u || !TWSTART.map.has(u.ukey)) return;
   if (!confirm(`シールNo ${u.seal || ''} の製作開始を取り消しますか？（それまでの作業時間も消えます）`)) return;
-  if (await twStartSave([u], 'cancel')) { twdSyncButtons(); twdFillMeters(); }
+  if (await twStartSave([u], 'cancel')) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
 }
 const twdGroupUnits = x => (window._twdUnits || []).filter(u => u.ot === x.ot && x.units.some(v => v.ukey === u.ukey) && !TWDONE.set.has(u.ukey));
 // まとめて開始・再開（まだ動いていない台すべて）
@@ -29100,7 +29110,7 @@ async function twdStartGroup(gi, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave(units, 'start');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); }
+  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // まとめて中断（動いている台すべて）
 async function twdPauseGroup(gi, btn) {
@@ -29110,7 +29120,7 @@ async function twdPauseGroup(gi, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave(units, 'pause');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); }
+  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // カードごとの「まとめて完了」（そのOT番号の全台）。全部完了済みなら取り消し
 async function twdDoneGroup(gi, btn) {
@@ -29170,15 +29180,18 @@ function tpwStep(d) {
 function tpwGo(i) { TPW.idx = i; try { sessionStorage.setItem('tpwView', TPW.views[i].key); } catch (e) {} tpMyWorkRender(true); }
 let _tpwSeq = 0, _tpwRtTimer = null;
 // カレンダー（週間予定PDF）に重ねる実績：表示中の人・部署の完了記録（自分の表示中は TWDONE を使う）
-const TWVIEW = { key: 'me', set: new Set(), who: new Map() };
+const TWVIEW = { key: 'me', set: new Set(), who: new Map(), wip: new Set() };
 async function twViewLoad(view) {
-  if (!view || view.key === 'me') { TWVIEW.key = 'me'; TWVIEW.set = new Set(); TWVIEW.who = new Map(); return; }
+  if (!view || view.key === 'me') { TWVIEW.key = 'me'; TWVIEW.set = new Set(); TWVIEW.who = new Map(); TWVIEW.wip = new Set(); return; }
   try {
     const f = view.ids.length === 1 ? `userid=eq.${encodeURIComponent(view.ids[0])}` : `userid=in.(${view.ids.map(encodeURIComponent).join(',')})`;
     const rows = await pnFetchAll(`tw_done?${f}&select=unit_key,userid`);
     const who = new Map();
     rows.forEach(r => { if (!who.has(r.unit_key)) who.set(r.unit_key, new Set()); who.get(r.unit_key).add(r.userid); });
     TWVIEW.key = view.key; TWVIEW.set = new Set(who.keys()); TWVIEW.who = who;
+    // 仕掛中（その人たちが製作開始を押して、まだ完了していない台）
+    const st = await pnFetchAll(`tw_start?${f}&select=unit_key`).catch(() => []);
+    TWVIEW.wip = new Set(st.map(r => r.unit_key).filter(k => !TWVIEW.set.has(k)));
   } catch (e) { console.warn('[実績] カレンダー用の読込失敗', e); }
 }
 function twViewBanner(view) {
@@ -29219,10 +29232,13 @@ async function tpMyWorkRender(force) {
   const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7)); const wk = ymd(mon);
   const mo = today.slice(0, 8) + '01';
   const since = new Date(now); since.setDate(now.getDate() - 60);
-  let rows = [];
+  let rows = [], wips = [];
   try {
     const f = view.ids.length === 1 ? `userid=eq.${encodeURIComponent(view.ids[0])}` : `userid=in.(${view.ids.map(encodeURIComponent).join(',')})`;
-    rows = await pnFetchAll(`tw_done?${f}&done_at=gte.${since.toISOString()}&select=userid,unit_key,ot,product_name,client,seal,done_at&order=done_at.desc`);
+    [rows, wips] = await Promise.all([
+      pnFetchAll(`tw_done?${f}&done_at=gte.${since.toISOString()}&select=userid,unit_key,ot,product_name,client,seal,done_at,ship_date&order=done_at.desc`),
+      pnFetchAll(`tw_start?${f}&select=userid,unit_key,ot,product_name,seal,ship_date,started_at,paused_at,worked_min&order=started_at.asc`).catch(() => [])
+    ]);
   } catch (e) { if (seq === _tpwSeq) ls.innerHTML = '<div class="tpw-none">読み込めませんでした</div>'; return; }
   if (seq !== _tpwSeq) return;
   ls.dataset.loaded = sig;
@@ -29230,7 +29246,23 @@ async function tpMyWorkRender(force) {
   const dayOf = r => ymd(new Date(r.done_at));
   const cnt = f => rows.filter(r => f(dayOf(r))).length;
   st.innerHTML = `<div class="hl"><small>今日</small><b>${cnt(d => d === today)}<i>台</i></b></div><div><small>今週</small><b>${cnt(d => d >= wk)}<i>台</i></b></div><div><small>今月</small><b>${cnt(d => d >= mo)}<i>台</i></b></div>`;
+  // 仕掛中（製作開始を押して、まだ製作完了していない台）：いちばん上に出す
+  const WD0 = '日月火水木金土';
+  const wipHtml = (() => {
+    if (!wips.length) return '';
+    const g = new Map();
+    wips.forEach(r => { const k = (view.multi ? r.userid + '|' : '') + (r.ot || '') + '|' + (r.product_name || '') + '|' + (r.ship_date || '');
+      if (!g.has(k)) g.set(k, { ot: r.ot, name: r.product_name, user: r.userid, ship: r.ship_date || '', n: 0, run: 0, first: r.started_at }); const x = g.get(k); x.n++; if (!r.paused_at) x.run++; if (r.started_at < x.first) x.first = r.started_at; });
+    const hm2 = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    return `<div class="tpw-grp wip"><div class="tpw-day"><span>仕掛中</span><span>${wips.length}<small>台</small></span></div>`
+      + [...g.values()].map(x => `<div class="tpw-it" title="${esc(x.ot || '')} ${esc(x.name || '')}">`
+        + (view.multi ? `<span class="who${x.user === uid ? ' me' : ''}">${esc(nameOf(x.user))}</span>` : '')
+        + `<span class="tx"><span class="n">${esc(x.name || '（品名なし）')}</span><span class="o">${esc(x.ot || '-')}${x.ship ? `<span class="tpw-ship" title="週間予定の日付（製造納期）">納期 ${Number(x.ship.slice(5, 7))}/${Number(x.ship.slice(8, 10))}(${WD0[new Date(x.ship + 'T00:00:00').getDay()]})</span>` : ''}</span>`
+        + `<span class="tpw-wst${x.run ? '' : ' pau'}">${x.run ? `${hm2(x.first)}〜` : '中断中'}</span></span>`
+        + `<span class="q">×${x.n}</span></div>`).join('') + '</div>';
+  })();
   if (!rows.length) {
+    if (wipHtml) { ls.innerHTML = wipHtml; return; }
     ls.innerHTML = view.key === 'me' ? '<div class="tpw-none">まだ実績はありません<br><small>週間予定の品目から「製作完了」を押すと、ここに残ります</small></div>' : '<div class="tpw-none">この60日の実績はありません</div>';
     return;
   }
@@ -29239,28 +29271,48 @@ async function tpMyWorkRender(force) {
   const byDay = new Map();
   rows.forEach(r => {
     const d = dayOf(r); if (!byDay.has(d)) byDay.set(d, new Map()); const g = byDay.get(d);
-    const k = (view.multi ? r.userid + '|' : '') + (r.ot || '') + '|' + (r.product_name || '');
-    if (!g.has(k)) g.set(k, { ot: r.ot, name: r.product_name, user: r.userid, last: new Date(r.done_at), n: 0 });
+    const k = (view.multi ? r.userid + '|' : '') + (r.ot || '') + '|' + (r.product_name || '') + '|' + (r.ship_date || '');   // 納期（週間予定の日付）が違えば別の行
+    if (!g.has(k)) g.set(k, { ot: r.ot, name: r.product_name, user: r.userid, last: new Date(r.done_at), n: 0, ship: r.ship_date || '' });
     g.get(k).n++;
   });
-  ls.innerHTML = [...byDay.entries()].map(([d, g]) => {
+  ls.innerHTML = wipHtml + [...byDay.entries()].map(([d, g]) => {
     const dt = new Date(d + 'T00:00:00'); const tot = [...g.values()].reduce((a, x) => a + x.n, 0);
     const wd = dt.getDay();
     return `<div class="tpw-grp${d === today ? ' today' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}"><div class="tpw-day"><span>${d === today ? '今日 ' : ''}${dt.getMonth() + 1}/${dt.getDate()}<small>(${WD[wd]})</small></span><span>${tot}<small>台</small></span></div>`
       + [...g.values()].map(x => `<div class="tpw-it" title="${esc(x.ot || '')} ${esc(x.name || '')}${view.multi ? ' ／ ' + esc(nameOf(x.user)) : ''}">`
         + (view.multi ? `<span class="who${x.user === uid ? ' me' : ''}">${esc(nameOf(x.user))}</span>` : '')
-        + `<span class="tx"><span class="n">${esc(x.name || '（品名なし）')}</span><span class="o">${esc(x.ot || '-')}</span></span>`
+        + `<span class="tx"><span class="n">${esc(x.name || '（品名なし）')}</span><span class="o">${esc(x.ot || '-')}${x.ship ? `<span class="tpw-ship${x.ship < today ? ' late' : ''}" title="週間予定の日付（製造納期）">納期 ${Number(x.ship.slice(5, 7))}/${Number(x.ship.slice(8, 10))}(${WD[new Date(x.ship + 'T00:00:00').getDay()]})</span>` : ''}</span></span>`
         + (view.key !== 'me' && d === today ? `<span class="tm">${hm(x.last)}</span>` : '')
         + `<span class="q">×${x.n}</span></div>`).join('') + '</div>';
   }).join('');
 }
 // 週間予定PDFの上に、自分が製作完了にした品目の印（緑の枠＋✓、途中なら「2/4」）を重ねる
 let _twDoneSeq = 0;
+// カレンダーに出す仕掛中の台（表示中の人・部署。自分なら TWSTART）
+function twWipSet() {
+  const tv = (typeof TPW !== 'undefined' && TPW.views[TPW.idx]) || null;
+  if (tv && tv.key !== 'me' && TWVIEW.key === tv.key) return TWVIEW.wip || new Set();
+  return new Set([...TWSTART.map.keys()].filter(k => !TWDONE.set.has(k)));
+}
+// データ表示（月間予定の受注データ・パーツのみ・巻取り）のチップに仕掛中の印
+function twMarkChips() {
+  const W = twWipSet();
+  document.querySelectorAll('#page-top .ts-chip[onclick]').forEach(el => {
+    const m = /^(tsOpen|tpPartsOpen)\((\d+)\)/.exec(el.getAttribute('onclick') || ''); if (!m) return;
+    const src = m[1] === 'tsOpen' ? window._tsChips : window._tpParts; const x = src && src[+m[2]]; if (!x || !x.evs) return;
+    const keys = [...new Set(x.evs.map(twUnitKey))], w = keys.filter(k => W.has(k)).length;
+    el.classList.toggle('wip', w > 0);
+    if (w) el.dataset.wip = `仕掛中 ${w}/${keys.length}台`; else delete el.dataset.wip;
+  });
+}
+(() => { let t = null; const go = () => { const pt = document.getElementById('page-top'); if (!pt) return setTimeout(go, 500);
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(twMarkChips, 250); }).observe(pt, { childList: true, subtree: true }); }; go(); })();
 async function twDoneDraw() {
   if (typeof msMarkDone === 'function') msMarkDone();   // 月間予定のグレーアウトも合わせる
   const st = document.getElementById('topweek-stage'); if (!st || !TWHIT.items.length) return;
   const seq = ++_twDoneSeq;
-  await twDoneLoad();
+  await Promise.all([twDoneLoad(), twStartLoad()]);
+  twMarkChips(); if (typeof msMarkDone === 'function') msMarkDone();
   let layer = document.getElementById('tw-done-layer');
   if (!layer) { layer = document.createElement('div'); layer.id = 'tw-done-layer'; st.appendChild(layer); }
   // 表示中が他の人・部署なら、その人たちの完了を紫で重ねる
@@ -29268,7 +29320,8 @@ async function twDoneDraw() {
   const other = !!(tv && tv.key !== 'me' && TWVIEW.key === tv.key);
   const DSET = other ? TWVIEW.set : TWDONE.set;
   const nm = id => (TPW.members || []).find(m => m.userid === id)?.loginname || id;
-  if (!DSET.size) { layer.innerHTML = ''; return; }
+  const WSET = twWipSet();
+  if (!DSET.size && !WSET.size) { layer.innerHTML = ''; return; }
   const ks = TWHIT.dates.map(d => d.key).sort();
   try { await tsEnsureJyuchu(ks[0], ks[ks.length - 1]); } catch (e) {}
   if (seq !== _twDoneSeq) return;
@@ -29287,7 +29340,11 @@ async function twDoneDraw() {
       const evs = twMatch(r.t, tsEventsOf(d)); if (!evs.length) continue;
       const keys = [...new Set(evs.map(twUnitKey))];
       // 1台でも製作完了なら、濃い灰色の地に濃い灰色の枠を重ねる
-      const n = keys.filter(k2 => DSET.has(k2)).length; if (!n) continue;
+      const n = keys.filter(k2 => DSET.has(k2)).length;
+      // 仕掛中（製作開始を押して、まだ完了していない台）：オレンジのしま模様
+      const w = keys.filter(k2 => !DSET.has(k2) && WSET.has(k2)).length;
+      if (w) html += `<div class="tw-wip-mark" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：仕掛中 ${w}/${keys.length}台${n ? `（完了 ${n}台）` : ''}"><i>仕掛中${keys.length > 1 ? ' ' + w + '/' + keys.length : ''}</i></div>`;
+      if (!n) continue;
       const all = n === keys.length;
       if (other) {
         const ppl = [...new Set(keys.flatMap(k2 => [...(TWVIEW.who.get(k2) || [])]))].map(nm);
