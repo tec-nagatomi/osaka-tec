@@ -1151,12 +1151,17 @@
   .twd-done.on { background:#4b5563; } .twd-done.on:hover { background:#374151; }
   .twd-card-all.on { background:#4b5563; box-shadow:0 2px 6px rgba(55,65,81,.3); } .twd-card-all.on:hover { background:#374151; }
   .twd-unit.done { border-color:#9ca3af !important; background:#f3f4f6 !important; }
-  .twd-start { height:30px; padding:0 10px; border:1px solid #f59e0b; border-radius:8px; background:#fff; color:#b45309; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
-  .twd-start:hover { background:#fffbeb; }
+  .twd-start { display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 12px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; box-shadow:0 1px 2px rgba(22,163,74,.35); }
+  .twd-start:hover { background:#15803d; }
+  .twd-start.re { background:#16a34a !important; }
+  .twd-done { display:inline-flex; align-items:center; gap:4px; }
+  .twd-pause { display:inline-flex; align-items:center; gap:4px; }
+  .twd-card-acts { display:flex; gap:6px; align-items:center; }
+  .twd-card-all { display:inline-flex; align-items:center; gap:5px; }
   .twd-start small { display:block; font-size:9.5px; font-weight:700; line-height:1; margin-top:1px; } .twd-start.on { line-height:1.05; padding:0 8px; }
   .twd-start.on { background:repeating-linear-gradient(135deg,#f59e0b 0 8px,#fbbf24 8px 16px); color:#fff; border-color:#d97706; text-shadow:0 1px 1px rgba(0,0,0,.2); }
   .twd-unit.wip { border-color:#f59e0b !important; background:#fffbeb !important; }
-  .twd-card-all.st { background:#fff; color:#b45309; border:1.5px solid #f59e0b; margin-right:6px; } .twd-card-all.st:hover { background:#fffbeb; }
+  .twd-card-all.st { background:#fff; color:#15803d; border:1.5px solid #16a34a; margin-right:6px; } .twd-card-all.st:hover { background:#f0fdf4; }
   .twd-card-all.st.on { background:#f59e0b; color:#fff; }
   .twd-card-all.ps { background:#fff; color:#475569; border:1.5px solid #94a3b8; margin-right:6px; } .twd-card-all.ps:hover { background:#f1f5f9; }
   .twd-pause { height:30px; padding:0 10px; border:1px solid #94a3b8; border-radius:8px; background:#fff; color:#475569; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; } .twd-pause:hover { background:#f1f5f9; }
@@ -28643,6 +28648,12 @@ async function twStartSave(units, mode) {
 }
 // いままでの作業時間（分）：中断までの合計＋動いている分
 const twWorkedNow = c => c ? c.worked_min + (c.paused_at ? 0 : (Date.now() - new Date(c.started_at).getTime()) / 60000) : 0;
+// ボタンのアイコン（開始＝▶、中断＝Ⅱ、完了＝✓）
+const TW_IC = {
+  play: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>',
+  pause: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>',
+  done: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>'
+};
 const twHm = iso => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const twMinTx = m => m == null || m === '' ? '' : (m >= 60 ? Math.floor(m / 60) + '時間' + (Math.round(m % 60) ? Math.round(m % 60) + '分' : '') : Math.max(1, Math.round(m)) + '分');
 function twUnitKey(ev) {
@@ -28689,7 +28700,7 @@ function twdSyncButtons() {
   const ov = document.getElementById('twd-overlay'); if (!ov) return;
   ov.querySelectorAll('.twd-done').forEach(b => {
     const u = (window._twdUnits || [])[+b.dataset.i]; const on = u && TWDONE.set.has(u.ukey);
-    b.classList.toggle('on', !!on); b.textContent = on ? '完了 ✓' : '製作完了';
+    b.classList.toggle('on', !!on); b.innerHTML = on ? '完了済 ✓' : TW_IC.done + '完了';
     b.title = on ? 'もう一度押すと取り消します' : '';
     b.closest('.twd-unit')?.classList.toggle('done', !!on);
   });
@@ -28699,27 +28710,31 @@ function twdSyncButtons() {
     const done = TWDONE.set.has(u.ukey), c = TWSTART.map.get(u.ukey), run = c && !c.paused_at && !done, pau = c && c.paused_at && !done;
     const st = el.querySelector('.twd-st'), bs = el.querySelector('.twd-start'), bp = el.querySelector('.twd-pause'), bd = el.querySelector('.twd-done');
     if (st) { st.style.display = run || pau ? '' : 'none'; st.className = 'twd-st' + (pau ? ' pau' : ''); st.innerHTML = run ? `仕掛中<small>${twHm(c.started_at)}〜</small>` : pau ? `中断中<small>${twMinTx(c.worked_min) || '0分'}</small>` : ''; st.title = '押すと製作開始を取り消します'; }
-    if (bs) { bs.style.display = done || run ? 'none' : ''; bs.textContent = pau ? '再開' : '製作開始'; bs.classList.toggle('re', !!pau); }
-    if (bp) bp.style.display = run ? '' : 'none';
-    if (bd) bd.style.display = done || run ? '' : 'none';
+    if (bs) { bs.style.display = done || run ? 'none' : ''; bs.innerHTML = TW_IC.play + (pau ? '再開' : '開始'); bs.classList.toggle('re', !!pau); }
+    if (bp) { bp.style.display = run ? '' : 'none'; bp.innerHTML = TW_IC.pause + '中断'; }
+    if (bd) { bd.style.display = done || run ? '' : 'none'; if (!done) bd.innerHTML = TW_IC.done + '完了'; }
     el.classList.toggle('wip', !!run); el.classList.toggle('pau', !!pau);
   });
   ov.querySelectorAll('.twd-card-all.st').forEach(b => {
     const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
     const rest = x.units.filter(u => !TWDONE.set.has(u.ukey)), idle = rest.filter(u => { const c = TWSTART.map.get(u.ukey); return !c || c.paused_at; });
     b.style.display = idle.length ? '' : 'none';
-    b.textContent = idle.some(u => TWSTART.map.has(u.ukey)) && idle.every(u => TWSTART.map.has(u.ukey)) ? 'まとめて再開' : 'まとめて開始';
+    b.innerHTML = TW_IC.play + `${idle.length === x.units.length ? '全' : ''}${idle.length}台を${idle.some(u => TWSTART.map.has(u.ukey)) && idle.every(u => TWSTART.map.has(u.ukey)) ? '再開' : '開始'}`;
+    b.title = 'まだ始めていない台（中断中の台）をまとめて開始します';
   });
   ov.querySelectorAll('.twd-card-all.ps').forEach(b => {
     const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
-    b.style.display = x.units.some(u => { const c = TWSTART.map.get(u.ukey); return c && !c.paused_at && !TWDONE.set.has(u.ukey); }) ? '' : 'none';
+    const nr = x.units.filter(u => { const c = TWSTART.map.get(u.ukey); return c && !c.paused_at && !TWDONE.set.has(u.ukey); }).length;
+    b.style.display = nr ? '' : 'none'; b.innerHTML = TW_IC.pause + `${nr}台を中断`; b.title = '仕掛中の台をまとめて中断します';
   });
   ov.querySelectorAll('.twd-card-all:not(.st):not(.ps)').forEach(b => {
     const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
     const anyRun = x.units.some(u => { const c = TWSTART.map.get(u.ukey); return c && !c.paused_at && !TWDONE.set.has(u.ukey); });
     b.style.display = anyRun || x.units.every(u => TWDONE.set.has(u.ukey)) ? '' : 'none';
     const n = x.units.filter(u => TWDONE.set.has(u.ukey)).length, all = n === x.units.length;
-    b.classList.toggle('on', all); b.textContent = all ? 'すべて完了 ✓' : (n ? `まとめて完了（済 ${n}/${x.units.length}）` : 'まとめて完了');
+    const nr = x.units.filter(u => { const c = TWSTART.map.get(u.ukey); return c && !c.paused_at && !TWDONE.set.has(u.ukey); }).length;
+    b.classList.toggle('on', all); b.innerHTML = all ? 'すべて完了 ✓' : TW_IC.done + `${nr}台を完了`;
+    b.title = all ? 'もう一度押すと、このOTの完了をすべて取り消します' : '仕掛中の台をまとめて完了します';
     b.title = all ? 'もう一度押すと、このOTの完了をすべて取り消します' : '';
   });
 }
