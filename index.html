@@ -724,9 +724,10 @@
   #tw-done-layer .tw-wip-mark { position:absolute; pointer-events:none; border:2px solid #f59e0b; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px); animation:twWipPulse 1.6s ease-in-out infinite; }
   #tw-done-layer .tw-wip-mark i { position:absolute; right:-2px; top:-13px; font-style:normal; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; }
   @keyframes twWipPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow:0 0 0 3px rgba(245,158,11,.2); } }
-  #page-top .ms-it.wip { background:repeating-linear-gradient(135deg,#fde68a 0 6px,#fef3c7 6px 12px); box-shadow:0 0 0 1.5px #f59e0b; }
-  #page-top .ts-chip.wip { background:repeating-linear-gradient(135deg,#fde68a 0 6px,#fef3c7 6px 12px); box-shadow:inset 0 0 0 1.5px #f59e0b; position:relative; }
-  #page-top .ts-chip.wip::before { content:'仕掛'; font-size:9px; font-weight:800; color:#fff; background:#f59e0b; border-radius:3px; padding:0 3px; margin-right:3px; vertical-align:1px; }
+  /* カレンダー内の仕掛中：どれも同じ（オレンジのしま模様の枠＋右上に「仕掛中」） */
+  #page-top .ms-it.wip, #page-top .ts-chip.wip { position:relative; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px) !important; box-shadow:0 0 0 2px #f59e0b !important; animation:twWipPulse 1.6s ease-in-out infinite; }
+  #page-top .ms-it.wip::after, #page-top .ts-chip.wip::after { content:'仕掛中'; position:absolute; right:-2px; top:-13px; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; pointer-events:none; z-index:2; }
+  #page-top .ts-chip.due.wip::after { content:'仕掛中'; margin:0; vertical-align:0; }
   .tpw-grp.wip { border-color:#f59e0b !important; } .tpw-grp.wip .tpw-day { background:repeating-linear-gradient(135deg,#fde68a 0 8px,#fef3c7 8px 16px) !important; color:#92400e; }
   .tpw-wst { display:block; font-size:10.5px; font-weight:800; color:#b45309; margin-top:1px; } .tpw-wst.pau { color:#64748b; }
   .tpw-ship { display:inline-block; margin-left:6px; padding:0 6px; border-radius:6px; background:#fef3c7; color:#92400e; font-size:10.5px; font-weight:800; font-family:inherit; white-space:nowrap; }
@@ -1187,7 +1188,8 @@
   @media (max-width: 760px) { .twd-card.twd-has-ph { flex-direction:column; } .twd-card .twd-pdg { flex:none; width:100%; } }
   .twd-pn { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
   .twd-pn b { font-size:15.5px; font-weight:800; color:#0f172a; } .twd-pn small { font-size:11px; color:#94a3b8; }
-  .twd-ot { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:800; color:#fff; background:var(--c); border-radius:6px; padding:2px 8px; }
+  .twd-ot { font-family:'Segoe UI','Helvetica Neue',Arial,'Hiragino Sans','Meiryo',sans-serif; font-variant-numeric:tabular-nums; font-size:18px; font-weight:900; -webkit-text-stroke:.6px currentColor; paint-order:stroke fill; letter-spacing:.04em; line-height:1.25; color:#fff; background:var(--c); border-radius:8px; padding:3px 12px; box-shadow:0 1px 3px rgba(15,23,42,.18); align-self:center; }
+  .twd-pn b { font-size:17px !important; }
   .twd-cnt { font-size:12px; color:#64748b; white-space:nowrap; } .twd-cnt b { font-size:26px; font-weight:900; color:#0f172a; margin-right:2px; }
   .twd-card-all { align-self:center; height:34px; padding:0 14px; border:none; border-radius:9px; background:#0369a1; color:#fff; font-size:13px; font-weight:900; letter-spacing:.04em; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(3,105,161,.25); }
   .twd-card-all:hover { background:#075985; }
@@ -1202,12 +1204,14 @@
   .twd-doc.bk { color:#be123c; background:#fff1f2; border-color:#fecdd3; } .twd-doc.bk:hover { background:#ffe4e6; }
   .twd-orders { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
   .twd-orders span { font-size:11.5px; color:#475569; background:#f1f5f9; border-radius:6px; padding:2px 8px; } .twd-orders b { font-family:ui-monospace,Consolas,monospace; color:#0f172a; }
-  .twd-units { display:grid; grid-template-columns:repeat(auto-fill, minmax(232px, 1fr)); gap:8px; }
-  .twd-unit { display:flex; align-items:center; gap:8px; border:1px solid #e2e8f0; border-radius:10px; padding:7px 8px 7px 10px; background:#fbfdff; }
+  .twd-units { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:8px; }
+  .twd-unit { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:6px; border:1px solid #e2e8f0; border-radius:10px; padding:7px 8px 7px 10px; background:#fbfdff; min-width:0; }
+  .twd-unit .twd-seal { flex:1 1 auto; min-width:72px; }
+  .twd-unit .twd-start, .twd-unit .twd-pause, .twd-unit .twd-done { padding:0 10px; }
   .twd-unit:hover { border-color:#7dd3fc; background:#f0f9ff; }
   .twd-seal { flex:1; line-height:1.15; cursor:pointer; border-radius:6px; padding:2px 4px; margin:-2px -4px; }
   .twd-seal:hover { background:#e0f2fe; } .twd-seal:hover b { color:#0369a1; text-decoration:underline; } .twd-seal small { display:block; font-size:9.5px; color:#94a3b8; font-weight:700; }
-  .twd-seal b { font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:800; color:#0f172a; letter-spacing:.03em; }
+  .twd-seal b { font-family:'Segoe UI','Helvetica Neue',Arial,'Hiragino Sans','Meiryo',sans-serif; font-variant-numeric:tabular-nums; font-size:16px; font-weight:800; color:#0f172a; letter-spacing:.03em; }
   .twd-done { height:30px; padding:0 10px; border:none; border-radius:8px; background:#0ea5e9; color:#fff; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .twd-done:hover { background:#0284c7; }
   .twd-done.on { background:#4b5563; } .twd-done.on:hover { background:#374151; }
@@ -28625,7 +28629,8 @@ async function twdFillPhotos(ov) {
     const rec = (dno && pds.find(p => p.customer_drawing_no === dno && otsOf(p).some(o => o === ot || o === baseOf(ot)))) || pds.find(p => otsOf(p).includes(ot)) || (dno && pds.find(p => p.customer_drawing_no === dno)) || pds.find(p => otsOf(p).includes(baseOf(ot))) || null;
     pdgMount(b.id, () => rec, rec && pdgSetOts(rec).includes(ot) ? ot : '');
     // 製品マスタにあれば、品名の左に☆（お気に入り）
-    const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid) : '';
+    // セット製品（OTが複数）はカードのOTごと、それ以外は製品全体でお気に入り
+    const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid, otsOf(rec).length > 1 ? ot : '') : '';
     (window._twdRecs = window._twdRecs || {})[b.id.replace('twg', '')] = rec || null;
   });
   twdStockFill();
@@ -29343,7 +29348,7 @@ async function twDoneDraw() {
       const n = keys.filter(k2 => DSET.has(k2)).length;
       // 仕掛中（製作開始を押して、まだ完了していない台）：オレンジのしま模様
       const w = keys.filter(k2 => !DSET.has(k2) && WSET.has(k2)).length;
-      if (w) html += `<div class="tw-wip-mark" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：仕掛中 ${w}/${keys.length}台${n ? `（完了 ${n}台）` : ''}"><i>仕掛中${keys.length > 1 ? ' ' + w + '/' + keys.length : ''}</i></div>`;
+      if (w) html += `<div class="tw-wip-mark" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：仕掛中 ${w}/${keys.length}台${n ? `（完了 ${n}台）` : ''}"><i>仕掛中</i></div>`;
       if (!n) continue;
       const all = n === keys.length;
       if (other) {
@@ -31238,37 +31243,55 @@ function setPdClientFilter(client) {
   filterProductdate();
 }
 
-// ==================== 製品のお気に入り（ユーザーごと：product_favorites（userid, designid）） ====================
-//   製品登録/変更の一覧の☆と「お気に入りのみ」、週間予定の明細カードの☆で登録・解除
-const PDFAV = { set: new Set(), user: '', only: (() => { try { return localStorage.getItem('pdFavOnly') === '1'; } catch (e) { return false; } })() };
+// ==================== 製品のお気に入り（ユーザーごと：product_favorites（userid, designid, ot）） ====================
+//   ot＝''は製品全体（製品登録/変更の一覧の☆）。セット製品（OTが複数）は、週間予定の明細でOTごとに登録できる（X軸だけ、など）
+const PDFAV = { set: new Set(), ids: new Set(), user: '', only: (() => { try { return localStorage.getItem('pdFavOnly') === '1'; } catch (e) { return false; } })() };
+const pdFavKey = (id, ot) => `${Number(id)}|${ot || ''}`;
+function pdFavIdsSync() { PDFAV.ids = new Set([...PDFAV.set].map(k => Number(k.split('|')[0]))); }
 async function pdFavLoad(force) {
   const uid = currentUser && currentUser.userid; if (!uid) return;
   if (PDFAV.user === uid && !force) return;
-  try { const rows = await pnFetchAll(`product_favorites?userid=eq.${encodeURIComponent(uid)}&select=designid`); PDFAV.set = new Set(rows.map(r => Number(r.designid))); PDFAV.user = uid; }
+  try { const rows = await pnFetchAll(`product_favorites?userid=eq.${encodeURIComponent(uid)}&select=designid,ot`); PDFAV.set = new Set(rows.map(r => pdFavKey(r.designid, r.ot))); PDFAV.user = uid; pdFavIdsSync(); }
   catch (e) { console.warn('[お気に入り] 読込失敗', e); }
   pdFavCount();
 }
 function pdFavCount() {
-  const n = document.getElementById('pd-fav-n'); if (n) n.textContent = PDFAV.set.size ? `（${PDFAV.set.size}）` : '';
+  const n = document.getElementById('pd-fav-n'); if (n) n.textContent = PDFAV.ids.size ? `（${PDFAV.ids.size}）` : '';
   document.getElementById('pd-favonly-btn')?.classList.toggle('on', PDFAV.only);
 }
-const pdFavStar = id => id == null ? '' : `<span class="pd-fav-star${PDFAV.set.has(Number(id)) ? ' on' : ''}" data-fav="${id}" onclick="event.stopPropagation();pdToggleFav(${id})" title="${PDFAV.set.has(Number(id)) ? 'お気に入りから外す' : 'お気に入りに登録'}">${PDFAV.set.has(Number(id)) ? '★' : '☆'}</span>`;
-// 週間予定の明細用：文字つきのボタン
-const pdFavPill = id => `<button type="button" class="pd-fav-pill${PDFAV.set.has(Number(id)) ? ' on' : ''}" data-fav="${id}" data-pill="1" onclick="event.stopPropagation();pdToggleFav(${id})" title="自分のお気に入り製品に登録・解除">${PDFAV.set.has(Number(id)) ? '★ お気に入り' : '☆ お気に入り'}</button>`;
-async function pdToggleFav(id) {
+// 一覧の☆：その製品のどれか（全体かOT）が登録されていれば★
+const pdFavStar = id => id == null ? '' : `<span class="pd-fav-star${PDFAV.ids.has(Number(id)) ? ' on' : ''}" data-favid="${id}" onclick="event.stopPropagation();pdToggleFav(${id})" title="${PDFAV.ids.has(Number(id)) ? 'お気に入りから外す' : 'お気に入りに登録'}">${PDFAV.ids.has(Number(id)) ? '★' : '☆'}</span>`;
+// 明細のボタン：ot を渡すとそのOTだけ
+const pdFavPill = (id, ot = '') => { const on = PDFAV.set.has(pdFavKey(id, ot)); return `<button type="button" class="pd-fav-pill${on ? ' on' : ''}" data-favkey="${pdFavKey(id, ot)}" onclick="event.stopPropagation();pdToggleFav(${id}, '${String(ot || '').replace(/'/g, '')}', true)" title="自分のお気に入り製品に登録・解除${ot ? '（' + ot + 'だけ）' : ''}">${on ? '★ お気に入り' : '☆ お気に入り'}</button>`; };
+function pdFavPaint() {
+  document.querySelectorAll('[data-favid]').forEach(el => { const v = PDFAV.ids.has(Number(el.dataset.favid)); el.classList.toggle('on', v); el.textContent = v ? '★' : '☆'; el.title = v ? 'お気に入りから外す' : 'お気に入りに登録'; });
+  document.querySelectorAll('[data-favkey]').forEach(el => { const v = PDFAV.set.has(el.dataset.favkey); el.classList.toggle('on', v); el.textContent = v ? '★ お気に入り' : '☆ お気に入り'; });
+}
+async function pdToggleFav(id, ot = '', exact = false) {
   const uid = currentUser && currentUser.userid; if (!uid || id == null) return;
-  id = Number(id); const on = !PDFAV.set.has(id);
-  const paint = v => document.querySelectorAll(`[data-fav="${id}"]`).forEach(el => { el.classList.toggle('on', v); el.textContent = el.dataset.pill ? (v ? '★ お気に入り' : '☆ お気に入り') : (v ? '★' : '☆'); if (!el.dataset.pill) el.title = v ? 'お気に入りから外す' : 'お気に入りに登録'; });
-  paint(on);   // 先に見た目を変え、失敗したら戻す
+  id = Number(id);
+  const H = sbHeaders();
   try {
-    const r = on
-      ? await fetch(`${SUPABASE_URL}/rest/v1/product_favorites`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ userid: uid, designid: id }) })
-      : await fetch(`${SUPABASE_URL}/rest/v1/product_favorites?userid=eq.${encodeURIComponent(uid)}&designid=eq.${id}`, { method: 'DELETE', headers: sbHeaders() });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    if (on) PDFAV.set.add(id); else PDFAV.set.delete(id);
-  } catch (e) { paint(!on); alert('お気に入りの更新に失敗しました：' + e.message); return; }
-  pdFavCount();
-  if (PDFAV.only && !on && document.getElementById('pd-tbody')) filterProductdate();
+    if (exact) {
+      const k = pdFavKey(id, ot), on = !PDFAV.set.has(k);
+      const r = on
+        ? await fetch(`${SUPABASE_URL}/rest/v1/product_favorites`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ userid: uid, designid: id, ot: ot || '' }) })
+        : await fetch(`${SUPABASE_URL}/rest/v1/product_favorites?userid=eq.${encodeURIComponent(uid)}&designid=eq.${id}&ot=eq.${encodeURIComponent(ot || '')}`, { method: 'DELETE', headers: H });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (on) PDFAV.set.add(k); else PDFAV.set.delete(k);
+    } else if (PDFAV.ids.has(id)) {
+      // 一覧の★を外す：その製品の登録（OTごとの分も）をすべて外す
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/product_favorites?userid=eq.${encodeURIComponent(uid)}&designid=eq.${id}`, { method: 'DELETE', headers: H });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      [...PDFAV.set].filter(k => k.startsWith(id + '|')).forEach(k => PDFAV.set.delete(k));
+    } else {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/product_favorites`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ userid: uid, designid: id, ot: '' }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      PDFAV.set.add(pdFavKey(id, ''));
+    }
+  } catch (e) { alert('お気に入りの更新に失敗しました：' + e.message); return; }
+  pdFavIdsSync(); pdFavPaint(); pdFavCount();
+  if (PDFAV.only && document.getElementById('pd-tbody')) filterProductdate();
 }
 function pdToggleFavOnly() {
   PDFAV.only = !PDFAV.only; try { localStorage.setItem('pdFavOnly', PDFAV.only ? '1' : ''); } catch (e) {}
@@ -31279,7 +31302,7 @@ function filterProductdate() {
   // 全角英数を半角化し小文字化して比較（表記揺れを吸収）
   const normClient = s => (s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toLowerCase();
   filteredProductdate = allProductdate.filter(r => {
-    if (PDFAV.only && !PDFAV.set.has(Number(r.designid))) return false;   // お気に入りのみ
+    if (PDFAV.only && !PDFAV.ids.has(Number(r.designid))) return false;   // お気に入りのみ
     if (pdClientFilterValue && pdFilterKey(r) !== pdClientFilterValue) return false;   // 販売先／客先名で絞り込み
     if (!q) return true;
     return (r.ot_number||'').toLowerCase().includes(q) ||
