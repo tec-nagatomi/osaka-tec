@@ -702,6 +702,44 @@
   .pd-favonly { flex-shrink:0; height:36px; padding:0 14px; border:1.5px solid #fbbf24; border-radius:8px; background:#fff; color:#b45309; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .pd-favonly:hover { background:#fffbeb; } .pd-favonly.on { background:#f59e0b; border-color:#f59e0b; color:#fff; }
   .twd-fav { align-self:center; margin-left:auto; }
+  .twd-assy:empty { display:none; }
+  .ay-box { margin:6px 0 4px; border:1.5px solid #86efac; border-left:5px solid #16a34a; border-radius:10px; background:#f0fdf4; padding:8px 12px 10px; font-size:13px; color:#14532d; }
+  .ay-box.none { display:flex; gap:10px; align-items:center; border-color:#e2e8f0; border-left-color:#cbd5e1; background:#f8fafc; color:#94a3b8; font-size:12px; padding:6px 12px; }
+  .ay-h { display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; margin:-2px 0; }
+  .ay-box.open .ay-h { margin-bottom:6px; }
+  .ay-body { display:none; } .ay-box.open .ay-body { display:block; }
+  .ay-arw { display:inline-block; font-size:12px; color:#16a34a; font-weight:900; transform:rotate(-90deg); transition:transform .15s; } .ay-box.open .ay-arw { transform:none; }
+  .ay-sum { font-size:11.5px; color:#166534; background:#dcfce7; border-radius:10px; padding:1px 8px; font-weight:700; } .ay-box.open .ay-sum { display:none; } .ay-sum:empty { display:none; }
+  .ay-ed { margin-left:auto; display:inline-flex; align-items:center; gap:4px; height:26px; padding:0 10px; border:1.5px solid #16a34a; background:#fff; color:#15803d; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .ay-ed svg { width:13px; height:13px; } .ay-ed:hover { background:#16a34a; color:#fff; }
+  .ay-box.none .ay-ed { border-color:#cbd5e1; color:#64748b; } .ay-box.none .ay-ed:hover { background:#64748b; color:#fff; }
+  .aye-box { background:#fff; border-radius:14px; width:min(860px,100%); max-height:calc(100vh - 32px); display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.3); overflow:hidden; }
+  .aye-hd { display:flex; align-items:center; gap:10px; padding:12px 16px; background:#16a34a; color:#fff; } .aye-hd b { font-size:15px; } .aye-ot { font-weight:900; font-size:14px; background:rgba(255,255,255,.2); border-radius:6px; padding:2px 8px; } .aye-hd small { font-size:11px; opacity:.9; }
+  .aye-x { margin-left:auto; background:none; border:none; color:#fff; font-size:22px; cursor:pointer; line-height:1; }
+  .aye-bd { padding:12px 16px; overflow:auto; display:flex; flex-direction:column; gap:12px; }
+  .aye-sec { display:flex; flex-direction:column; gap:6px; } .aye-lb { font-size:12.5px; font-weight:800; color:#166534; } .aye-lb small { font-weight:600; color:#64748b; margin-left:6px; font-size:11px; }
+  .aye-seg { display:inline-flex; border:1.5px solid #16a34a; border-radius:8px; overflow:hidden; align-self:flex-start; }
+  .aye-seg button { border:none; background:#fff; color:#15803d; padding:6px 16px; font-weight:800; font-size:13px; cursor:pointer; font-family:inherit; } .aye-seg button + button { border-left:1.5px solid #16a34a; } .aye-seg button.on { background:#16a34a; color:#fff; }
+  .aye-chk { font-size:12.5px; color:#334155; display:flex; align-items:center; gap:4px; }
+  .aye-bd textarea, .aye-tbl input { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; font-size:13px; font-family:inherit; }
+  .aye-bd textarea:focus, .aye-tbl input:focus { outline:none; border-color:#16a34a; box-shadow:0 0 0 2px #bbf7d0; }
+  .aye-tbl { width:100%; border-collapse:collapse; } .aye-tbl th { font-size:11px; color:#166534; text-align:left; padding:3px 4px; background:#f0fdf4; } .aye-tbl td { padding:3px 4px; }
+  .aye-op { white-space:nowrap; } .aye-op button { width:24px; height:26px; border:1px solid #e2e8f0; background:#f8fafc; border-radius:5px; font-size:10px; color:#64748b; cursor:pointer; margin-left:2px; } .aye-op button.del { color:#dc2626; font-size:12px; }
+  .aye-add { align-self:flex-start; border:1.5px dashed #16a34a; background:#f0fdf4; color:#15803d; border-radius:7px; padding:5px 14px; font-weight:800; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  .aye-ft { display:flex; gap:8px; align-items:center; padding:10px 16px; border-top:1px solid #e2e8f0; } .aye-who { flex:1; }
+  .aye-cancel, .aye-save { height:36px; padding:0 18px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; font-family:inherit; } .aye-cancel { border:1px solid #cbd5e1; background:#fff; color:#475569; } .aye-save { border:none; background:#16a34a; color:#fff; } .aye-save:disabled { opacity:.6; } .ay-t { font-size:14px; font-weight:900; color:#15803d; } .ay-box.none .ay-t { color:#94a3b8; font-size:12.5px; } .ay-h small { font-size:10.5px; color:#64748b; }
+  .ay-lb { display:inline-block; min-width:120px; font-size:12px; font-weight:800; color:#166534; } .ay-lb small { font-weight:600; font-size:10.5px; }
+  .ay-ck { display:flex; align-items:flex-start; gap:8px; padding:6px 8px; background:#fff; border:1px solid #bbf7d0; border-radius:8px; margin-bottom:6px; }
+  .ay-tag { flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:24px; padding:0 8px; border-radius:6px; font-weight:900; font-size:13px; }
+  .ay-tag.yes { background:#16a34a; color:#fff; } .ay-tag.no { background:#e2e8f0; color:#475569; } .ay-tag.gray { background:#f1f5f9; color:#94a3b8; font-size:11.5px; font-weight:700; }
+  .ay-kind { flex-shrink:0; font-size:11px; font-weight:800; color:#0369a1; background:#e0f2fe; border-radius:6px; padding:3px 6px; }
+  .ay-ck-tx { flex:1; font-size:12.5px; color:#1f2937; line-height:1.5; padding-top:2px; }
+  .ay-tbl { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid #bbf7d0; border-radius:8px; overflow:hidden; font-size:12.5px; }
+  .ay-tbl th { background:#dcfce7; color:#166534; font-size:11px; font-weight:800; text-align:left; padding:5px 8px; }
+  .ay-tbl td { padding:5px 8px; border-top:1px solid #f0fdf4; color:#1f2937; vertical-align:top; } .ay-tbl td.pn { font-weight:800; color:#14532d; white-space:nowrap; }
+  .ay-tbl .q { text-align:center; width:52px; font-weight:800; } .ay-tbl td.nt { color:#b45309; } .ay-tbl tr.cont td { border-top-color:transparent; } .ay-dt { color:#94a3b8; font-weight:600; }
+  .ay-memo { display:flex; gap:8px; margin-top:6px; padding:6px 8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; } .ay-memo .ay-lb { color:#92400e; }
+  .ay-memo ul { margin:0; padding-left:16px; color:#78350f; font-size:12.5px; line-height:1.5; }
   .twd-stock:empty { display:none; }
   .twk-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 8px; padding:6px 10px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; font-size:12px; }
   .twk-bar.has { border:1.5px solid #a78bfa; background:#f5f3ff; }
@@ -721,6 +759,10 @@
   .twk-tbl td.act { white-space:nowrap; } .twk-tbl td.act button { height:28px; padding:0 10px; margin-left:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
   .twk-tbl td.act button:hover { background:#f1f5f9; } .twk-tbl td.act button.del { color:#dc2626; border-color:#fca5a5; } .twk-tbl td.act button.del:hover { background:#fef2f2; }
   .twk-empty { text-align:center; color:#94a3b8; padding:30px !important; }
+  #tw-my-layer { position:absolute; inset:0; pointer-events:none; z-index:4; }
+  #tw-my-layer .tw-my-veil { position:absolute; left:0; top:0; }
+  #tw-my-layer .tw-my-hit { position:absolute; border:2px solid #f59e0b; border-radius:5px; box-shadow:0 2px 8px rgba(245,158,11,.35); }
+  .tw-my-btn.on { background:#f59e0b !important; border-color:#f59e0b !important; color:#fff !important; font-weight:800; }
   #tw-done-layer .tw-wip-mark { position:absolute; pointer-events:none; border:2px solid #f59e0b; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px); animation:twWipPulse 1.6s ease-in-out infinite; }
   #tw-done-layer .tw-wip-mark i { position:absolute; right:-2px; top:-13px; font-style:normal; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; }
   @keyframes twWipPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow:0 0 0 3px rgba(245,158,11,.2); } }
@@ -1082,7 +1124,7 @@
   .top-main.top-main-simple { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; max-width: 1800px; }
   #twd-overlay { position:fixed; inset:0; z-index:4800; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; padding:24px; }
   #twd-overlay.open { display:flex; }
-  .twd-modal { width:min(1160px, 100%); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:#f4f8fb; border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,.35); overflow:hidden; }
+  .twd-modal { width:min(1320px, 100%); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:#f4f8fb; border-radius:16px; box-shadow:0 24px 60px rgba(15,23,42,.35); overflow:hidden; }
   .twd-head { display:flex; align-items:center; gap:16px; padding:16px 18px; background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; }
   .twd-date { display:flex; flex-direction:column; align-items:center; justify-content:center; width:62px; height:62px; flex:0 0 62px; background:rgba(255,255,255,.18); border-radius:12px; line-height:1.05; }
   .twd-date b { font-size:20px; font-weight:900; } .twd-date span { font-size:12px; font-weight:700; opacity:.9; }
@@ -4421,6 +4463,7 @@
             <button id="topweek-zout" class="topweek-btn" onclick="topweekZoom(1/1.2)" title="縮小">−</button>
             <button id="topweek-zin" class="topweek-btn" onclick="topweekZoom(1.2)" title="拡大">＋</button>
             <button class="topweek-btn" onclick="topweekFit()" title="全体が収まる大きさに戻す">全体</button>
+            <button id="tw-my-btn" class="topweek-btn tw-my-btn" onclick="twMyToggle()" title="My製品に登録した製品が入っているセット名だけを表示します（もう一度押すと全部表示）">☆ My製品のみ</button>
             </span>
             <button id="tp-unref-btn" class="topweek-btn" onclick="tpExportClick(this)" title="週間予定に反映されていない受注をExcelで書き出します" style="display:none;">📄 未反映リスト</button>
             <input type="file" id="topweek-import-file" accept="application/pdf,.pdf" style="display:none;" onchange="topweekImportSelected(event)">
@@ -5834,6 +5877,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           工程別資料一括登録
         </button>
+        <button class="pd-btn-new" onclick="document.getElementById('assy-file-input').click()" style="background:#15803d;" title="「部品員数まとめ」Excel（ファイル名＝OT番号・親パーツ・使用部品・ビス・数量・備考・工程）を読み込んで、週間予定の明細の「組立情報」に出します">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          組立情報インポート
+        </button>
+        <input type="file" id="assy-file-input" accept=".xlsx,.xlsm,.xls" style="display:none;" onchange="assyImport(event)">
         <button class="pd-btn-new" onclick="openDimImportModal()" style="background:#b45309;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 3v18"/></svg>
           寸法一括登録
@@ -5851,7 +5899,7 @@
     </div>
     <div class="pd-toolbar">
       <input class="pd-search" id="pd-search" type="text" placeholder="OT番号・品名・図番・販売先・客先名で検索..." oninput="filterProductdate()">
-      <button type="button" id="pd-favonly-btn" class="pd-favonly" onclick="pdToggleFavOnly()" title="自分がお気に入りにした製品だけを表示">★ お気に入りのみ<span id="pd-fav-n"></span></button>
+      <button type="button" id="pd-favonly-btn" class="pd-favonly" onclick="pdToggleFavOnly()" title="自分がMy製品に登録した製品だけを表示">★ My製品のみ<span id="pd-fav-n"></span></button>
     </div>
     <div class="pd-toolbar" style="flex-wrap:wrap;gap:4px;padding-top:0;">
       <span class="pd-fmode" id="pd-fmode"><button type="button" data-mode="client" onclick="setPdFilterMode('client')">販売先</button><button type="button" data-mode="maker" onclick="setPdFilterMode('maker')">客先名</button></span>
@@ -15589,6 +15637,8 @@ const PERM_LEVEL_LABEL = { none: 'なし', view: '閲覧', edit: '編集' };
 function permIsAdmin() { return !!currentUser?.perm_admin; }
 // ブレーキ図面を見られる人：ブレーキ部署のメンバー ＋ フルアクセス
 function canSeeBrake() { return !!currentUser && (currentUser.department === 'ブレーキ' || permIsAdmin()); }
+// ブレーキ資料の行（製品データ・週間予定などに出る表示）はブレーキの人だけ
+function brakeRowShow() { return !!currentUser && currentUser.department === 'ブレーキ'; }
 // 旧方式（新しい列が取れなかった場合の保険）
 function permLegacyFull() {
   if (currentUser && currentUser.perm_full_access != null) return !!currentUser.perm_full_access;
@@ -26494,7 +26544,7 @@ function ctDocsOpen(ot, ctx = 'order') {
     <div class="ctd-head"><div><div class="ctd-t">図面を登録</div><div class="ctd-s"><b>${e(shownOt)}</b>　${e(name)}</div></div><button class="ctd-x" onclick="ctDocsClose()">×</button></div>
     <div class="ctd-body">
       ${ctDocKinds().map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
-      ${canSeeBrake() && brakeOt ? `<div class="pdoc-box" data-ot="${e(brakeOt)}" style="margin-top:8px;"></div>` : ''}
+      ${brakeRowShow() && brakeOt ? `<div class="pdoc-box" data-ot="${e(brakeOt)}" style="margin-top:8px;"></div>` : ''}
       <div class="ctd-note">${ctx === 'modal' || isMain ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
     </div>
     <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">保存</button></div>
@@ -27198,7 +27248,7 @@ function pdocHtml(ot) {
 async function pdocFill(root) {
   const boxes = [...(root || document).querySelectorAll('.pdoc-box')];
   if (!boxes.length) return;
-  if (!canSeeBrake()) { boxes.forEach(b => { b.innerHTML = ''; b.style.display = 'none'; }); return; }
+  if (!brakeRowShow()) { boxes.forEach(b => { b.innerHTML = ''; b.style.display = 'none'; }); return; }
   const otsOf = b => [...new Set(pdocOts(b.dataset.ot || ''))];
   await pdocLoad(boxes.flatMap(b => otsOf(b).map(pdocBase)));
   boxes.forEach(b => {
@@ -28020,6 +28070,7 @@ function twdOpen(key, evs, title) {
         </div>
         <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
+        <div class="twd-assy" id="twy${gi}" data-ot="${esc(x.ot)}"></div>
         <div class="twd-meter" id="twm${gi}" data-gi="${gi}"></div>
         <div class="twd-stock" id="twk${gi}"></div>
         <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, client: x.client, key }) - 1; return `
@@ -28634,6 +28685,7 @@ async function twdFillPhotos(ov) {
     (window._twdRecs = window._twdRecs || {})[b.id.replace('twg', '')] = rec || null;
   });
   twdStockFill();
+  twdAssyFill();
 }
 // 製品マスタの承認図・図面・構成パーツ・子図面があれば、カードにボタンを出す
 const _twdPdCache = new Map();   // OT番号 → 製品マスタ（なし＝null）
@@ -28673,8 +28725,8 @@ async function twdFillDocs(ov) {
       `<a class="twd-doc ${cls}" href="${esc(p[k])}" target="_blank" rel="noopener" title="${esc(lbl)}を開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${lbl}</a>`).join('') : '';
     b.innerHTML = btns; b.style.display = btns ? '' : 'none';
   });
-  // 工程別資料（ブレーキ図面・set図面・展開図面・紙図面）：ブレーキのメンバーとフルアクセスだけ
-  if (canSeeBrake()) {
+  // 工程別資料（ブレーキ図面・set図面・展開図面・紙図面）：ブレーキのメンバーだけ
+  if (brakeRowShow()) {
     boxes.forEach(b => {
       if (!b.dataset.ot || b.dataset.ot === '-') return;
       let pb = b.nextElementSibling;
@@ -28911,11 +28963,174 @@ async function twaAsk(mode, units, preset = {}) {
     document.body.appendChild(ov); draw();
   });
 }
+// ==================== 組立情報（部品員数）：週間予定の明細で、組立の人にだけ出す ====================
+//   assy_info（ot, src, items=[{p:親パーツ, part:使用部品・ビス, q:数量, note:備考, proc:工程}]）
+//   取り込みは 製品登録/変更 の「組立情報インポート」（部品員数まとめExcel）
+const assyShow = () => !!currentUser && (currentUser.department === '組立' || (typeof permIsAdmin === 'function' && permIsAdmin()));
+// ファイル名 → OT番号（OT-104050-3～54-3、OT-102930-2_102931-2、OT-034871,72,73、(1_3)(用)(旧) などに対応）
+function assyKeysOf(name) {
+  let f = String(name || '').normalize('NFKC').replace(/\.xls[xm]?$/i, '').trim().toUpperCase();
+  f = f.replace(/^OT(?=\d)/, 'OT-').replace(/\(.*?\)/g, '').replace(/[-_\s]+$/, '');
+  const out = [];
+  const one = s => { s = s.trim(); if (/^OT-\d{6}(-\d+)?$/.test(s)) out.push(s); };
+  let m = f.match(/^OT-(\d{6})(-\d+)?[～~](\d+)(-\d+)?$/);
+  if (m) { const a = +m[1], b = +(m[1].slice(0, 6 - m[3].length) + m[3]), br = m[4] || m[2] || ''; if (b >= a && b - a < 50) for (let n = a; n <= b; n++) one('OT-' + String(n).padStart(6, '0') + br); return { keys: out, range: true }; }
+  if (f.includes('_') || f.includes(',')) {
+    const parts = f.split(/[_,]/); const head = parts[0].match(/^OT-(\d{6})(-\d+)?$/);
+    parts.forEach((p, i) => { p = p.trim(); if (!p) return; if (i === 0) return one(p);
+      if (/^OT-/.test(p)) return one(p);
+      if (head && /^\d{6}(-\d+)?$/.test(p)) return one('OT-' + p);
+      if (head && /^\d{1,5}(-\d+)?$/.test(p)) { const [d, b] = p.split('-'); one('OT-' + head[1].slice(0, 6 - d.length) + d + (b ? '-' + b : (head[2] || ''))); } });
+    return { keys: out, range: true };
+  }
+  one(f); return { keys: out, range: false };
+}
+async function assyImport(ev) {
+  const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!file) return;
+  if (typeof canEditPage === 'function' && !canEditPage('productdate')) { alert('製品登録/変更の編集権限が必要です'); return; }
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const ws = wb.Sheets['部品員数'] || wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+    const hi = rows.findIndex(r => r.some(c => String(c).includes('親パーツ'))); if (hi < 0) { alert('見出し（親パーツ・使用部品・ビス・数量・備考・工程）が見つかりません'); return; }
+    const H = rows[hi].map(c => String(c).trim()), col = k => H.findIndex(h => h.includes(k));
+    const cF = col('ファイル名') >= 0 ? col('ファイル名') : col('OT'), cP = col('親パーツ'), cU = col('使用部品'), cQ = col('数量'), cN = col('備考'), cK = col('工程');
+    if (cF < 0) { alert('「ファイル名（OT番号）」の列が見つかりません'); return; }
+    const byFile = new Map();
+    rows.slice(hi + 1).forEach(r => { const f = String(r[cF] || '').trim(); if (!f) return; const it = { p: String(r[cP] || '').trim(), part: String(r[cU] || '').trim(), q: String(r[cQ] || '').trim(), note: String(r[cN] || '').trim(), proc: cK >= 0 ? String(r[cK] || '').trim() : '' };
+      if (!it.p && !it.part && !it.q && !it.note) return; if (!byFile.has(f)) byFile.set(f, []); byFile.get(f).push(it); });
+    // OT番号ごとにまとめる（そのOTだけのファイルを優先。同じOTのファイルが複数あれば続けてつなぐ）
+    const direct = new Map(), ranged = new Map();
+    byFile.forEach((items, f) => { const { keys, range } = assyKeysOf(f); const tgt = range ? ranged : direct;
+      keys.forEach(k => { if (!tgt.has(k)) tgt.set(k, { src: [], items: [] }); const x = tgt.get(k); x.src.push(f); x.items.push(...items); }); });
+    ranged.forEach((v, k) => { if (!direct.has(k)) direct.set(k, v); });
+    const body = [...direct.entries()].map(([ot, v]) => ({ ot, src: v.src.join(' / '), items: v.items, updated_at: new Date().toISOString(), updated_by: currentUser && currentUser.userid }));
+    if (!body.length) { alert('取り込めるデータがありません'); return; }
+    if (!confirm(`${byFile.size}ファイル分の部品員数を、${body.length}件のOT番号の組立情報として登録します（同じOT番号は上書き）。よろしいですか？`)) return;
+    for (let i = 0; i < body.length; i += 300) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/assy_info?on_conflict=ot`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body.slice(i, i + 300)) });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    }
+    ASSY.cache.clear();
+    alert(`組立情報を ${body.length}件 登録しました`);
+  } catch (e) { alert('組立情報の取り込みに失敗しました：' + e.message); }
+}
+const ASSY = { cache: new Map() };   // OT → items（なし＝null）
+async function twdAssyFill() {
+  const boxes = [...document.querySelectorAll('#twd-overlay .twd-assy')]; if (!boxes.length) return;
+  if (!assyShow()) { boxes.forEach(b => b.innerHTML = ''); return; }
+  const base = o => (String(o).match(/^OT-\d{6}/) || [o])[0];
+  const want = [...new Set(boxes.flatMap(b => [b.dataset.ot, base(b.dataset.ot)]).filter(o => o && o !== '-' && !ASSY.cache.has(o)))];
+  if (want.length) {
+    try { const rows = await pnFetchAll(`assy_info?ot=in.(${want.map(o => '"' + o + '"').map(encodeURIComponent).join(',')})&select=ot,src,items`);
+      want.forEach(o => ASSY.cache.set(o, null)); rows.forEach(r => ASSY.cache.set(r.ot, r)); }
+    catch (e) { console.warn('[組立情報] 読込失敗', e); return; }
+  }
+  boxes.forEach(b => { const r = ASSY.cache.get(b.dataset.ot) || ASSY.cache.get(base(b.dataset.ot)); b.innerHTML = assyHtml(r, b.dataset.ot); });
+}
+const AY_OPEN = new Set();   // 開いている組立情報（OT）。既定は閉じる
+function assyToggle(el) { const box = el.closest('.ay-box'); const ot = box.dataset.ot; box.classList.toggle('open'); box.classList.contains('open') ? AY_OPEN.add(ot) : AY_OPEN.delete(ot); }
+// ---- 組立情報の編集（組立の人なら誰でも） ----
+function assySplit(r) {
+  const items = (r && r.items) || [];
+  const keep = items.filter(x => x.proc && !/組立/.test(x.proc));          // 組立以外の工程の行はそのまま残す
+  const CK = /コーキング|シリコン|ｺｰｷﾝｸﾞ|ｼﾘｺﾝ/;
+  const caulk = [], parts = [], memo = [];
+  items.filter(x => !x.proc || /組立/.test(x.proc)).forEach(x => {
+    if (CK.test(x.p) || (!x.p && !x.part && CK.test(x.note))) caulk.push(x);
+    else if (!x.p && !x.part && x.note) memo.push(x.note);
+    else if (/^[※＊*]/.test(x.p) && !x.part) memo.push([x.p, x.note].filter(Boolean).join(' '));
+    else parts.push(x);
+  });
+  return { keep, caulk, parts, memo };
+}
+function assyEdit(ot) {
+  if (!assyShow()) return;
+  const base = o => (String(o).match(/^OT-\d{6}/) || [o])[0];
+  const r = ASSY.cache.get(ot) || ASSY.cache.get(base(ot)) || null;
+  const saveOt = r ? r.ot : ot;
+  const { keep, caulk, parts, memo } = assySplit(r);
+  const ckState = !caulk.length ? '' : caulk.every(x => /なし|無し|不要/.test([x.p, x.part, x.note].join(' '))) ? 'no' : 'yes';
+  const ckNote = caulk.map(x => [x.part, x.note].filter(t => t && !/^(なし|無し|不要)$/.test(t)).join('　')).filter(Boolean).join('\n');
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const row = x => `<tr><td><input class="aye-p" value="${esc(x.p)}" placeholder="〃（上と同じ）"></td><td><input class="aye-u" value="${esc(x.part)}"></td><td><input class="aye-q" value="${esc(x.q)}" inputmode="numeric"></td><td><input class="aye-n" value="${esc(x.note)}"></td>
+    <td class="aye-op"><button type="button" title="上へ" onclick="assyRowMove(this,-1)">▲</button><button type="button" title="下へ" onclick="assyRowMove(this,1)">▼</button><button type="button" class="del" title="この行を消す" onclick="this.closest('tr').remove()">✕</button></td></tr>`;
+  const ov = document.createElement('div'); ov.className = 'twa-ov'; ov.id = 'aye-ov';
+  ov.innerHTML = `<div class="aye-box" role="dialog">
+    <div class="aye-hd"><b>組立情報を編集</b><span class="aye-ot">${esc(ot)}</span>${saveOt !== ot ? `<small>（${esc(saveOt)} の情報として保存）</small>` : ''}<button class="aye-x" onclick="document.getElementById('aye-ov').remove()">×</button></div>
+    <div class="aye-bd">
+      <div class="aye-sec"><div class="aye-lb">コーキング（シリコン）</div>
+        <div class="aye-seg" data-v="${ckState}">${[['', '記載なし'], ['yes', '有'], ['no', '無']].map(([v, l]) => `<button type="button" data-v="${v}" class="${v === ckState ? 'on' : ''}" onclick="this.parentNode.dataset.v='${v}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
+        <textarea id="aye-ckn" rows="2" placeholder="塗る場所など（例：溶接部肉盛り）">${esc(ckNote)}</textarea></div>
+      <div class="aye-sec"><div class="aye-lb">取付部品 <small>部品名を空にすると「〃（上と同じ部品）」になります</small></div>
+        <table class="aye-tbl"><thead><tr><th>取付部品名</th><th>サイズ・型番</th><th style="width:64px">数量</th><th>備考</th><th style="width:84px"></th></tr></thead><tbody id="aye-rows">${(parts.length ? parts : [{ p: '', part: '', q: '', note: '' }]).map(row).join('')}</tbody></table>
+        <button type="button" class="aye-add" onclick="document.getElementById('aye-rows').insertAdjacentHTML('beforeend',window._ayeRow({p:'',part:'',q:'',note:''}))">＋ 行を追加</button></div>
+      <div class="aye-sec"><div class="aye-lb">組立メモ <small>1行に1つ</small></div>
+        <textarea id="aye-memo" rows="3" placeholder="例：仕上げにMD40塗布">${esc(memo.join('\n'))}</textarea></div>
+    </div>
+    <div class="aye-ft"><span class="aye-who">${r && r.updated_by ? '' : ''}</span><button class="aye-cancel" onclick="document.getElementById('aye-ov').remove()">キャンセル</button><button class="aye-save" onclick="assySave('${esc(saveOt)}')">保存</button></div>
+  </div>`;
+  window._ayeRow = row; window._ayeKeep = keep; window._ayeSrc = r && r.src || '手入力';
+  ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+function assyRowMove(btn, d) { const tr = btn.closest('tr'); const sib = d < 0 ? tr.previousElementSibling : tr.nextElementSibling; if (sib) d < 0 ? sib.before(tr) : sib.after(tr); }
+async function assySave(ot) {
+  const ov = document.getElementById('aye-ov'); if (!ov) return;
+  const v = ov.querySelector('.aye-seg').dataset.v, ckn = ov.querySelector('#aye-ckn').value.trim();
+  const items = [];
+  if (v === 'yes') items.push({ p: 'コーキング', part: '', q: '', note: ckn.replace(/\n+/g, '　'), proc: '' });
+  if (v === 'no') items.push({ p: 'コーキング', part: '', q: '', note: 'なし' + (ckn ? '　' + ckn.replace(/\n+/g, '　') : ''), proc: '' });
+  ov.querySelectorAll('#aye-rows tr').forEach(tr => { const g = c => tr.querySelector(c).value.trim(); const it = { p: g('.aye-p'), part: g('.aye-u'), q: g('.aye-q'), note: g('.aye-n'), proc: '' };
+    if (it.p || it.part || it.q || it.note) { if (!it.p && !it.part && it.note) it.part = '-'; items.push(it); } });
+  ov.querySelector('#aye-memo').value.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => items.push({ p: '', part: '', q: '', note: t, proc: '' }));
+  items.push(...(window._ayeKeep || []));
+  const btn = ov.querySelector('.aye-save'); btn.disabled = true; btn.textContent = '保存中…';
+  try {
+    const rec = { ot, src: window._ayeSrc, items, updated_at: new Date().toISOString(), updated_by: currentUser && currentUser.userid };
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/assy_info?on_conflict=ot`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([rec]) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    ASSY.cache.set(ot, rec); AY_OPEN.add(ot);
+    document.querySelectorAll('#twd-overlay .twd-assy').forEach(b => { const base = (String(b.dataset.ot).match(/^OT-\d{6}/) || [b.dataset.ot])[0];
+      if (b.dataset.ot === ot || base === ot) { if (b.dataset.ot !== ot) AY_OPEN.add(b.dataset.ot); b.innerHTML = assyHtml(ASSY.cache.get(b.dataset.ot) || rec, b.dataset.ot); } });
+    ov.remove();
+  } catch (e) { alert('組立情報の保存に失敗しました：' + e.message); btn.disabled = false; btn.textContent = '保存'; }
+}
+function assyHtml(r, ot) {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const edBtn = `<button type="button" class="ay-ed" onclick="event.stopPropagation();assyEdit('${esc(ot)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>情報編集</button>`;
+  if (!r || !r.items || !r.items.length) return `<div class="ay-box none" data-ot="${esc(ot)}"><b class="ay-t">組立情報</b><span>登録はありません</span>${edBtn}</div>`;
+  const items = r.items.filter(x => !x.proc || /組立/.test(x.proc));
+  const CK = /コーキング|シリコン|ｺｰｷﾝｸﾞ|ｼﾘｺﾝ/;
+  const caulk = [], parts = [], memo = [];
+  let last = '';
+  items.forEach(x => {
+    if (CK.test(x.p) || (!x.p && !x.part && CK.test(x.note))) { caulk.push(x); return; }
+    if (!x.p && !x.part && x.note) { memo.push(x.note); return; }
+    if (/^[※＊*]/.test(x.p) && !x.part) { memo.push([x.p, x.note].filter(Boolean).join(' ')); return; }
+    if (x.p) last = x.p;
+    parts.push({ ...x, cont: !x.p });
+  });
+  const ckTx = caulk.map(x => [x.part, x.note].filter(Boolean).join('　')).filter(Boolean);
+  const ckNo = caulk.length && caulk.every(x => /なし|無し|不要/.test([x.p, x.part, x.note].join(' ')));
+  const ckLbl = caulk.map(x => (x.p.match(CK) || ['コーキング'])[0]).find(Boolean) || 'コーキング';
+  const sum = [caulk.length ? (ckNo ? 'コーキング無' : 'コーキング有') : '', parts.length ? `取付部品${parts.filter(x => !x.cont).length}点` : '', memo.length ? `メモ${memo.length}` : ''].filter(Boolean).join('・');
+  return `<div class="ay-box${AY_OPEN.has(ot) ? ' open' : ''}" data-ot="${esc(ot)}">
+    <div class="ay-h" onclick="assyToggle(this)"><span class="ay-arw">▽</span><b class="ay-t">組立情報</b><span class="ay-sum">${esc(sum)}</span><small title="${esc(r.src || '')}">${/手入力/.test(r.src || '') ? '' : '部品員数より'}</small>${edBtn}</div>
+    <div class="ay-body">
+    <div class="ay-ck"><span class="ay-lb">コーキング<small>（シリコン）</small></span>${!caulk.length ? '<span class="ay-tag gray">記載なし</span>' : ckNo ? '<span class="ay-tag no">無</span>' : '<span class="ay-tag yes">有</span>'}<span class="ay-ck-tx">${ckTx.map(esc).join('<br>')}</span></div>
+    ${parts.length ? `<table class="ay-tbl"><thead><tr><th>取付部品名</th><th>サイズ・型番</th><th class="q">数量</th><th>備考</th></tr></thead><tbody>${parts.map(x => `<tr${x.cont ? ' class="cont"' : ''}><td class="pn">${x.cont ? '<span class="ay-dt">〃</span>' : esc(x.p)}</td><td>${esc(x.part === '-' ? '' : x.part)}</td><td class="q">${esc(x.q)}</td><td class="nt">${esc(x.note)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${memo.length ? `<div class="ay-memo"><span class="ay-lb">組立メモ</span><ul>${memo.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    </div>
+  </div>`;
+}
 // ==================== 作り置き（タレパン：シール番号の台数より多く作った分を、次の同じ製品に当てはめる） ====================
 //   tw_stock（designid, userid, qty, qty_left, made_at, work_min）。当てはめると、作った人・作った日時で tw_done に入れる（stock_id 付き）
 const TW_STOCK_DEPTS = ['タレパン'];
 const twStockMine = () => !!currentUser && (TW_STOCK_DEPTS.includes(currentUser.department) || (typeof permIsAdmin === 'function' && permIsAdmin()));
+const twStockShow = () => !!currentUser && TW_STOCK_DEPTS.includes(currentUser.department);   // 作り置きの表示はタレパンの人だけ
 async function twdStockFill() {
+  if (!twStockShow()) { document.querySelectorAll('#twd-overlay .twd-stock').forEach(b => b.innerHTML = ''); return; }
   const ov = document.getElementById('twd-overlay'); if (!ov || !ov.classList.contains('open')) return;
   const recs = window._twdRecs || {}, gis = Object.keys(recs).filter(gi => recs[gi] && recs[gi].designid != null);
   if (!gis.length) return;
@@ -28935,7 +29150,6 @@ async function twdStockFill() {
     const tpDone = new Set(done.filter(r => TW_STOCK_DEPTS.includes(deptOf(r.userid))).map(r => r.unit_key));
     const rest = x.units.filter(u => !tpDone.has(u.ukey)).length, n = Math.min(left, rest);
     const can = twStockMine();
-    if (!left && !can) { box.innerHTML = ''; return; }
     box.innerHTML = `<div class="twk-bar${left ? ' has' : ''}">
       <span class="twk-ic">📦</span>
       <span class="twk-tx">${left ? `<b>${TW_STOCK_DEPTS[0]}の作り置き ${left}台</b><small>${my.map(l => `${fmt(l.made_at)} ${twaName(l.userid)} ${l.qty_left}台`).join('・')}</small>` : `<span class="twk-none">${TW_STOCK_DEPTS[0]}の作り置きはありません</span>`}</span>
@@ -29078,7 +29292,7 @@ async function twkUnapply(id) {
 // TOPの「自分の製作実績」の下：作り置きの一覧ボタン（タレパンの人・管理者）
 async function twkTopFill() {
   const box = document.getElementById('tpw-stock'); if (!box) return;
-  if (!twStockMine()) { box.innerHTML = ''; return; }
+  if (!twStockShow()) { box.innerHTML = ''; return; }
   let n = 0, c = 0;
   try { const r = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&qty_left=gt.0&select=qty_left`); c = r.length; n = r.reduce((a, x) => a + x.qty_left, 0); } catch (e) {}
   box.innerHTML = `<button type="button" class="tpw-stock-btn" onclick="twkOpen()">📦 作り置き一覧<span>${n ? `残り ${n}台（${c}件）` : 'なし'}</span></button>`;
@@ -29318,6 +29532,7 @@ async function twDoneDraw() {
   const seq = ++_twDoneSeq;
   await Promise.all([twDoneLoad(), twStartLoad()]);
   twMarkChips(); if (typeof msMarkDone === 'function') msMarkDone();
+  twMyDraw();
   let layer = document.getElementById('tw-done-layer');
   if (!layer) { layer = document.createElement('div'); layer.id = 'tw-done-layer'; st.appendChild(layer); }
   // 表示中が他の人・部署なら、その人たちの完了を紫で重ねる
@@ -29360,6 +29575,68 @@ async function twDoneDraw() {
     }
   });
   layer.innerHTML = html;
+}
+// ---- 週間予定：My製品が入っているセット名だけ表示（ほかは白くかぶせて隠す） ----
+const TWMY = { on: (() => { try { return localStorage.getItem('twMyOnly') === '1'; } catch (e) { return false; } })(), key: '', ots: new Set(), bases: new Set() };
+function twMyToggle() { TWMY.on = !TWMY.on; try { localStorage.setItem('twMyOnly', TWMY.on ? '1' : '0'); } catch (e) {} twMyDraw(); }
+async function twMyOtSet() {
+  await pdFavLoad();
+  const key = [...PDFAV.set].sort().join(',');
+  if (key === TWMY.key) return;
+  const ids = [...PDFAV.ids];
+  let pds = (typeof allProductdate !== 'undefined' && allProductdate.length) ? allProductdate.filter(p => PDFAV.ids.has(Number(p.designid))) : null;
+  if (!pds && ids.length) { try { pds = await pnFetchAll(`productdate?designid=in.(${ids.join(',')})&select=designid,ot_number`); } catch (e) { pds = []; } }
+  const otsOf = p => String(p.ot_number || '').normalize('NFKC').toUpperCase().split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(Boolean);
+  const ots = new Set(), bases = new Set();
+  PDFAV.set.forEach(k => { const [id, ot] = k.split('|');
+    if (ot) { ots.add(ot.toUpperCase()); return; }
+    const p = (pds || []).find(x => Number(x.designid) === Number(id)); if (!p) return;
+    otsOf(p).forEach(o => /^OT-?\d{6}$/.test(o) ? bases.add(o.replace(/^OT(?!-)/, 'OT-')) : ots.add(o.replace(/^OT(?!-)/, 'OT-'))); });
+  TWMY.key = key; TWMY.ots = ots; TWMY.bases = bases;
+}
+function twMyHit(ev) {
+  const o = String(ev.ot || '').normalize('NFKC').toUpperCase().trim(); if (!o) return false;
+  const b = (o.match(/^OT-?\d{6}/) || [''])[0].replace(/^OT(?!-)/, 'OT-');
+  return TWMY.ots.has(o) || TWMY.bases.has(b) || TWMY.bases.has(o);
+}
+let _twMySeq = 0;
+async function twMyDraw() {
+  const btn = document.getElementById('tw-my-btn');
+  const st = document.getElementById('topweek-stage'); if (!st) return;
+  let layer = document.getElementById('tw-my-layer');
+  if (!layer) { layer = document.createElement('div'); layer.id = 'tw-my-layer'; st.appendChild(layer); }
+  if (btn) { btn.classList.toggle('on', TWMY.on); btn.textContent = TWMY.on ? '★ My製品のみ' : '☆ My製品のみ'; }
+  if (!TWMY.on || typeof TWHIT === 'undefined' || !TWHIT.items.length) { layer.innerHTML = ''; return; }
+  const seq = ++_twMySeq;
+  await twMyOtSet();
+  const ks = TWHIT.dates.map(d => d.key).sort();
+  try { await tsEnsureJyuchu(ks[0], ks[ks.length - 1]); } catch (e) {}
+  if (seq !== _twMySeq) return;
+  const its = TWHIT.items.filter(it => it.x > TWHIT.colX + 4);
+  const ys = [...new Set(its.map(it => Math.round(it.y + it.h / 2)))].sort((a, b) => a - b);
+  const maxX = Math.max(0, ...its.map(it => it.x + it.w));
+  const seen = new Set(); let html = '', hit = 0; const holes = [];
+  const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  ys.forEach(y => {
+    for (let x = TWHIT.colX + 6; x < maxX; x += 3) {
+      const r = twItemAt(x, y); if (!r) continue;
+      const k = Math.round(r.y) + '@' + Math.round(r.x0); if (seen.has(k)) { x = Math.max(x, r.x1); continue; } seen.add(k);
+      x = Math.max(x, r.x1);
+      const d = twDateAt(r.y + r.h / 2);
+      const evs = d ? twMatch(r.t, tsEventsOf(d)) : [];
+      const mine = evs.some(twMyHit);
+      if (!mine) continue;
+      hit++; holes.push({ x: r.x0 - 4, y: r.y - 2, w: r.x1 - r.x0 + 8, h: r.h + 5 });
+      html += `<div class="tw-my-hit" style="left:${r.x0 - 4}px;top:${r.y - 2}px;width:${r.x1 - r.x0 + 8}px;height:${r.h + 5}px" title="${esc(r.t)}：My製品が入っています"></div>`;
+    }
+  });
+  // 品目の欄（日付・曜日・取引先の右側）全体を1枚で薄くし、My製品の所だけ穴をあけて見せる
+  const W = st.clientWidth, H = st.clientHeight;
+  const x0 = TWHIT.colX + 2, y0 = Math.max(0, Math.min(...its.map(it => it.y)) - 4), y1 = Math.min(H, Math.max(...its.map(it => it.y + it.h)) + 6);
+  const svg = `<svg class="tw-my-veil" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><mask id="twMyMask" maskUnits="userSpaceOnUse"><rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${holes.map(h => `<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="4" fill="#000"/>`).join('')}</mask></defs>
+    <rect x="${x0}" y="${y0}" width="${W - x0}" height="${y1 - y0}" fill="rgba(248,250,252,.9)" mask="url(#twMyMask)"/></svg>`;
+  layer.innerHTML = svg + html;
+  if (btn) btn.textContent = `★ My製品のみ（${hit}）`;
 }
 // 受注データタブは廃止（週間予定／パーツのみ のタブに変更）
 
@@ -31260,12 +31537,12 @@ function pdFavCount() {
   document.getElementById('pd-favonly-btn')?.classList.toggle('on', PDFAV.only);
 }
 // 一覧の☆：その製品のどれか（全体かOT）が登録されていれば★
-const pdFavStar = id => id == null ? '' : `<span class="pd-fav-star${PDFAV.ids.has(Number(id)) ? ' on' : ''}" data-favid="${id}" onclick="event.stopPropagation();pdToggleFav(${id})" title="${PDFAV.ids.has(Number(id)) ? 'お気に入りから外す' : 'お気に入りに登録'}">${PDFAV.ids.has(Number(id)) ? '★' : '☆'}</span>`;
+const pdFavStar = id => id == null ? '' : `<span class="pd-fav-star${PDFAV.ids.has(Number(id)) ? ' on' : ''}" data-favid="${id}" onclick="event.stopPropagation();pdToggleFav(${id})" title="${PDFAV.ids.has(Number(id)) ? 'My製品から外す' : 'My製品に登録'}">${PDFAV.ids.has(Number(id)) ? '★' : '☆'}</span>`;
 // 明細のボタン：ot を渡すとそのOTだけ
-const pdFavPill = (id, ot = '') => { const on = PDFAV.set.has(pdFavKey(id, ot)); return `<button type="button" class="pd-fav-pill${on ? ' on' : ''}" data-favkey="${pdFavKey(id, ot)}" onclick="event.stopPropagation();pdToggleFav(${id}, '${String(ot || '').replace(/'/g, '')}', true)" title="自分のお気に入り製品に登録・解除${ot ? '（' + ot + 'だけ）' : ''}">${on ? '★ お気に入り' : '☆ お気に入り'}</button>`; };
+const pdFavPill = (id, ot = '') => { const on = PDFAV.set.has(pdFavKey(id, ot)); return `<button type="button" class="pd-fav-pill${on ? ' on' : ''}" data-favkey="${pdFavKey(id, ot)}" onclick="event.stopPropagation();pdToggleFav(${id}, '${String(ot || '').replace(/'/g, '')}', true)" title="My製品に登録・解除${ot ? '（' + ot + 'だけ）' : ''}">${on ? '★ My製品' : '☆ My製品登録'}</button>`; };
 function pdFavPaint() {
-  document.querySelectorAll('[data-favid]').forEach(el => { const v = PDFAV.ids.has(Number(el.dataset.favid)); el.classList.toggle('on', v); el.textContent = v ? '★' : '☆'; el.title = v ? 'お気に入りから外す' : 'お気に入りに登録'; });
-  document.querySelectorAll('[data-favkey]').forEach(el => { const v = PDFAV.set.has(el.dataset.favkey); el.classList.toggle('on', v); el.textContent = v ? '★ お気に入り' : '☆ お気に入り'; });
+  document.querySelectorAll('[data-favid]').forEach(el => { const v = PDFAV.ids.has(Number(el.dataset.favid)); el.classList.toggle('on', v); el.textContent = v ? '★' : '☆'; el.title = v ? 'My製品から外す' : 'My製品に登録'; });
+  document.querySelectorAll('[data-favkey]').forEach(el => { const v = PDFAV.set.has(el.dataset.favkey); el.classList.toggle('on', v); el.textContent = v ? '★ My製品' : '☆ My製品登録'; });
 }
 async function pdToggleFav(id, ot = '', exact = false) {
   const uid = currentUser && currentUser.userid; if (!uid || id == null) return;
@@ -31289,8 +31566,8 @@ async function pdToggleFav(id, ot = '', exact = false) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       PDFAV.set.add(pdFavKey(id, ''));
     }
-  } catch (e) { alert('お気に入りの更新に失敗しました：' + e.message); return; }
-  pdFavIdsSync(); pdFavPaint(); pdFavCount();
+  } catch (e) { alert('My製品の更新に失敗しました：' + e.message); return; }
+  pdFavIdsSync(); pdFavPaint(); pdFavCount(); if (TWMY.on) twMyDraw();
   if (PDFAV.only && document.getElementById('pd-tbody')) filterProductdate();
 }
 function pdToggleFavOnly() {
@@ -31343,7 +31620,7 @@ function renderProductdateTable() {
 
   if (!slice.length) {
     document.getElementById('pd-tbody').innerHTML =
-      `<tr><td colspan="10"><div class="empty-state"><p>${PDFAV.only ? 'お気に入りの製品はまだありません。☆を押すと登録できます' : 'データがありません'}</p></div></td></tr>`;
+      `<tr><td colspan="10"><div class="empty-state"><p>${PDFAV.only ? 'My製品はまだありません。☆を押すと登録できます' : 'データがありません'}</p></div></td></tr>`;
     document.getElementById('pd-pagination').style.display = 'none';
     return;
   }
@@ -32296,7 +32573,7 @@ function pdxDocsHtml(rows) {
     return `<div class="pdx-row${r.main ? ' main' : ''}"><div class="pdx-l">${e(r.label)}${r.sub ? `<small>${e(r.sub)}</small>` : ''}</div>`
       + `<div class="pdx-b"><div class="pdx-btns">${btns || '<span class="pdx-none">図面なし</span>'}`
       + (r.edit ? `<button type="button" class="pdx-edit" onclick="${r.edit}" title="${e(r.label)} の図面を登録・変更">${btns ? '✎ 変更' : '＋ 登録'}</button>` : '') + '</div>'
-      + (r.brakeOt && canSeeBrake() ? `<div class="pdoc-box" data-ot="${e(r.brakeOt)}"></div>` : '') + '</div></div>';
+      + (r.brakeOt && brakeRowShow() ? `<div class="pdoc-box" data-ot="${e(r.brakeOt)}"></div>` : '') + '</div></div>';
   }).join('');
 }
 const PDX_KEYS = ['approved_url', 'drawing_url', 'old_drawing_url', 'component_url', 'child_drawing_url'];
