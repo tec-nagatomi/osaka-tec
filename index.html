@@ -702,6 +702,13 @@
   .pd-favonly { flex-shrink:0; height:36px; padding:0 14px; border:1.5px solid #fbbf24; border-radius:8px; background:#fff; color:#b45309; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; }
   .pd-favonly:hover { background:#fffbeb; } .pd-favonly.on { background:#f59e0b; border-color:#f59e0b; color:#fff; }
   .twd-fav { align-self:center; margin-left:auto; }
+  .twd-stock:empty { display:none; }
+  .twk-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 8px; padding:6px 10px; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc; font-size:12px; }
+  .twk-bar.has { border:1.5px solid #a78bfa; background:#f5f3ff; }
+  .twk-ic { font-size:16px; } .twk-tx { display:flex; flex-direction:column; flex:1; min-width:180px; } .twk-tx b { color:#5b21b6; font-size:13px; } .twk-tx small { color:#6b7280; font-size:11px; }
+  .twk-none { color:#94a3b8; } .twk-note { color:#64748b; font-size:11px; }
+  .twk-apply { height:30px; padding:0 12px; border:none; border-radius:8px; background:#7c3aed; color:#fff; font-size:12.5px; font-weight:800; cursor:pointer; } .twk-apply:hover { background:#6d28d9; }
+  .twk-add { height:28px; padding:0 10px; border:1px solid #c4b5fd; border-radius:8px; background:#fff; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; } .twk-add:hover { background:#f5f3ff; }
   .twa-ov { position:fixed; inset:0; z-index:10050; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
   .twa-box { width:min(760px, 100%); max-height:92vh; overflow:auto; background:#fff; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
   .twa-h { display:flex; align-items:center; gap:10px; padding:14px 18px; background:linear-gradient(135deg,#0ea5e9,#0369a1); color:#fff; border-radius:14px 14px 0 0; position:sticky; top:0; z-index:1; }
@@ -21297,6 +21304,7 @@ function startRealtime() {
     if (msg.event === 'postgres_changes' && msg.payload) {
       const tbl = msg.payload?.data?.table;
       if (tbl === 'ot_requests' && typeof ktOnRealtime === 'function') ktOnRealtime();
+      if (tbl === 'tw_stock') { if (document.getElementById('twd-overlay')?.classList.contains('open')) twdStockFill(); }
       if (tbl === 'tw_done' || tbl === 'tw_start') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); if (typeof twdOnRealtime === 'function') twdOnRealtime(); }
       else if (tbl) rtScheduleReload(tbl);
     }
@@ -21342,6 +21350,7 @@ function rtJoinChannel() {
           { event: '*', schema: 'public', table: 'laser_assign_copy' },
           { event: '*', schema: 'public', table: 'tw_done' },
           { event: '*', schema: 'public', table: 'tw_start' },
+          { event: '*', schema: 'public', table: 'tw_stock' },
           { event: '*', schema: 'public', table: 'ot_requests' },
         ],
       },
@@ -27958,7 +27967,7 @@ function twdOpen(key, evs, title) {
   const total = groups.reduce((a, x) => a + x.units.length, 0);
   const nOrders = new Set(evs.map(e => e.orderno)).size;
   const clients = [...new Set(groups.map(x => x.client))].join('・');
-  window._twdUnits = []; window._twdGroups = groups;
+  window._twdUnits = []; window._twdGroups = groups; window._twdRecs = {};
   ov.innerHTML = `<div class="twd-modal" role="dialog" aria-modal="true">
     <div class="twd-head">
       <div class="twd-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WD[d.getDay()]}</span></div>
@@ -27981,6 +27990,7 @@ function twdOpen(key, evs, title) {
         <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
         <div class="twd-meter" id="twm${gi}" data-gi="${gi}"></div>
+        <div class="twd-stock" id="twk${gi}"></div>
         <div class="twd-units">${x.units.map(u => { const i = window._twdUnits.push({ ...u, ot: x.ot, name: x.name, client: x.client, key }) - 1; return `
           <div class="twd-unit" data-i="${i}">
             <div class="twd-seal" onclick="twdOpenOrder(${i})" title="クリックで注文詳細を開く（注文No ${esc(u.orderno)}）"><small>シールNo</small><b>${esc(u.seal) || '—'}</b></div>
@@ -28589,7 +28599,9 @@ async function twdFillPhotos(ov) {
     pdgMount(b.id, () => rec, rec && pdgSetOts(rec).includes(ot) ? ot : '');
     // 製品マスタにあれば、品名の左に☆（お気に入り）
     const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid) : '';
+    (window._twdRecs = window._twdRecs || {})[b.id.replace('twg', '')] = rec || null;
   });
+  twdStockFill();
 }
 // 製品マスタの承認図・図面・構成パーツ・子図面があれば、カードにボタンを出す
 const _twdPdCache = new Map();   // OT番号 → 製品マスタ（なし＝null）
@@ -28866,6 +28878,86 @@ async function twaAsk(mode, units, preset = {}) {
     ov.addEventListener('input', e => { if (e.target.classList.contains('twa-q')) draw(); });
     document.body.appendChild(ov); draw();
   });
+}
+// ==================== 作り置き（タレパン：シール番号の台数より多く作った分を、次の同じ製品に当てはめる） ====================
+//   tw_stock（designid, userid, qty, qty_left, made_at, work_min）。当てはめると、作った人・作った日時で tw_done に入れる（stock_id 付き）
+const TW_STOCK_DEPTS = ['タレパン'];
+const twStockMine = () => !!currentUser && (TW_STOCK_DEPTS.includes(currentUser.department) || (typeof permIsAdmin === 'function' && permIsAdmin()));
+async function twdStockFill() {
+  const ov = document.getElementById('twd-overlay'); if (!ov || !ov.classList.contains('open')) return;
+  const recs = window._twdRecs || {}, gis = Object.keys(recs).filter(gi => recs[gi] && recs[gi].designid != null);
+  if (!gis.length) return;
+  const users = await twaUsers(), deptOf = id => (users.find(u => u.userid === id) || {}).department || '';
+  let lots = [], done = [];
+  try {
+    const ids = [...new Set(gis.map(gi => recs[gi].designid))].join(',');
+    lots = await pnFetchAll(`tw_stock?designid=in.(${ids})&qty_left=gt.0&dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&select=id,designid,userid,qty,qty_left,made_at,work_min,ot&order=made_at.asc`);
+    const keys = gis.flatMap(gi => ((window._twdGroups || [])[gi] || { units: [] }).units.map(u => u.ukey));
+    if (keys.length) done = await pnFetchAll(`tw_done?unit_key=in.(${twKeyList(keys.map(k => ({ ukey: k })))})&select=userid,unit_key`);
+  } catch (e) { console.warn('[作り置き] 読込失敗', e); return; }
+  const fmt = iso => { const d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate(); };
+  gis.forEach(gi => {
+    const box = document.getElementById('twk' + gi), x = (window._twdGroups || [])[gi]; if (!box || !x) return;
+    const rec = recs[gi], my = lots.filter(l => Number(l.designid) === Number(rec.designid));
+    const left = my.reduce((a, l) => a + l.qty_left, 0);
+    const tpDone = new Set(done.filter(r => TW_STOCK_DEPTS.includes(deptOf(r.userid))).map(r => r.unit_key));
+    const rest = x.units.filter(u => !tpDone.has(u.ukey)).length, n = Math.min(left, rest);
+    const can = twStockMine();
+    if (!left && !can) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="twk-bar${left ? ' has' : ''}">
+      <span class="twk-ic">📦</span>
+      <span class="twk-tx">${left ? `<b>${TW_STOCK_DEPTS[0]}の作り置き ${left}台</b><small>${my.map(l => `${fmt(l.made_at)} ${twaName(l.userid)} ${l.qty_left}台`).join('・')}</small>` : `<span class="twk-none">${TW_STOCK_DEPTS[0]}の作り置きはありません</span>`}</span>
+      ${left && can && n ? `<button type="button" class="twk-apply" onclick="twdStockApply(${gi}, this)">この注文に ${n}台 当てはめる</button>` : ''}
+      ${left && !n ? `<span class="twk-note">この注文は${TW_STOCK_DEPTS[0]}が済んでいます</span>` : ''}
+      ${can ? `<button type="button" class="twk-add" onclick="twdStockAdd(${gi}, this)">＋ 余分に作った台数を記録</button>` : ''}
+    </div>`;
+  });
+}
+// 余分に作った台数を記録（作業時間は、この製品で自分が直前に完了した台の1台あたりを使う）
+async function twdStockAdd(gi, btn) {
+  const rec = (window._twdRecs || {})[gi], x = (window._twdGroups || [])[gi]; if (!rec || !x) return;
+  const v = prompt(`${x.ot} ${x.name}\nシール番号の台数より余分に作った台数を入れてください（次に同じ製品の注文が来たら当てはめられます）`, '1');
+  if (v == null) return; const q = parseInt(String(v).normalize('NFKC'), 10);
+  if (!(q > 0 && q < 1000)) { alert('台数を数字で入れてください'); return; }
+  let wm = null;
+  try { const r = await pnFetchAll(`tw_done?userid=eq.${encodeURIComponent(currentUser.userid)}&unit_key=in.(${twKeyList(x.units)})&work_min=not.is.null&select=work_min&order=done_at.desc&limit=5`); if (r.length) wm = Math.round(r.reduce((a, y) => a + Number(y.work_min), 0) / r.length * 10) / 10; } catch (e) {}
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_stock`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ designid: rec.designid, ot: x.ot, product_name: x.name, dept: TW_STOCK_DEPTS[0], userid: currentUser.userid, qty: q, qty_left: q, work_min: wm }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (typeof puToast === 'function') puToast(`作り置き ${q}台を記録しました`, '#0369a1');
+  } catch (e) { alert('作り置きの記録に失敗しました：' + e.message); }
+  if (btn) btn.disabled = false;
+  twdStockFill();
+}
+// この注文に当てはめる：まだタレパンが済んでいない台に、古い作り置きから順に入れる
+async function twdStockApply(gi, btn) {
+  const rec = (window._twdRecs || {})[gi], x = (window._twdGroups || [])[gi]; if (!rec || !x) return;
+  const users = await twaUsers(), deptOf = id => (users.find(u => u.userid === id) || {}).department || '';
+  let lots, done;
+  try {
+    lots = await pnFetchAll(`tw_stock?designid=eq.${rec.designid}&qty_left=gt.0&dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&select=id,userid,qty_left,made_at,work_min&order=made_at.asc`);
+    done = await pnFetchAll(`tw_done?unit_key=in.(${twKeyList(x.units)})&select=userid,unit_key`);
+  } catch (e) { alert('読み込みに失敗しました：' + e.message); return; }
+  const tpDone = new Set(done.filter(r => TW_STOCK_DEPTS.includes(deptOf(r.userid))).map(r => r.unit_key));
+  const units = (window._twdUnits || []).filter(u => u.ot === x.ot && x.units.some(v => v.ukey === u.ukey) && !tpDone.has(u.ukey));
+  const n = Math.min(units.length, lots.reduce((a, l) => a + l.qty_left, 0)); if (!n) return;
+  if (!confirm(`${x.ot} ${x.name}\n作り置きから ${n}台を当てはめて、${TW_STOCK_DEPTS[0]}の製作完了にします。\n（実績は作り置きを作った人・作った日時になります）`)) return;
+  if (btn) btn.disabled = true;
+  const body = [], use = new Map(); let k = 0;
+  for (const l of lots) { while (l.qty_left - (use.get(l.id) || 0) > 0 && k < n) { const u = units[k++];
+    body.push({ userid: l.userid, unit_key: u.ukey, ot: u.ot || null, ship_date: u.key || null, product_name: u.name || null, seal: u.seal || null, client: u.client || null, done_at: l.made_at, work_min: l.work_min, stock_id: l.id });
+    use.set(l.id, (use.get(l.id) || 0) + 1); } if (k >= n) break; }
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_done?on_conflict=userid,unit_key`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    for (const [id, c] of use) { const l = lots.find(y => y.id === id);
+      await fetch(`${SUPABASE_URL}/rest/v1/tw_stock?id=eq.${id}`, { method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' }, body: JSON.stringify({ qty_left: l.qty_left - c }) }); }
+    if (typeof puToast === 'function') puToast(`作り置きから ${body.length}台を当てはめました`, '#16a34a');
+  } catch (e) { alert('当てはめに失敗しました：' + e.message); }
+  if (btn) btn.disabled = false;
+  await twDoneLoad(); twdSyncButtons(); twdFillMeters(); twdStockFill();
 }
 // 製作開始・再開（1台）
 async function twdStart(i, btn) {
