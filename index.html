@@ -695,6 +695,16 @@
     align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; box-shadow:0 1px 3px rgba(0,0,0,.15); }
   .pu-fav-star:hover { background:#fff; transform:scale(1.08); }
   .pu-fav-star.on { color:#f59e0b; }
+  .pd-fav-star { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; font-size:18px; line-height:1; color:#cbd5e1; cursor:pointer; transition:transform .12s, color .12s; user-select:none; }
+  .pd-fav-star:hover { color:#fbbf24; transform:scale(1.15); background:#fffbeb; }
+  .pd-fav-star.on { color:#f59e0b; text-shadow:0 1px 2px rgba(217,119,6,.35); }
+  .pd-fav-td { width:34px; text-align:center; padding-left:6px !important; padding-right:0 !important; }
+  .pd-favonly { flex-shrink:0; height:36px; padding:0 14px; border:1.5px solid #fbbf24; border-radius:8px; background:#fff; color:#b45309; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .pd-favonly:hover { background:#fffbeb; } .pd-favonly.on { background:#f59e0b; border-color:#f59e0b; color:#fff; }
+  .twd-fav { align-self:center; margin-left:auto; }
+  .pd-fav-pill { height:30px; padding:0 12px; border:1.5px solid #fbbf24; border-radius:999px; background:#fff; color:#b45309; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; transition:transform .12s; }
+  .pd-fav-pill:hover { background:#fffbeb; transform:scale(1.04); }
+  .pd-fav-pill.on { background:#f59e0b; border-color:#f59e0b; color:#fff; box-shadow:0 2px 6px rgba(217,119,6,.3); }
   .pu-favonly-btn.on { background:#f59e0b; color:#fff; border-color:#f59e0b; }
   .pu-card-body { padding:8px 10px 4px; flex:1; }
   .pu-card-name { font-size:13px; font-weight:700; color:#1e293b; line-height:1.35;
@@ -5784,6 +5794,7 @@
     </div>
     <div class="pd-toolbar">
       <input class="pd-search" id="pd-search" type="text" placeholder="OT番号・品名・図番・販売先・客先名で検索..." oninput="filterProductdate()">
+      <button type="button" id="pd-favonly-btn" class="pd-favonly" onclick="pdToggleFavOnly()" title="自分がお気に入りにした製品だけを表示">★ お気に入りのみ<span id="pd-fav-n"></span></button>
     </div>
     <div class="pd-toolbar" style="flex-wrap:wrap;gap:4px;padding-top:0;">
       <span class="pd-fmode" id="pd-fmode"><button type="button" data-mode="client" onclick="setPdFilterMode('client')">販売先</button><button type="button" data-mode="maker" onclick="setPdFilterMode('maker')">客先名</button></span>
@@ -5793,6 +5804,7 @@
       <table class="pd-table">
         <thead>
           <tr>
+            <th style="width:34px;"></th>
             <th>品目区分</th>
             <th>販売先</th>
             <th>品名</th>
@@ -27939,6 +27951,7 @@ function twdOpen(key, evs, title) {
         <div class="twd-card-main">
         <div class="twd-card-h">
           <div class="twd-pn"><span class="twd-ot">${esc(x.ot)}</span><b>${esc(x.name)}</b>${x.dno ? `<small>客先図番 ${esc(x.dno)}</small>` : ''}</div>
+          <span class="twd-fav" id="twf${gi}"></span>
           <div class="twd-cnt"><b>${x.units.length}</b>台</div>
           <button type="button" class="twd-card-all st" data-gi="${gi}" onclick="twdStartGroup(${gi}, this)">まとめて開始</button>
           <button type="button" class="twd-card-all ps" data-gi="${gi}" onclick="twdPauseGroup(${gi}, this)">まとめて中断</button>
@@ -28538,10 +28551,13 @@ async function twdFillPhotos(ov) {
       pds = orq ? await pnFetchAll(`productdate?select=designid,ot_number,customer_drawing_no,product_name,photos&or=(${orq})`) : [];
     } catch (e) { console.warn('[明細] 製品写真の取得に失敗', e); pds = []; }
   }
+  await pdFavLoad();
   boxes.forEach(b => {
     const ot = b.dataset.ot, dno = b.dataset.dno;
     const rec = (dno && pds.find(p => p.customer_drawing_no === dno && otsOf(p).some(o => o === ot || o === baseOf(ot)))) || pds.find(p => otsOf(p).includes(ot)) || (dno && pds.find(p => p.customer_drawing_no === dno)) || pds.find(p => otsOf(p).includes(baseOf(ot))) || null;
     pdgMount(b.id, () => rec, rec && pdgSetOts(rec).includes(ot) ? ot : '');
+    // 製品マスタにあれば、品名の左に☆（お気に入り）
+    const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid) : '';
   });
 }
 // 製品マスタの承認図・図面・構成パーツ・子図面があれば、カードにボタンを出す
@@ -30800,19 +30816,19 @@ let pdImportRows = [];
 
 async function loadProductdate() {
   document.getElementById('pd-tbody').innerHTML =
-    '<tr><td colspan="9"><div class="loading-state"><span class="spin"></span>読込中...</div></td></tr>';
+    '<tr><td colspan="10"><div class="loading-state"><span class="spin"></span>読込中...</div></td></tr>';
   document.getElementById('pd-count').textContent = '読込中...';
   try {
-    allProductdate = await fetchAllRows(
+    [allProductdate] = await Promise.all([fetchAllRows(
       `${SUPABASE_URL}/rest/v1/productdate?select=*&order=designid.desc`
-    );
+    ), pdFavLoad()]);
     document.getElementById('pd-count').textContent = allProductdate.length + '件';
     pdCurrentPage = 1;
     pdRenderMakerButtons();
     filterProductdate(); // 更新後も客先名フィルター／検索を維持する
   } catch(e) {
     document.getElementById('pd-tbody').innerHTML =
-      `<tr><td colspan="9"><div class="empty-state"><p>エラー: ${e.message}</p></div></td></tr>`;
+      `<tr><td colspan="10"><div class="empty-state"><p>エラー: ${e.message}</p></div></td></tr>`;
     document.getElementById('pd-count').textContent = 'エラー';
   }
 }
@@ -30862,11 +30878,48 @@ function setPdClientFilter(client) {
   filterProductdate();
 }
 
+// ==================== 製品のお気に入り（ユーザーごと：product_favorites（userid, designid）） ====================
+//   製品登録/変更の一覧の☆と「お気に入りのみ」、週間予定の明細カードの☆で登録・解除
+const PDFAV = { set: new Set(), user: '', only: (() => { try { return localStorage.getItem('pdFavOnly') === '1'; } catch (e) { return false; } })() };
+async function pdFavLoad(force) {
+  const uid = currentUser && currentUser.userid; if (!uid) return;
+  if (PDFAV.user === uid && !force) return;
+  try { const rows = await pnFetchAll(`product_favorites?userid=eq.${encodeURIComponent(uid)}&select=designid`); PDFAV.set = new Set(rows.map(r => Number(r.designid))); PDFAV.user = uid; }
+  catch (e) { console.warn('[お気に入り] 読込失敗', e); }
+  pdFavCount();
+}
+function pdFavCount() {
+  const n = document.getElementById('pd-fav-n'); if (n) n.textContent = PDFAV.set.size ? `（${PDFAV.set.size}）` : '';
+  document.getElementById('pd-favonly-btn')?.classList.toggle('on', PDFAV.only);
+}
+const pdFavStar = id => id == null ? '' : `<span class="pd-fav-star${PDFAV.set.has(Number(id)) ? ' on' : ''}" data-fav="${id}" onclick="event.stopPropagation();pdToggleFav(${id})" title="${PDFAV.set.has(Number(id)) ? 'お気に入りから外す' : 'お気に入りに登録'}">${PDFAV.set.has(Number(id)) ? '★' : '☆'}</span>`;
+// 週間予定の明細用：文字つきのボタン
+const pdFavPill = id => `<button type="button" class="pd-fav-pill${PDFAV.set.has(Number(id)) ? ' on' : ''}" data-fav="${id}" data-pill="1" onclick="event.stopPropagation();pdToggleFav(${id})" title="自分のお気に入り製品に登録・解除">${PDFAV.set.has(Number(id)) ? '★ お気に入り' : '☆ お気に入り'}</button>`;
+async function pdToggleFav(id) {
+  const uid = currentUser && currentUser.userid; if (!uid || id == null) return;
+  id = Number(id); const on = !PDFAV.set.has(id);
+  const paint = v => document.querySelectorAll(`[data-fav="${id}"]`).forEach(el => { el.classList.toggle('on', v); el.textContent = el.dataset.pill ? (v ? '★ お気に入り' : '☆ お気に入り') : (v ? '★' : '☆'); if (!el.dataset.pill) el.title = v ? 'お気に入りから外す' : 'お気に入りに登録'; });
+  paint(on);   // 先に見た目を変え、失敗したら戻す
+  try {
+    const r = on
+      ? await fetch(`${SUPABASE_URL}/rest/v1/product_favorites`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ userid: uid, designid: id }) })
+      : await fetch(`${SUPABASE_URL}/rest/v1/product_favorites?userid=eq.${encodeURIComponent(uid)}&designid=eq.${id}`, { method: 'DELETE', headers: sbHeaders() });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (on) PDFAV.set.add(id); else PDFAV.set.delete(id);
+  } catch (e) { paint(!on); alert('お気に入りの更新に失敗しました：' + e.message); return; }
+  pdFavCount();
+  if (PDFAV.only && !on && document.getElementById('pd-tbody')) filterProductdate();
+}
+function pdToggleFavOnly() {
+  PDFAV.only = !PDFAV.only; try { localStorage.setItem('pdFavOnly', PDFAV.only ? '1' : ''); } catch (e) {}
+  pdFavCount(); filterProductdate();
+}
 function filterProductdate() {
   const q = document.getElementById('pd-search').value.trim().toLowerCase();
   // 全角英数を半角化し小文字化して比較（表記揺れを吸収）
   const normClient = s => (s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toLowerCase();
   filteredProductdate = allProductdate.filter(r => {
+    if (PDFAV.only && !PDFAV.set.has(Number(r.designid))) return false;   // お気に入りのみ
     if (pdClientFilterValue && pdFilterKey(r) !== pdClientFilterValue) return false;   // 販売先／客先名で絞り込み
     if (!q) return true;
     return (r.ot_number||'').toLowerCase().includes(q) ||
@@ -30879,7 +30932,7 @@ function filterProductdate() {
   // 件数表示（フィルター時は絞り込み件数を強調）
   const countEl = document.getElementById('pd-count');
   if (countEl) {
-    if (pdClientFilterValue || q) {
+    if (pdClientFilterValue || q || PDFAV.only) {
       countEl.textContent = `${filteredProductdate.length}件 / 全${allProductdate.length}件`;
       countEl.style.color = '#1d4ed8';
       countEl.style.fontWeight = '600';
@@ -30907,13 +30960,14 @@ function renderProductdateTable() {
 
   if (!slice.length) {
     document.getElementById('pd-tbody').innerHTML =
-      '<tr><td colspan="9"><div class="empty-state"><p>データがありません</p></div></td></tr>';
+      `<tr><td colspan="10"><div class="empty-state"><p>${PDFAV.only ? 'お気に入りの製品はまだありません。☆を押すと登録できます' : 'データがありません'}</p></div></td></tr>`;
     document.getElementById('pd-pagination').style.display = 'none';
     return;
   }
 
   document.getElementById('pd-tbody').innerHTML = slice.map(r => `
     <tr onclick="openPdDetail(${r.designid})" title="クリックして詳細を表示" style="cursor:pointer;">
+      <td class="pd-fav-td">${pdFavStar(r.designid)}</td>
       <td>${categoryBadgeHtml(r.product_category)}${secondCategoryBadgeHtml(r.second_category, r.part_number, r.part_number_url, ppAutoNone(r.product_name, r.parts))}</td>
       <td><div style="display:flex;align-items:center;gap:6px;"><span class="row-logo-box">${clientLogoHtml(r.client, 'row-logo')}</span><div>${r.client||'-'}${r.maker && r.maker !== r.client ? `<div style="font-size:10.5px;color:#6b7280;margin-top:1px;">→ ${r.maker}</div>` : ''}</div></div></td>
       <td>${r.product_name||'-'}</td>
