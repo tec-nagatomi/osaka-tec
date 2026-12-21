@@ -718,6 +718,8 @@
   .twa-ft { display:flex; align-items:center; gap:8px; padding:12px 18px; position:sticky; bottom:0; background:#fff; border-top:1px solid #e2e8f0; }
   .twa-ft span { flex:1; font-size:12px; color:#475569; }
   .twa-cancel { height:38px; padding:0 16px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-weight:700; cursor:pointer; }
+  .twa-step { margin-left:8px; font-size:11px; font-weight:700; background:rgba(255,255,255,.25); padding:1px 8px; border-radius:999px; vertical-align:middle; }
+  .twa-ok.nx { background:#0284c7; }
   .twa-ok { height:38px; padding:0 22px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-size:14px; font-weight:800; cursor:pointer; }
   .tws-co { font-weight:600; color:#475569; margin-left:2px; font-size:11px; }
   .twh-co { font-size:10.5px; color:#64748b; } .twh-tk span { display:inline-block; margin:2px 4px 0 0; padding:0 6px; border-radius:6px; background:#e0f2fe; color:#0369a1; font-size:10.5px; font-weight:700; }
@@ -28768,13 +28770,13 @@ function twdSyncButtons() {
     const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
     const rest = x.units.filter(u => !TWDONE.set.has(u.ukey)), idle = rest.filter(u => { const c = TWSTART.map.get(u.ukey); return !c || c.paused_at; });
     b.style.display = idle.length ? '' : 'none';
-    b.innerHTML = TW_IC.play + `${idle.length === x.units.length ? '全' : ''}${idle.length}台を${idle.some(u => TWSTART.map.has(u.ukey)) && idle.every(u => TWSTART.map.has(u.ukey)) ? '再開' : '開始'}`;
+    b.innerHTML = TW_IC.play + (idle.some(u => TWSTART.map.has(u.ukey)) && idle.every(u => TWSTART.map.has(u.ukey)) ? 'まとめて再開' : 'まとめて開始');
     b.title = 'まだ始めていない台（中断中の台）をまとめて開始します';
   });
   ov.querySelectorAll('.twd-card-all.ps').forEach(b => {
     const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
     const nr = x.units.filter(u => { const c = TWSTART.map.get(u.ukey); return c && !c.paused_at && !TWDONE.set.has(u.ukey); }).length;
-    b.style.display = nr ? '' : 'none'; b.innerHTML = TW_IC.pause + `${nr}台を中断`; b.title = '仕掛中の台をまとめて中断します';
+    b.style.display = nr ? '' : 'none'; b.innerHTML = TW_IC.pause + 'まとめて中断'; b.title = '仕掛中の台をまとめて中断します';
   });
   ov.querySelectorAll('.twd-card-all:not(.st):not(.ps)').forEach(b => {
     const x = (window._twdGroups || [])[+b.dataset.gi]; if (!x) return;
@@ -28782,7 +28784,7 @@ function twdSyncButtons() {
     b.style.display = anyRun || x.units.every(u => TWDONE.set.has(u.ukey)) ? '' : 'none';
     const n = x.units.filter(u => TWDONE.set.has(u.ukey)).length, all = n === x.units.length;
     const nr = x.units.filter(u => { const c = TWSTART.map.get(u.ukey); return c && !c.paused_at && !TWDONE.set.has(u.ukey); }).length;
-    b.classList.toggle('on', all); b.innerHTML = all ? 'すべて完了 ✓' : TW_IC.done + `${nr}台を完了`;
+    b.classList.toggle('on', all); b.innerHTML = all ? 'すべて完了 ✓' : TW_IC.done + 'まとめて完了';
     b.title = all ? 'もう一度押すと、このOTの完了をすべて取り消します' : '仕掛中の台をまとめて完了します';
     b.title = all ? 'もう一度押すと、このOTの完了をすべて取り消します' : '';
   });
@@ -28819,6 +28821,7 @@ async function twaAsk(mode, units, preset = {}) {
   let sel = new Set((preset.members || []).filter(x => x !== me));
   const tasks = {}; TW_TASKS.forEach(t => tasks[t] = new Set((preset.tasks && preset.tasks[t]) || []));
   const mine = users.filter(u => TW_TEAM_DEPTS.includes(u.department) && u.userid !== me);
+  let step = 1;   // 完了：1＝共同作業者 → 2＝段取り・コーキング・ワイパー取付・パンタ取付
   return new Promise(resolve => {
     const ov = document.createElement('div'); ov.className = 'twa-ov';
     const close = v => { ov.remove(); resolve(v); };
@@ -28830,15 +28833,17 @@ async function twaAsk(mode, units, preset = {}) {
       const byF = {}; mine.forEach(u => { (byF[u.factory || ''] = byF[u.factory || ''] || []).push(u); });
       const team = [me, ...sel];
       ov.innerHTML = `<div class="twa-box">
-        <div class="twa-h"><b>${mode === 'start' ? '製作開始' : '製作完了'}</b><span>${esc(units[0].ot || '')} ${esc(units[0].name || '')}${units.length > 1 ? `（${units.length}台）` : `　シールNo ${esc(units[0].seal || '')}`}</span><button type="button" class="twa-x" data-act="cancel">×</button></div>
-        <div class="twa-sec"><div class="twa-lb">一緒に作業した人（共同作業者）<small>いなければ選ばずにそのまま</small></div>
+        <div class="twa-h"><b>${mode === 'start' ? '製作開始' : '製作完了'}${mode === 'done' ? `<small class="twa-step">${step}/2</small>` : ''}</b><span>${esc(units[0].ot || '')} ${esc(units[0].name || '')}${units.length > 1 ? `（${units.length}台）` : `　シールNo ${esc(units[0].seal || '')}`}</span><button type="button" class="twa-x" data-act="cancel">×</button></div>
+        ${step === 1 ? `<div class="twa-sec"><div class="twa-lb">一緒に作業した人（共同作業者）<small>いなければ選ばずに「次へ」</small></div>
           ${last.filter(id => id !== me && users.some(u => u.userid === id)).length ? `<div class="twa-row"><span class="twa-sub">最近</span>${last.filter(id => id !== me && users.some(u => u.userid === id)).slice(0, 8).map(id => chip(id, sel.has(id), 'm')).join('')}</div>` : ''}
           ${Object.keys(byF).sort().map(f => `<div class="twa-row"><span class="twa-sub">${esc(f || '組立')}</span>${byF[f].map(u => chip(u.userid, sel.has(u.userid), 'm')).join('')}</div>`).join('')}
           <div class="twa-row"><span class="twa-sub">ほかの部署</span><input class="twa-q" placeholder="名前で探す" value="${esc(q)}">${others.slice(0, 12).map(u => chip(u.userid, sel.has(u.userid), 'm')).join('')}${[...sel].filter(id => !mine.some(u => u.userid === id) && !others.some(u => u.userid === id)).map(id => chip(id, true, 'm')).join('')}</div>
-        </div>
-        ${mode === 'done' ? `<div class="twa-sec"><div class="twa-lb">作業した人<small>した人を押して選ぶ（複数可・しなかった作業は空のまま）</small></div>
+        </div>` : ''}
+        ${mode === 'done' && step === 2 ? `<div class="twa-sec"><div class="twa-lb">作業した人<small>した人を押して選ぶ（複数可・しなかった作業は空のまま）</small></div>
           ${TW_TASKS.map(t => `<div class="twa-row"><span class="twa-task">${t}</span>${team.map(id => chip(id, tasks[t].has(id), 't:' + t)).join('')}</div>`).join('')}</div>` : ''}
-        <div class="twa-ft"><span>${team.length > 1 ? `${team.length}人で作業：${team.map(twaName).map(esc).join('・')}` : '1人で作業'}</span><button type="button" class="twa-cancel" data-act="cancel">やめる</button><button type="button" class="twa-ok" data-act="ok">${mode === 'start' ? '▶ 開始する' : '✓ 完了する'}</button></div>
+        <div class="twa-ft"><span>${team.length > 1 ? `${team.length}人で作業：${team.map(twaName).map(esc).join('・')}` : '1人で作業'}</span>
+          ${step === 2 ? '<button type="button" class="twa-cancel" data-act="back">‹ 戻る</button>' : '<button type="button" class="twa-cancel" data-act="cancel">やめる</button>'}
+          ${mode === 'done' && step === 1 ? '<button type="button" class="twa-ok nx" data-act="next">次へ ›</button>' : `<button type="button" class="twa-ok" data-act="ok">${mode === 'start' ? '▶ 開始する' : '✓ 完了する'}</button>`}</div>
       </div>`;
       const qi = ov.querySelector('.twa-q'); if (qi && q) { qi.focus(); qi.setSelectionRange(q.length, q.length); }
     };
@@ -28846,6 +28851,8 @@ async function twaAsk(mode, units, preset = {}) {
       const b = e.target.closest('[data-act]'); if (!b) { if (e.target === ov) close(null); return; }
       const act = b.dataset.act, u = b.dataset.u;
       if (act === 'cancel') return close(null);
+      if (act === 'next') { step = 2; return draw(); }
+      if (act === 'back') { step = 1; return draw(); }
       if (act === 'ok') {
         const members = [...sel];
         try { localStorage.setItem('twaLast', JSON.stringify([...new Set([...members, ...last])].slice(0, 12))); } catch (e) {}
@@ -28862,11 +28869,8 @@ async function twaAsk(mode, units, preset = {}) {
 // 製作開始・再開（1台）
 async function twdStart(i, btn) {
   const u = (window._twdUnits || [])[i]; if (!u) return;
-  let extra = {};
-  const c = TWSTART.map.get(u.ukey);
-  if (twTeamOn() && !c) { const r = await twaAsk('start', [u]); if (!r) return; extra = { members: r.members }; }
   if (btn) btn.disabled = true;
-  const ok = await twStartSave([u], 'start', extra);
+  const ok = await twStartSave([u], 'start');
   if (btn) btn.disabled = false;
   if (ok) { twdSyncButtons(); twdFillMeters(); }
 }
@@ -28891,10 +28895,8 @@ async function twdStartGroup(gi, btn) {
   await Promise.all([twDoneLoad(), twStartLoad()]);
   const units = twdGroupUnits(x).filter(u => { const c = TWSTART.map.get(u.ukey); return !c || c.paused_at; });
   if (!units.length) return;
-  let extra = {};
-  if (twTeamOn() && units.some(u => !TWSTART.map.has(u.ukey))) { const r = await twaAsk('start', units); if (!r) return; extra = { members: r.members }; }
   if (btn) btn.disabled = true;
-  const ok = await twStartSave(units, 'start', extra);
+  const ok = await twStartSave(units, 'start');
   if (btn) btn.disabled = false;
   if (ok) { twdSyncButtons(); twdFillMeters(); }
 }
