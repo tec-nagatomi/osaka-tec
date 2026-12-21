@@ -26668,7 +26668,13 @@ function msSplitItems(text) {
   for (let i = 0; i <= marked.length; i++) {
     const sep = i === marked.length || marked[i] === '\u0001';
     if (!sep && st < 0) st = i;
-    if (sep && st >= 0) { const t = text.slice(st, i); if (t.trim()) out.push({ a: st, b: i, t: t.trim() }); st = -1; }
+    if (sep && st >= 0) {
+      const t = text.slice(st, i).trim();
+      // 「3SET」「5台」など数量だけの断片は、前の品目の続き（例 5R-5(W) 3SET）
+      if (t && out.length && /^[\d０-９]+(\.\d+)?\s*(台|SET|ＳＥＴ|ｾｯﾄ|セット|本|枚|個|組|一連)(\(.*\)|（.*）)?$/i.test(t)) { const p = out[out.length - 1]; p.b = i; p.t = text.slice(p.a, i).trim(); }
+      else if (t) out.push({ a: st, b: i, t });
+      st = -1;
+    }
   }
   return out;
 }
