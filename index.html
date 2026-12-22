@@ -770,6 +770,7 @@
   #page-top .ms-it.wip, #page-top .ts-chip.wip { position:relative; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px) !important; box-shadow:0 0 0 2px #f59e0b !important; animation:twWipPulse 1.6s ease-in-out infinite; }
   #page-top .ts-chip.done { opacity:.55; background:#f1f5f9 !important; color:#64748b !important; text-decoration:line-through; text-decoration-color:#94a3b8; }
   #page-top .ts-chip.done::before { content:'✓'; color:#16a34a; font-weight:900; margin-right:3px; text-decoration:none; display:inline-block; }
+  #page-top .ms-it.wip.todo::after { content:'未着手有' !important; }
   #page-top .ms-it.wip::after, #page-top .ts-chip.wip::after { content:'仕掛中'; position:absolute; right:-2px; top:-13px; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; pointer-events:none; z-index:2; }
   #page-top .ts-chip.due.wip::after { content:'仕掛中'; margin:0; vertical-align:0; }
   .tpw-grp.wip { border-color:#f59e0b !important; } .tpw-grp.wip .tpw-day { background:repeating-linear-gradient(135deg,#fde68a 0 8px,#fef3c7 8px 16px) !important; color:#92400e; }
@@ -27145,8 +27146,9 @@ function msMarkDone() {
   box.querySelectorAll('.ms-it[data-i]').forEach(el => {
     const it = MS.items[+el.dataset.i]; if (!it) return;
     const n = it.keys.filter(k => set.has(k)).length, w = it.keys.filter(k => !set.has(k) && W.has(k)).length;
-    el.classList.toggle('done', n > 0 && !w); el.classList.toggle('other', other && n > 0 && !w); el.classList.toggle('wip', w > 0);
-    if (n || w) el.title = `${it.t}：${w ? `仕掛中 ${w}台　` : ''}${n ? `製作完了 ${n}/${it.keys.length}台` : ''}`;
+    const rest = !other && n && !w ? twMyRest(it.evs, set) : 0;
+    el.classList.toggle('done', n > 0 && !w && !rest); el.classList.toggle('other', other && n > 0 && !w); el.classList.toggle('wip', w > 0 || rest > 0); el.classList.toggle('todo', rest > 0);
+    if (n || w) el.title = `${it.t}：${rest ? `My製品の未着手 ${rest}台　` : ''}${w ? `仕掛中 ${w}台　` : ''}${n ? `製作完了 ${n}/${it.keys.length}台` : ''}`;
   });
 }
 
@@ -29766,16 +29768,18 @@ function twMarkChips() {
 }
 (() => { let t = null; const go = () => { const pt = document.getElementById('page-top'); if (!pt) return setTimeout(go, 500);
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(twMarkChips, 250); }).observe(pt, { childList: true, subtree: true }); }; go(); })();
+// 自分の画面だけ：完了した台がある品目に、My製品に登録したOTの未完了の台が残っているか（→「未着手有」）
+function twMyRest(evs, set) { return evs.filter(ev => twMyHit(ev) && !set.has(twUnitKey(ev))).length; }
 async function twDoneDraw() {
   if (typeof msMarkDone === 'function') msMarkDone();   // 月間予定のグレーアウトも合わせる
   const st = document.getElementById('topweek-stage');
   if (!st || !TWHIT.items.length) {   // 週間予定PDFが無いときも、巻取り・パーツのみ・月間予定の印は合わせる
-    try { await Promise.all([twDoneLoad(), twStartLoad()]); } catch (e) {}
+    try { await Promise.all([twDoneLoad(), twStartLoad(), twMyOtSet().catch(() => {})]); } catch (e) {}
     twMarkChips(); if (typeof msMarkDone === 'function') msMarkDone();
     return;
   }
   const seq = ++_twDoneSeq;
-  await Promise.all([twDoneLoad(), twStartLoad()]);
+  await Promise.all([twDoneLoad(), twStartLoad(), twMyOtSet().catch(() => {})]);
   twMarkChips(); if (typeof msMarkDone === 'function') msMarkDone();
   twMyDraw();
   let layer = document.getElementById('tw-done-layer');
@@ -29809,7 +29813,9 @@ async function twDoneDraw() {
       // 仕掛中（製作開始を押して、まだ完了していない台）：オレンジのしま模様
       const w = keys.filter(k2 => !DSET.has(k2) && WSET.has(k2)).length;
       if (w) html += `<div class="tw-wip-mark" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：仕掛中 ${w}/${keys.length}台${n ? `（完了 ${n}台）` : ''}"><i>仕掛中</i></div>`;
-      if (!n || w) continue;   // 完了した台があっても、同じ品目のほかの台が作業中なら「仕掛中」だけを出す
+      const rest = !other && n && !w ? twMyRest(evs, DSET) : 0;
+      if (rest) html += `<div class="tw-wip-mark" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：My製品の未着手 ${rest}台（完了 ${n}台）"><i>未着手有</i></div>`;
+      if (!n || w || rest) continue;   // 完了した台があっても、同じ品目のほかの台が作業中なら「仕掛中」だけを出す
       const all = n === keys.length;
       if (other) {
         const ppl = [...new Set(keys.flatMap(k2 => [...(TWVIEW.who.get(k2) || [])]))].map(nm);
@@ -31811,7 +31817,7 @@ async function pdToggleFav(id, ot = '', exact = false) {
       PDFAV.set.add(pdFavKey(id, ''));
     }
   } catch (e) { alert('My製品の更新に失敗しました：' + e.message); return; }
-  pdFavIdsSync(); pdFavPaint(); pdFavCount(); if (TWMY.on) twMyDraw();
+  pdFavIdsSync(); pdFavPaint(); pdFavCount(); twDoneDraw().catch(() => {});
   if (PDFAV.only && document.getElementById('pd-tbody')) filterProductdate();
 }
 function pdToggleFavOnly() {
