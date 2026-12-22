@@ -1142,6 +1142,10 @@
   .twd-body { overflow:auto; padding:14px 18px 18px; display:flex; flex-direction:column; gap:12px; }
   .twd-card { background:#fff; border-radius:12px; border:1px solid #e2e8f0; border-left:5px solid var(--c); padding:12px 14px; }
   .twd-card-h { display:flex; align-items:flex-start; gap:12px; }
+  /* 自分の製作がすべて完了したカード：グレーアウト（資料やボタンはそのまま押せる。さわると元の色で見える） */
+  .twd-card.alldone { background:#d5d9df; border-color:#9ca3af; border-left-color:#6b7280; }
+  .twd-card.alldone > * { filter:grayscale(1); opacity:.6; transition:filter .15s, opacity .15s; }
+  .twd-card.alldone:hover > *, .twd-card.alldone:focus-within > * { filter:none; opacity:1; }
   .twd-card.twd-has-ph { display:flex; gap:14px; align-items:flex-start; }
   .twd-meter { margin:8px 0 10px; }
   .twm-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px; }
@@ -27141,7 +27145,7 @@ function msMarkDone() {
   box.querySelectorAll('.ms-it[data-i]').forEach(el => {
     const it = MS.items[+el.dataset.i]; if (!it) return;
     const n = it.keys.filter(k => set.has(k)).length, w = it.keys.filter(k => !set.has(k) && W.has(k)).length;
-    el.classList.toggle('done', n > 0); el.classList.toggle('other', other && n > 0); el.classList.toggle('wip', w > 0);
+    el.classList.toggle('done', n > 0 && !w); el.classList.toggle('other', other && n > 0 && !w); el.classList.toggle('wip', w > 0);
     if (n || w) el.title = `${it.t}：${w ? `仕掛中 ${w}台　` : ''}${n ? `製作完了 ${n}/${it.keys.length}台` : ''}`;
   });
 }
@@ -27309,6 +27313,7 @@ function dpDraw() {
     if (wipK.length && done.length < keys.length) {
       const wp = [...new Set(wipK.flatMap(k => dpWipBy(k).map(x => dpName(x.userid))))];
       html += `<div class="dp-mk wip" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${dpEsc(`${r.t}\n仕掛中 ${wipK.length}/${keys.length}台（${wp.join('・')}）`)}" onclick="dpOpenItem(${i})"><span>仕掛中</span></div>`;
+      return;   // 完了した台があっても、作業中の台があれば「仕掛中」だけを出す
     }
     if (!done.length) return;
     const ppl = [...new Set(done.flatMap(k => dpDoneBy(k).map(x => dpName(x.userid))))];
@@ -29081,6 +29086,8 @@ function twdSyncButtons() {
     b.title = on ? 'もう一度押すと取り消します' : '';
     b.closest('.twd-unit')?.classList.toggle('done', !!on);
   });
+  // このOTの台がすべて製作完了なら、カード全体をグレーアウト
+  ov.querySelectorAll('.twd-card').forEach((el, gi) => { const x = (window._twdGroups || [])[gi]; el.classList.toggle('alldone', !!x && x.units.length > 0 && x.units.every(u => TWDONE.set.has(u.ukey))); });
   // 1台ごと：未着手＝製作開始だけ／仕掛中＝中断・製作完了／中断中＝再開／完了＝完了✓（押すと取消）
   ov.querySelectorAll('.twd-unit').forEach(el => {
     const u = (window._twdUnits || [])[+el.dataset.i]; if (!u) return;
@@ -29533,7 +29540,7 @@ async function twdStart(i, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave([u], 'start');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
+  if (ok) { twdSyncButtons(); twDoneDraw(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // 中断（1台）：それまでの時間を残して止める
 async function twdPause(i, btn) {
@@ -29541,13 +29548,13 @@ async function twdPause(i, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave([u], 'pause');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
+  if (ok) { twdSyncButtons(); twDoneDraw(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // 仕掛中・中断中の札を押したとき：製作開始を取り消す（作業時間も消える）
 async function twdStartCancel(i) {
   const u = (window._twdUnits || [])[i]; if (!u || !TWSTART.map.has(u.ukey)) return;
   if (!confirm(`シールNo ${u.seal || ''} の製作開始を取り消しますか？（それまでの作業時間も消えます）`)) return;
-  if (await twStartSave([u], 'cancel')) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
+  if (await twStartSave([u], 'cancel')) { twdSyncButtons(); twDoneDraw(); twdFillMeters(); tpMyWorkRender(true); }
 }
 const twdGroupUnits = x => (window._twdUnits || []).filter(u => u.ot === x.ot && x.units.some(v => v.ukey === u.ukey) && !TWDONE.set.has(u.ukey));
 // まとめて開始・再開（まだ動いていない台すべて）
@@ -29559,7 +29566,7 @@ async function twdStartGroup(gi, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave(units, 'start');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
+  if (ok) { twdSyncButtons(); twDoneDraw(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // まとめて中断（動いている台すべて）
 async function twdPauseGroup(gi, btn) {
@@ -29569,7 +29576,7 @@ async function twdPauseGroup(gi, btn) {
   if (btn) btn.disabled = true;
   const ok = await twStartSave(units, 'pause');
   if (btn) btn.disabled = false;
-  if (ok) { twdSyncButtons(); twdFillMeters(); tpMyWorkRender(true); }
+  if (ok) { twdSyncButtons(); twDoneDraw(); twdFillMeters(); tpMyWorkRender(true); }
 }
 // カードごとの「まとめて完了」（そのOT番号の全台）。全部完了済みなら取り消し
 async function twdDoneGroup(gi, btn) {
@@ -29802,7 +29809,7 @@ async function twDoneDraw() {
       // 仕掛中（製作開始を押して、まだ完了していない台）：オレンジのしま模様
       const w = keys.filter(k2 => !DSET.has(k2) && WSET.has(k2)).length;
       if (w) html += `<div class="tw-wip-mark" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px" title="${esc(r.t)}：仕掛中 ${w}/${keys.length}台${n ? `（完了 ${n}台）` : ''}"><i>仕掛中</i></div>`;
-      if (!n) continue;
+      if (!n || w) continue;   // 完了した台があっても、同じ品目のほかの台が作業中なら「仕掛中」だけを出す
       const all = n === keys.length;
       if (other) {
         const ppl = [...new Set(keys.flatMap(k2 => [...(TWVIEW.who.get(k2) || [])]))].map(nm);
