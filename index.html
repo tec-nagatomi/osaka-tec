@@ -762,6 +762,8 @@
   #tw-my-layer { position:absolute; inset:0; pointer-events:none; z-index:4; }
   #tw-my-layer .tw-my-veil { position:absolute; left:0; top:0; }
   #tw-my-layer .tw-my-hit { position:absolute; border:2px solid #f59e0b; border-radius:5px; box-shadow:0 2px 8px rgba(245,158,11,.35); }
+  .tw-colf.c-pink { border-color:#f472b6; color:#be185d; } .tw-colf.c-sky { border-color:#38bdf8; color:#0369a1; }
+  .tw-colf.on { color:#fff !important; font-weight:800; } .tw-colf.c-pink.on { background:#ec4899 !important; border-color:#ec4899 !important; } .tw-colf.c-sky.on { background:#22b8ee !important; border-color:#22b8ee !important; }
   .tw-my-btn.on { background:#f59e0b !important; border-color:#f59e0b !important; color:#fff !important; font-weight:800; }
   #tw-done-layer .tw-wip-mark { position:absolute; pointer-events:none; border:2px solid #f59e0b; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px); animation:twWipPulse 1.6s ease-in-out infinite; }
   #tw-done-layer .tw-wip-mark i { position:absolute; right:-2px; top:-13px; font-style:normal; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; }
@@ -802,7 +804,11 @@
   .twh-co { font-size:10.5px; color:#64748b; } .twh-tk span { display:inline-block; margin:2px 4px 0 0; padding:0 6px; border-radius:6px; background:#e0f2fe; color:#0369a1; font-size:10.5px; font-weight:700; }
   .pd-fav-pill { height:30px; padding:0 12px; border:1.5px solid #fbbf24; border-radius:999px; background:#fff; color:#b45309; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; transition:transform .12s; }
   .pd-fav-pill:hover { background:#fffbeb; transform:scale(1.04); }
+  #tw-my-layer .tw-my-hit i { position:absolute; right:-3px; top:-6px; display:flex; gap:2px; padding:1px 2px; border-radius:6px; background:#fff; } #tw-my-layer .tw-my-hit i b { width:7px; height:7px; border-radius:50%; }
+  .pd-fav-pill + .pd-fav-pill { margin-left:5px; }
+  .pd-fav-pill.c-pink { border-color:#f472b6; color:#be185d; } .pd-fav-pill.c-pink:hover { background:#fdf2f8; } .pd-fav-pill.c-sky { border-color:#38bdf8; color:#0369a1; } .pd-fav-pill.c-sky:hover { background:#f0f9ff; }
   .pd-fav-pill.on { background:#f59e0b; border-color:#f59e0b; color:#fff; box-shadow:0 2px 6px rgba(217,119,6,.3); }
+  .pd-fav-pill.c-pink.on { background:#ec4899; border-color:#ec4899; color:#fff; box-shadow:0 2px 6px rgba(219,39,119,.3); } .pd-fav-pill.c-sky.on { background:#22b8ee; border-color:#22b8ee; color:#fff; box-shadow:0 2px 6px rgba(2,132,199,.3); }
   .pu-favonly-btn.on { background:#f59e0b; color:#fff; border-color:#f59e0b; }
   .pu-card-body { padding:8px 10px 4px; flex:1; }
   .pu-card-name { font-size:13px; font-weight:700; color:#1e293b; line-height:1.35;
@@ -4511,6 +4517,8 @@
             <button id="topweek-zin" class="topweek-btn" onclick="topweekZoom(1.2)" title="拡大">＋</button>
             <button class="topweek-btn" onclick="topweekFit()" title="全体が収まる大きさに戻す">全体</button>
             <button id="tw-my-btn" class="topweek-btn tw-my-btn" onclick="twMyToggle()" title="My製品に登録した製品が入っているセット名だけを表示します（もう一度押すと全部表示）">☆ My製品のみ</button>
+            <button id="tw-col-pink" class="topweek-btn tw-colf c-pink" onclick="twColToggle('pink')" style="display:none;" title="My製品（レール）に登録した製品が入っているセット名だけを表示します（もう一度押すと全部表示）">☆ レール</button>
+            <button id="tw-col-sky" class="topweek-btn tw-colf c-sky" onclick="twColToggle('sky')" style="display:none;" title="My製品（ガード）に登録した製品が入っているセット名だけを表示します（もう一度押すと全部表示）">☆ ガード</button>
             </span>
             <button id="nk-list-btn" class="topweek-btn" onclick="nkListOpen()" title="登録された納期変更の一覧（日付を過ぎたものも見られます）">納期変更一覧</button>
             <button id="tp-unref-btn" class="topweek-btn" onclick="tpExportClick(this)" title="週間予定に反映されていない受注をExcelで書き出します" style="display:none;">📄 未反映リスト</button>
@@ -28955,7 +28963,7 @@ async function twdFillPhotos(ov) {
     pdgMount(b.id, () => rec, rec && pdgSetOts(rec).includes(ot) ? ot : '');
     // 製品マスタにあれば、品名の左に☆（お気に入り）
     // セット製品（OTが複数）はカードのOTごと、それ以外は製品全体でお気に入り
-    const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid, otsOf(rec).length > 1 ? ot : '') : '';
+    const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid, otsOf(rec).length > 1 ? ot : '') + pdColPills(rec.designid, otsOf(rec).length > 1 ? ot : '') : '';
     (window._twdRecs = window._twdRecs || {})[b.id.replace('twg', '')] = rec || null;
   });
   twdStockFill();
@@ -29865,35 +29873,51 @@ async function twDoneDraw() {
   layer.innerHTML = html;
 }
 // ---- 週間予定：My製品が入っているセット名だけ表示（ほかは白くかぶせて隠す） ----
-const TWMY = { on: (() => { try { return localStorage.getItem('twMyOnly') === '1'; } catch (e) { return false; } })(), key: '', ots: new Set(), bases: new Set() };
-function twMyToggle() { TWMY.on = !TWMY.on; try { localStorage.setItem('twMyOnly', TWMY.on ? '1' : '0'); } catch (e) {} twMyDraw(); }
+const TWMY = { on: (() => { try { return localStorage.getItem('twMyOnly') === '1'; } catch (e) { return false; } })(), key: '', ots: new Set(), bases: new Set(), col: {} };
+// f：'' ＝My製品すべて／'pink' ＝レールだけ／'sky' ＝ガードだけ（馬場・西原）。どれか1つだけがオンになる
+TWMY.f = (() => { try { return localStorage.getItem('twMyCol') || ''; } catch (e) { return ''; } })();
+function twMySet(on, f) { TWMY.on = on; TWMY.f = on ? f : ''; try { localStorage.setItem('twMyOnly', on ? '1' : '0'); localStorage.setItem('twMyCol', TWMY.f); } catch (e) {} twMyDraw(); }
+function twMyToggle() { twMySet(!(TWMY.on && !TWMY.f), ''); }
+function twColToggle(c) { twMySet(!(TWMY.on && TWMY.f === c), c); }
+function twColBtns(hit) {
+  if (TWMY.f && currentUser && !pdColOn()) { TWMY.f = ''; TWMY.on = false; }   // 同じ端末でほかの人がログインしたとき
+  Object.entries(PD_COLS).forEach(([c, v]) => { const b = document.getElementById('tw-col-' + c); if (!b) return; const on = TWMY.on && TWMY.f === c;
+    b.style.display = pdColOn() ? '' : 'none'; b.classList.toggle('on', on); b.textContent = `${on ? '★' : '☆'} ${v.name}${on && hit != null ? `（${hit}）` : ''}`; });
+}
 async function twMyOtSet() {
   await pdFavLoad();
-  const key = [...PDFAV.set].sort().join(',');
+  const cols = [...(PDFAV.col || [])];   // レール・ガードの登録もMy製品として扱う（馬場・西原）
+  const key = [...PDFAV.set, ...cols].sort().join(',');
   if (key === TWMY.key) return;
-  const ids = [...PDFAV.ids];
-  let pds = (typeof allProductdate !== 'undefined' && allProductdate.length) ? allProductdate.filter(p => PDFAV.ids.has(Number(p.designid))) : null;
+  const idSet = new Set([...PDFAV.set, ...cols].map(k => Number(k.split('|')[0]))), ids = [...idSet];
+  let pds = (typeof allProductdate !== 'undefined' && allProductdate.length) ? allProductdate.filter(p => idSet.has(Number(p.designid))) : null;
   if (!pds && ids.length) { try { pds = await pnFetchAll(`productdate?designid=in.(${ids.join(',')})&select=designid,ot_number`); } catch (e) { pds = []; } }
   const otsOf = p => String(p.ot_number || '').normalize('NFKC').toUpperCase().split(/\s*[,、，\/]\s*/).map(x => x.trim()).filter(Boolean);
-  const ots = new Set(), bases = new Set();
-  PDFAV.set.forEach(k => { const [id, ot] = k.split('|');
-    if (ot) { ots.add(ot.toUpperCase()); return; }
-    const p = (pds || []).find(x => Number(x.designid) === Number(id)); if (!p) return;
-    otsOf(p).forEach(o => /^OT-?\d{6}$/.test(o) ? bases.add(o.replace(/^OT(?!-)/, 'OT-')) : ots.add(o.replace(/^OT(?!-)/, 'OT-'))); });
-  TWMY.key = key; TWMY.ots = ots; TWMY.bases = bases;
+  const build = keys => {
+    const ots = new Set(), bases = new Set();
+    keys.forEach(k => { const [id, ot] = k.split('|');
+      if (ot) { ots.add(ot.toUpperCase()); return; }
+      const p = (pds || []).find(x => Number(x.designid) === Number(id)); if (!p) return;
+      otsOf(p).forEach(o => /^OT-?\d{6}$/.test(o) ? bases.add(o.replace(/^OT(?!-)/, 'OT-')) : ots.add(o.replace(/^OT(?!-)/, 'OT-'))); });
+    return { ots, bases };
+  };
+  const all = build([...PDFAV.set, ...cols]);
+  TWMY.key = key; TWMY.ots = all.ots; TWMY.bases = all.bases;
+  TWMY.col = {}; Object.keys(PD_COLS).forEach(c => { const ks = cols.filter(k => k.endsWith('|' + c)); if (ks.length) TWMY.col[c] = build(ks); });
 }
-function twMyHit(ev) {
+function twMyHit(ev, S = TWMY) {
   const o = String(ev.ot || '').normalize('NFKC').toUpperCase().trim(); if (!o) return false;
   const b = (o.match(/^OT-?\d{6}/) || [''])[0].replace(/^OT(?!-)/, 'OT-');
-  return TWMY.ots.has(o) || TWMY.bases.has(b) || TWMY.bases.has(o);
+  return S.ots.has(o) || S.bases.has(b) || S.bases.has(o);
 }
 let _twMySeq = 0;
 async function twMyDraw() {
-  const btn = document.getElementById('tw-my-btn');
+  twColBtns();
+  const btn = document.getElementById('tw-my-btn'), my = TWMY.on && !TWMY.f;
   const st = document.getElementById('topweek-stage'); if (!st) return;
   let layer = document.getElementById('tw-my-layer');
   if (!layer) { layer = document.createElement('div'); layer.id = 'tw-my-layer'; st.appendChild(layer); }
-  if (btn) { btn.classList.toggle('on', TWMY.on); btn.textContent = TWMY.on ? '★ My製品のみ' : '☆ My製品のみ'; }
+  if (btn) { btn.classList.toggle('on', my); btn.textContent = my ? '★ My製品のみ' : '☆ My製品のみ'; }
   if (!TWMY.on || typeof TWHIT === 'undefined' || !TWHIT.items.length) { layer.innerHTML = ''; return; }
   const seq = ++_twMySeq;
   await twMyOtSet();
@@ -29912,9 +29936,11 @@ async function twMyDraw() {
       x = Math.max(x, r.x1);
       const d = twDateAt(r.y + r.h / 2);
       const evs = d ? twMatch(r.t, tsEventsOf(d)) : [];
-      if (!evs.some(twMyHit)) continue;
+      const S = TWMY.f ? TWMY.col[TWMY.f] : TWMY;
+      if (!S || !evs.some(ev => twMyHit(ev, S))) continue;
+      const cs = Object.keys(TWMY.col).filter(c => evs.some(ev => twMyHit(ev, TWMY.col[c])));   // レール＝ピンク／ガード＝水色の枠と点
       hit++; holes.push({ x: r.x0 - 4, y: r.y - 2, w: r.x1 - r.x0 + 8, h: r.h + 5 });
-      html += `<div class="tw-my-hit" style="left:${r.x0 - 4}px;top:${r.y - 2}px;width:${r.x1 - r.x0 + 8}px;height:${r.h + 5}px" title="${esc(r.t)}：My製品が入っています"></div>`;
+      html += `<div class="tw-my-hit" style="left:${r.x0 - 4}px;top:${r.y - 2}px;width:${r.x1 - r.x0 + 8}px;height:${r.h + 5}px${cs.length ? `;border-color:${PD_COLS[TWMY.f || cs[0]].hex};box-shadow:0 2px 8px ${PD_COLS[TWMY.f || cs[0]].hex}55` : ''}" title="${esc(r.t)}：My製品が入っています">${cs.length ? `<i>${cs.map(c => `<b style="background:${PD_COLS[c].hex}"></b>`).join('')}</i>` : ''}</div>`;
     }
   });
   // 品目の欄（日付・曜日・取引先の右側）全体を1枚で薄くし、My製品の所だけ穴をあけて見せる
@@ -29923,7 +29949,7 @@ async function twMyDraw() {
   const svg = `<svg class="tw-my-veil" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><mask id="twMyMask" maskUnits="userSpaceOnUse"><rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${holes.map(h => `<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="4" fill="#000"/>`).join('')}</mask></defs>
     <rect x="${x0}" y="${y0}" width="${W - x0}" height="${y1 - y0}" fill="rgba(248,250,252,.9)" mask="url(#twMyMask)"/></svg>`;
   layer.innerHTML = svg + html;
-  if (btn) btn.textContent = `★ My製品のみ（${hit}）`;
+  if (TWMY.f) twColBtns(hit); else if (btn) btn.textContent = `★ My製品のみ（${hit}）`;
 }
 // 受注データタブは廃止（週間予定／パーツのみ のタブに変更）
 
@@ -31817,10 +31843,35 @@ async function pdFavLoad(force) {
   if (PDFAV.user === uid && !force) return;
   try { const rows = await pnFetchAll(`product_favorites?userid=eq.${encodeURIComponent(uid)}&select=designid,ot`); PDFAV.set = new Set(rows.map(r => pdFavKey(r.designid, r.ot))); PDFAV.user = uid; pdFavIdsSync(); }
   catch (e) { console.warn('[お気に入り] 読込失敗', e); }
+  PDFAV.col = new Set();
+  if (pdColOn()) {
+    try { const rows = await pnFetchAll(`product_favorites_color?userid=eq.${encodeURIComponent(uid)}&select=designid,ot,color&order=designid.asc,ot.asc,color.asc`); PDFAV.col = new Set(rows.map(r => pdFavKey(r.designid, r.ot) + '|' + r.color)); }
+    catch (e) { console.warn('[My製品 レール・ガード] 読込失敗', e); }
+  }
   pdFavCount();
 }
+// レール（ピンク）・ガード（水色）のMy製品：馬場さんと西原さんだけ。product_favorites_color（userid, designid, ot, color）
+const PD_COL_USERS = ['baba', 'nishihara'];
+const PD_COLS = { pink: { name: 'レール', hex: '#ec4899' }, sky: { name: 'ガード', hex: '#22b8ee' } };
+const pdColOn = () => !!currentUser && PD_COL_USERS.includes(currentUser.userid);
+const pdColHasId = id => pdColOn() && [...(PDFAV.col || [])].some(k => k.startsWith(Number(id) + '|'));
+const pdColPills = (id, ot = '') => !pdColOn() || id == null ? '' : Object.entries(PD_COLS).map(([c, v]) => { const k = pdFavKey(id, ot) + '|' + c, on = !!PDFAV.col?.has(k);
+  return `<button type="button" class="pd-fav-pill c-${c}${on ? ' on' : ''}" data-colkey="${k}" onclick="event.stopPropagation();pdToggleCol(${Number(id)}, '${String(ot || '').replace(/'/g, '')}', '${c}')" title="My製品（${v.name}）に登録・解除${ot ? '（' + ot + 'だけ）' : ''}">${on ? '★' : '☆'} ${v.name}</button>`; }).join('');
+async function pdToggleCol(id, ot, color) {
+  const uid = currentUser && currentUser.userid; if (!uid || !pdColOn()) return;
+  const k = pdFavKey(id, ot) + '|' + color, on = !PDFAV.col.has(k), H = sbHeaders();
+  try {
+    const r = on
+      ? await fetch(`${SUPABASE_URL}/rest/v1/product_favorites_color`, { method: 'POST', headers: { ...H, 'Prefer': 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ userid: uid, designid: id, ot: ot || '', color }) })
+      : await fetch(`${SUPABASE_URL}/rest/v1/product_favorites_color?userid=eq.${encodeURIComponent(uid)}&designid=eq.${id}&ot=eq.${encodeURIComponent(ot || '')}&color=eq.${color}`, { method: 'DELETE', headers: H });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (on) PDFAV.col.add(k); else PDFAV.col.delete(k);
+  } catch (e) { alert('My製品の更新に失敗しました：' + e.message); return; }
+  pdFavPaint(); pdFavCount(); twDoneDraw().catch(() => {});
+}
 function pdFavCount() {
-  const n = document.getElementById('pd-fav-n'); if (n) n.textContent = PDFAV.ids.size ? `（${PDFAV.ids.size}）` : '';
+  const n = document.getElementById('pd-fav-n'), c = new Set([...PDFAV.ids, ...[...(PDFAV.col || [])].map(k => Number(k.split('|')[0]))]).size; if (n) n.textContent = c ? `（${c}）` : '';
+  twColBtns();
   document.getElementById('pd-favonly-btn')?.classList.toggle('on', PDFAV.only);
 }
 // 一覧の☆：その製品のどれか（全体かOT）が登録されていれば★
@@ -31829,6 +31880,7 @@ const pdFavStar = id => id == null ? '' : `<span class="pd-fav-star${PDFAV.ids.h
 const pdFavPill = (id, ot = '') => { const on = PDFAV.set.has(pdFavKey(id, ot)); return `<button type="button" class="pd-fav-pill${on ? ' on' : ''}" data-favkey="${pdFavKey(id, ot)}" onclick="event.stopPropagation();pdToggleFav(${id}, '${String(ot || '').replace(/'/g, '')}', true)" title="My製品に登録・解除${ot ? '（' + ot + 'だけ）' : ''}">${on ? '★ My製品' : '☆ My製品登録'}</button>`; };
 function pdFavPaint() {
   document.querySelectorAll('[data-favid]').forEach(el => { const v = PDFAV.ids.has(Number(el.dataset.favid)); el.classList.toggle('on', v); el.textContent = v ? '★' : '☆'; el.title = v ? 'My製品から外す' : 'My製品に登録'; });
+  document.querySelectorAll('[data-colkey]').forEach(el => { const v = !!PDFAV.col?.has(el.dataset.colkey); el.classList.toggle('on', v); el.textContent = (v ? '★ ' : '☆ ') + PD_COLS[el.dataset.colkey.split('|')[2]].name; });
   document.querySelectorAll('[data-favkey]').forEach(el => { const v = PDFAV.set.has(el.dataset.favkey); el.classList.toggle('on', v); el.textContent = v ? '★ My製品' : '☆ My製品登録'; });
 }
 async function pdToggleFav(id, ot = '', exact = false) {
@@ -31866,7 +31918,7 @@ function filterProductdate() {
   // 全角英数を半角化し小文字化して比較（表記揺れを吸収）
   const normClient = s => (s || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).toLowerCase();
   filteredProductdate = allProductdate.filter(r => {
-    if (PDFAV.only && !PDFAV.ids.has(Number(r.designid))) return false;   // お気に入りのみ
+    if (PDFAV.only && !PDFAV.ids.has(Number(r.designid)) && !pdColHasId(r.designid)) return false;   // お気に入りのみ
     if (pdClientFilterValue && pdFilterKey(r) !== pdClientFilterValue) return false;   // 販売先／客先名で絞り込み
     if (!q) return true;
     return (r.ot_number||'').toLowerCase().includes(q) ||
