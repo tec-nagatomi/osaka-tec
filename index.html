@@ -1282,6 +1282,33 @@
   .tws-wip { height:100%; background:repeating-linear-gradient(135deg, var(--mc) 0 6px, transparent 6px 12px); opacity:.55; border-left:1px solid #fff; }
   .tws-lg.wip i { background:repeating-linear-gradient(135deg, var(--mc) 0 3px, #fff 3px 6px) !important; }
   .tws-lg.wip small b { color:#b45309; }
+  /* 納期変更のお知らせ */
+  #nk-band { flex-shrink:0; } #nk-band:empty { display:none; }
+  #nk-band .nk-list { display:flex; flex-direction:column; gap:4px; max-height:122px; overflow:auto; margin-bottom:6px; }
+  .nk-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; padding:5px 8px 5px 10px; border:1.5px solid #fca5a5; border-left:5px solid #dc2626; border-radius:8px; background:#fef2f2; font-size:13px; color:#0f172a; cursor:pointer; }
+  .nk-row:hover { background:#fee2e2; } .nk-row.read { border-color:#e2e8f0; border-left-color:#cbd5e1; background:#f8fafc; }
+  .nk-tag { background:#dc2626; color:#fff; font-size:11px; font-weight:800; border-radius:5px; padding:2px 7px; } .nk-row.read .nk-tag { background:#94a3b8; }
+  .nk-item { font-weight:800; } .nk-date { font-variant-numeric:tabular-nums; white-space:nowrap; } .nk-date s { color:#64748b; } .nk-date i { font-style:normal; margin:0 5px; color:#dc2626; font-weight:800; } .nk-date b { color:#b91c1c; font-size:14.5px; }
+  .nk-why { color:#475569; font-size:12px; } .nk-by { color:#64748b; font-size:11px; }
+  .nk-ops { margin-left:auto; display:flex; align-items:center; gap:6px; }
+  .nk-ops button { height:28px; padding:0 10px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:#334155; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; white-space:nowrap; }
+  .nk-ops .nk-ack { border-color:#dc2626; background:#dc2626; color:#fff; } .nk-ops .nk-ack:disabled { opacity:.6; } .nk-ok { color:#15803d; font-size:12px; font-weight:800; white-space:nowrap; }
+  .nk-more { border:none; background:none; color:#64748b; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; padding:0 2px 6px; }
+  #nk-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
+  .nk-mk { position:absolute; border-radius:3px; } .nk-mk.out { background:linear-gradient(#dc2626,#dc2626) left center/100% 2px no-repeat, rgba(254,202,202,.35); } .nk-mk.in { box-shadow:0 0 0 2px #dc2626; }
+  .nk-mk i { position:absolute; font-style:normal; font-weight:800; line-height:1.15; color:#fff; background:#dc2626; border-radius:4px; padding:0 4px; white-space:nowrap; }
+  .nk-mk.flash { animation:nkFlash .5s ease-in-out 5 alternate; } @keyframes nkFlash { from { box-shadow:0 0 0 0 rgba(220,38,38,0); } to { box-shadow:0 0 0 5px rgba(220,38,38,.6); } }
+  .nk-box { width:min(460px,100%); max-height:calc(100vh - 32px); display:flex; flex-direction:column; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.3); color:#0f172a; }
+  .nk-hd { display:flex; align-items:center; padding:12px 16px; background:#dc2626; color:#fff; font-size:15px; } .nk-x { margin-left:auto; border:none; background:none; color:#fff; font-size:22px; line-height:1; cursor:pointer; }
+  .nk-bd { padding:14px 16px; overflow:auto; display:flex; flex-direction:column; gap:12px; } .nk-bd small { display:block; color:#64748b; font-size:11.5px; font-weight:700; margin-bottom:3px; }
+  .nk-f-item { font-size:16px; font-weight:800; } .nk-f-row { display:flex; align-items:center; gap:14px; } .nk-f-row > div b { font-size:16px; } .nk-f-row > i { font-style:normal; color:#dc2626; font-weight:900; font-size:18px; }
+  .nk-bd input { box-sizing:border-box; height:38px; border:1px solid #cbd5e1; border-radius:8px; padding:0 10px; font-size:14px; font-family:inherit; } .nk-f-why input { width:100%; }
+  #nk-sug:empty { display:none; } #nk-sug button { margin:0 6px 4px 0; height:30px; padding:0 10px; border:1.5px solid #fca5a5; border-radius:8px; background:#fef2f2; color:#b91c1c; font-weight:800; font-size:12.5px; font-family:inherit; cursor:pointer; }
+  .nk-note { font-size:12px; color:#64748b; line-height:1.6; } .nk-bd h4 { margin:0; font-size:13px; } .nk-bd h4.no { color:#b91c1c; } .nk-bd h4.yes { color:#15803d; } .nk-rd { display:flex; gap:10px; font-size:13px; line-height:1.6; } .nk-rd small { flex:0 0 72px; margin:2px 0 0; }
+  .nk-ft { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid #e2e8f0; } .nk-ft span { flex:1; } .nk-ft button { height:36px; padding:0 14px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#475569; font-weight:800; font-size:13px; font-family:inherit; cursor:pointer; } .nk-ft .nk-save { border-color:#dc2626; background:#dc2626; color:#fff; } .nk-ft .nk-del { color:#b91c1c; } .nk-ft button:disabled { opacity:.6; }
+  .twd-nk { height:34px; padding:0 13px; border:1.5px solid rgba(255,255,255,.75); border-radius:8px; background:rgba(255,255,255,.16); color:#fff; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap; } .twd-nk:hover { background:#fff; color:#b91c1c; }
+  .twd-nkinfo { display:inline-block; margin-left:8px; background:#dc2626; color:#fff; border-radius:5px; padding:1px 7px; font-weight:800; font-size:12px; }
+  #tw-pop .nk-pop { width:100%; height:34px; margin-top:8px; border:none; border-radius:8px; background:#dc2626; color:#fff; font-weight:800; font-size:13px; font-family:inherit; cursor:pointer; }
   #tw-done-layer { position:absolute; inset:0; pointer-events:none; z-index:3; }
   .tw-done-mark { position:absolute; border:2px solid #4b5563; border-radius:4px; background:rgba(55,65,81,.38); box-sizing:border-box; }
   /* 他の人・部署の実績を表示中：紫（自分＝灰色と一目で区別） */
@@ -4348,7 +4375,7 @@
 <div class="nav">
   <div class="nav-item active" data-page="top" onclick="showPage('top',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    TOP
+    TOP<span class="nav-badge" id="nav-badge-top" style="display:none;" title="まだ確認していない納期変更"></span>
   </div>
   <div class="nav-item" data-page="kintai" onclick="showPage('kintai',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg>
@@ -4477,6 +4504,7 @@
             <span id="topweek-savestatus" class="tp-status"></span>
           </div>
         </div>
+        <div id="nk-band"></div>
         <div class="ts-wrap" id="ts-wrap" style="display:none;"><div class="ts-empty">読み込み中…</div></div>
         <div class="tp-parts" id="tp-parts" style="display:none;"></div>
         <div class="tp-month" id="tp-month" style="display:none;"></div>
@@ -19986,6 +20014,7 @@ async function _topweekRenderPage() {
 
   _topweekRedrawMarks();
   try { await twHitBuild(page, vp, cv, dpr); } catch (e) { console.warn('[週間予定] 品目クリック用の解析に失敗', e); }
+  nkDraw();
   twDoneDraw().catch(e => console.warn('[製作完了] 印の表示に失敗', e));
 }
 
@@ -20262,7 +20291,14 @@ async function twOnClick(e) {
   try { const d0 = new Date(key + 'T00:00:00'), d1 = new Date(d0); d0.setDate(d0.getDate() - 3); d1.setDate(d1.getDate() + 3); await tsEnsureJyuchu(psYmd(d0), psYmd(d1)); } catch (err) { console.warn(err); }
   const evs = tsEventsOf(key);
   const hit = twMatch(word, evs);
-  if (hit.length) { twClosePop(); twdOpen(key, hit, word); return; }
+  if (hit.length) { twClosePop(); NK.ctx = { key, word }; twdOpen(key, hit, word); return; }
+  // 納期変更が登録されていて、受注データの出荷日がもう変わっているとき：変更後の日の明細を開く
+  const nk = nkFind(key, word);
+  if (nk) {
+    try { await tsEnsureJyuchu(nk.to_date, nk.to_date); } catch (err) { console.warn(err); }
+    const h2 = twMatch(word, tsEventsOf(nk.to_date));
+    if (h2.length) { twClosePop(); NK.ctx = { key, word }; twdOpen(nk.to_date, h2, word); return; }
+  }
   // 見つからないとき：前後3日の同じ機種と、その日の品目の一覧から選ぶ
   const near = [];
   for (let k = -3; k <= 3; k++) {
@@ -20481,6 +20517,176 @@ async function tpExportClick(btn) {
   catch (e) { alert('未反映リストの作成に失敗しました：' + e.message); }
   finally { if (btn) { btn.disabled = false; btn.textContent = '📄 未反映リスト'; } }
 }
+// ==================== 納期変更のお知らせ（週間予定） ====================
+//   nouki_change（from_date→to_date, item＝週間予定の品目の文字）／ nouki_change_read（確認した人）
+//   登録・修正・取消は 生産管理 と 一般事務。お知らせは全員。変更後の日付を過ぎたら自動で消える
+const NK = { rows: [], reads: new Map(), users: [], loaded: false, ctx: null, openRead: false, seq: 0 };
+const NK_DEPTS = ['生産管理', '一般事務'];
+const nkCanEdit = () => !!currentUser && NK_DEPTS.includes(currentUser.department);
+const nkEsc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const nkMd = k => { const d = new Date(k + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const nkMdw = k => `${nkMd(k)}(${'日月火水木金土'[new Date(k + 'T00:00:00').getDay()]})`;
+const nkIsRead = id => !!currentUser && !!NK.reads.get(id)?.has(currentUser.userid);
+const nkFind = (key, word) => NK.rows.find(r => r.from_date === key && twKey(r.item) === twKey(word));
+// 変更後の日の品目と同じか（台数・SET数が変わっていても同じ品目とみなす）
+const nkBase = t => twKey(String(t || '').normalize('NFKC').replace(/^旧/, '').replace(/\d+\s*(SET|台|本|枚|個|組)/gi, ''));
+async function nkLoad() {
+  if (!currentUser) return;
+  const seq = ++NK.seq;
+  try {
+    const t = psYmd(new Date());
+    const rows = await pnFetchAll(`nouki_change?select=*&or=(from_date.gte.${t},to_date.gte.${t})&order=created_at.desc,id.desc`);
+    const reads = rows.length ? await pnFetchAll(`nouki_change_read?select=change_id,userid&change_id=in.(${rows.map(r => r.id).join(',')})&order=change_id.asc,userid.asc`) : [];
+    if (seq !== NK.seq) return;
+    NK.rows = rows; NK.reads = new Map();
+    reads.forEach(r => { if (!NK.reads.has(r.change_id)) NK.reads.set(r.change_id, new Set()); NK.reads.get(r.change_id).add(r.userid); });
+    if (rows.length && nkCanEdit() && !NK.users.length) NK.users = await pnFetchAll('loginuser?select=userid,loginname,department&order=department.asc,loginname.asc');
+    NK.loaded = true;
+  } catch (e) { console.warn('[納期変更] 読込失敗', e); return; }
+  nkRender();
+}
+let _nkT = null;
+function nkSoon() { clearTimeout(_nkT); _nkT = setTimeout(nkLoad, 400); }
+// リアルタイムが切れていても届くように、1分ごとと画面に戻ったときにも読み直す
+setInterval(() => { if (currentUser && document.visibilityState === 'visible') nkLoad(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (currentUser && document.visibilityState === 'visible') nkSoon(); });
+function nkRender() {
+  const un = NK.rows.filter(r => !nkIsRead(r.id)), rd = NK.rows.filter(r => nkIsRead(r.id));
+  const nb = document.getElementById('nav-badge-top');
+  if (nb) { nb.style.display = un.length ? '' : 'none'; nb.textContent = un.length > 99 ? '99+' : un.length; }
+  const band = document.getElementById('nk-band');
+  if (band) {
+    const row = r => {
+      const read = nkIsRead(r.id), ids = NK.reads.get(r.id) || new Set(), n = NK.users.filter(u => ids.has(u.userid)).length;
+      return `<div class="nk-row${read ? ' read' : ''}" onclick="nkJump(${Number(r.id)})" title="押すと週間予定の場所を表示します">
+        <span class="nk-tag">納期変更</span><b class="nk-item">${nkEsc(r.item)}</b>
+        <span class="nk-date"><s>${nkMdw(r.from_date)}</s><i>→</i><b>${nkMdw(r.to_date)}</b></span>
+        ${r.reason ? `<span class="nk-why">${nkEsc(r.reason)}</span>` : ''}
+        <small class="nk-by">${nkMd(psYmd(new Date(r.updated_at)))} ${nkEsc(r.created_name)}</small>
+        <span class="nk-ops" onclick="event.stopPropagation()">
+          ${nkCanEdit() ? `<button type="button" onclick="nkReaders(${Number(r.id)})">確認 ${n}/${NK.users.length}人</button><button type="button" onclick="nkEdit(${Number(r.id)})">修正</button>` : ''}
+          ${read ? '<span class="nk-ok">✓ 確認済み</span>' : `<button type="button" class="nk-ack" onclick="nkAck(${Number(r.id)}, this)">確認しました</button>`}
+        </span></div>`;
+    };
+    band.innerHTML = (un.length ? `<div class="nk-list">${un.map(row).join('')}</div>` : '')
+      + (rd.length ? `<button type="button" class="nk-more" onclick="NK.openRead=!NK.openRead;nkRender()">${NK.openRead ? '▽' : '▷'} 確認済みの納期変更 ${rd.length}件</button>${NK.openRead ? `<div class="nk-list">${rd.map(row).join('')}</div>` : ''}` : '');
+  }
+  nkDraw();
+}
+// 週間予定のPDFに印を重ねる：変更前の日＝赤い取り消し線＋「→1/21」、変更後の日＝「1/7から変更」
+function nkDraw() {
+  const st = document.getElementById('topweek-stage'); if (!st) return;
+  let layer = document.getElementById('nk-layer');
+  if (!layer) { layer = document.createElement('div'); layer.id = 'nk-layer'; st.appendChild(layer); }
+  if (!NK.rows.length || !TWHIT.items.length || !TWHIT.dates.length) { layer.innerHTML = ''; return; }
+  let html = ''; const seen = new Set();
+  const its = TWHIT.items.filter(it => it.x > TWHIT.colX + 4);
+  const ys = [...new Set(its.map(it => Math.round(it.y + it.h / 2)))], maxX = Math.max(0, ...its.map(it => it.x + it.w));
+  const froms = new Set(NK.rows.map(r => r.from_date)), tos = new Set(NK.rows.map(r => r.to_date));
+  ys.forEach(y => {
+    const d = twDateAt(y); if (!froms.has(d) && !tos.has(d)) return;
+    for (let x = TWHIT.colX + 6; x < maxX; x += 3) {
+      const r = twItemAt(x, y); if (!r) continue;
+      const k = Math.round(r.y) + '@' + Math.round(r.x0); x = Math.max(x, r.x1); if (seen.has(k)) continue; seen.add(k);
+      const out = nkFind(d, r.t), inn = !out && NK.rows.find(n => n.to_date === d && nkBase(n.item) === nkBase(r.t));
+      if (!out && !inn) continue;
+      const n = out || inn, fs = Math.max(8, Math.min(13, r.h * .78)), tx = out ? '→' + nkMd(n.to_date) : '←' + nkMd(n.from_date);
+      // 札はほかの品目の文字を隠さない所に置く：右にすき間があれば右どなり、なければ取り消した品目の上（変更後の日は小さく枠の上）
+      const c = r.y + r.h / 2, nx = Math.min(Infinity, ...its.filter(it => it.x >= r.x1 - 1 && Math.abs(it.y + it.h / 2 - c) <= r.h * .55).map(it => it.x));
+      const room = nx - r.x1 >= tx.length * fs * .68 + 12;
+      const tag = room ? `font-size:${fs}px;left:calc(100% + 3px);top:50%;transform:translateY(-50%)` : out ? `font-size:${fs}px;right:0;top:50%;transform:translateY(-50%)` : 'font-size:8px;line-height:1;right:-2px;top:-6px';
+      html += `<div class="nk-mk ${out ? 'out' : 'in'}" data-nk="${Number(n.id)}" style="left:${r.x0 - 2}px;top:${r.y - 1}px;width:${r.x1 - r.x0 + 4}px;height:${r.h + 3}px"><i style="${tag}">${tx}</i></div>`;
+    }
+  });
+  layer.innerHTML = html;
+}
+function nkJump(id) {
+  const n = NK.rows.find(r => Number(r.id) === id); if (!n) return;
+  const wrap = document.getElementById('topweek-wrap');
+  if (!wrap || wrap.offsetParent === null) tpTab('week');
+  setTimeout(() => {
+    nkDraw();
+    const els = [...document.querySelectorAll(`#nk-layer [data-nk="${id}"]`)];
+    if (!els.length) { puToast('いま表示している週間予定には、この品目が見つかりません', '#64748b'); return; }
+    els[0].scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+    els.forEach(e => { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); });
+  }, wrap && wrap.offsetParent !== null ? 0 : 700);
+}
+const nkApi = async (path, method, body, prefer) => {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, headers: { ...sbHeaders(), 'Prefer': prefer || 'return=minimal' }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return /representation/.test(prefer || '') ? r.json() : null;
+};
+const nkMarkRead = id => nkApi('nouki_change_read?on_conflict=change_id,userid', 'POST', [{ change_id: id, userid: currentUser.userid }], 'resolution=merge-duplicates,return=minimal');
+async function nkAck(id, btn) {
+  if (btn) btn.disabled = true;
+  try { await nkMarkRead(id); if (!NK.reads.has(id)) NK.reads.set(id, new Set()); NK.reads.get(id).add(currentUser.userid); nkRender(); }
+  catch (e) { alert('確認の記録に失敗しました：' + e.message); if (btn) btn.disabled = false; }
+}
+function nkDialog(html) {
+  document.getElementById('nk-ov')?.remove();
+  const ov = document.createElement('div'); ov.className = 'twa-ov'; ov.id = 'nk-ov'; ov.innerHTML = `<div class="nk-box" role="dialog" aria-modal="true">${html}</div>`;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov); return ov;
+}
+const NK_X = `<button type="button" class="nk-x" aria-label="閉じる" onclick="document.getElementById('nk-ov').remove()">×</button>`;
+function nkEdit(id) { const r = NK.rows.find(x => Number(x.id) === id); if (r) nkForm(r.from_date, r.item); }
+async function nkForm(key, word) {
+  if (!nkCanEdit()) return;
+  twClosePop();
+  const ex = nkFind(key, word);
+  NK.form = { key, word, id: ex ? ex.id : null, client: ex ? ex.client : '' };
+  const ov = nkDialog(`<div class="nk-hd"><b>${ex ? '納期変更を修正' : '納期変更を登録'}</b>${NK_X}</div>
+    <div class="nk-bd"><div class="nk-f-item">${nkEsc(word)}</div>
+      <div class="nk-f-row"><div><small>変更前</small><b>${nkMdw(key)}</b></div><i>→</i><label><small>変更後</small><input type="date" id="nk-to" value="${ex ? ex.to_date : ''}"></label></div>
+      <div id="nk-sug"></div>
+      <label class="nk-f-why"><small>理由・連絡事項（任意）</small><input type="text" id="nk-why" maxlength="100" value="${nkEsc(ex ? ex.reason : '')}" placeholder="例：客先都合"></label>
+      <div class="nk-note">全員にお知らせが出ます。${ex ? '日付を変えると、確認済みの人にももう一度お知らせします。' : ''}受注データの出荷日は変わりません。</div></div>
+    <div class="nk-ft">${ex ? '<button type="button" class="nk-del" onclick="nkDelete()">お知らせを取消</button>' : ''}<span></span><button type="button" onclick="document.getElementById('nk-ov').remove()">キャンセル</button><button type="button" class="nk-save" onclick="nkSave(this)">${ex ? '保存' : '登録して知らせる'}</button></div>`);
+  // 受注データの出荷日がすでに変わっていれば、その日を候補に出す
+  try {
+    const p = n => { const d = new Date(key + 'T00:00:00'); d.setDate(d.getDate() + n); return psYmd(d); };
+    await tsEnsureJyuchu(p(-14), p(45));
+    const here = twMatch(word, tsEventsOf(key));
+    if (here.length && !NK.form.client) NK.form.client = psShort(here[0].client);
+    if (here.length || !ov.isConnected) return;
+    const c = []; for (let i = -14; i <= 45 && c.length < 4; i++) { if (!i) continue; const h = twMatch(word, tsEventsOf(p(i))); if (h.length) c.push([p(i), h]); }
+    if (!c.length) return;
+    if (!NK.form.client) NK.form.client = psShort(c[0][1][0].client);
+    ov.querySelector('#nk-sug').innerHTML = `<small>受注データで同じ機種がある出荷日</small>${c.map(([k, h]) => `<button type="button" onclick="document.getElementById('nk-to').value='${k}'">${nkMdw(k)}　${h.length}台</button>`).join('')}`;
+  } catch (e) { console.warn('[納期変更] 候補の取得に失敗', e); }
+}
+async function nkSave(btn) {
+  const f = NK.form, to = document.getElementById('nk-to').value, why = document.getElementById('nk-why').value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(to)) { alert('変更後の日付を入れてください'); return; }
+  if (to === f.key) { alert('変更前と同じ日付です'); return; }
+  const today = psYmd(new Date());
+  if (to < today && f.key < today) { alert('変更前・変更後のどちらも過ぎた日付なので、お知らせは表示されません'); return; }
+  btn.disabled = true;
+  try {
+    const now = new Date().toISOString(), rec = { from_date: f.key, to_date: to, item: f.word, client: f.client || '', reason: why, created_by: currentUser.userid, created_name: currentUser.loginname || currentUser.userid, updated_at: now };
+    let id = f.id; const old = id && NK.rows.find(r => r.id === id);
+    if (id) { await nkApi(`nouki_change?id=eq.${id}`, 'PATCH', rec); if (!old || old.to_date !== to) await nkApi(`nouki_change_read?change_id=eq.${id}`, 'DELETE'); }
+    else id = (await nkApi('nouki_change', 'POST', [rec], 'return=representation'))[0].id;
+    await nkMarkRead(id).catch(() => {});   // 登録した本人は確認済みにする
+    document.getElementById('nk-ov')?.remove(); twdClose();
+    puToast(`納期変更を${f.id ? '保存' : '登録'}しました（${f.word}　${nkMd(f.key)}→${nkMd(to)}）`, '#dc2626');
+    await nkLoad();
+  } catch (e) { alert('納期変更の保存に失敗しました：' + e.message); btn.disabled = false; }
+}
+async function nkDelete() {
+  const f = NK.form; if (!f || !f.id || !confirm(`「${f.word}」の納期変更のお知らせを取り消しますか？\n全員の画面から消えます。`)) return;
+  try { await nkApi(`nouki_change?id=eq.${f.id}`, 'DELETE'); document.getElementById('nk-ov')?.remove(); twdClose(); await nkLoad(); }
+  catch (e) { alert('取消に失敗しました：' + e.message); }
+}
+function nkReaders(id) {
+  const r = NK.rows.find(x => Number(x.id) === id); if (!r) return;
+  const ids = NK.reads.get(r.id) || new Set(), yes = NK.users.filter(u => ids.has(u.userid)), no = NK.users.filter(u => !ids.has(u.userid));
+  const list = us => { const g = new Map(); us.forEach(u => { if (!g.has(u.department)) g.set(u.department, []); g.get(u.department).push(u.loginname); });
+    return g.size ? [...g].map(([d, ns]) => `<div class="nk-rd"><small>${nkEsc(d)}</small><span>${ns.map(nkEsc).join('、')}</span></div>`).join('') : '<div class="nk-rd"><span>いません</span></div>'; };
+  nkDialog(`<div class="nk-hd"><b>確認の状況</b>${NK_X}</div><div class="nk-bd"><div class="nk-f-item">${nkEsc(r.item)}　${nkMd(r.from_date)}→${nkMd(r.to_date)}</div>
+    <h4 class="no">まだの人 ${no.length}人</h4>${list(no)}<h4 class="yes">確認した人 ${yes.length}人</h4>${list(yes)}</div>`);
+}
 function tpPartsOpen(i) { const c = (window._tpParts || [])[i]; if (c) twdOpen(c.key, c.evs, c.title); }
 function twClosePop() { document.getElementById('tw-pop')?.remove(); }
 function twShowPop(cx, cy, key, word, evs, near) {
@@ -20496,7 +20702,9 @@ function twShowPop(cx, cy, key, word, evs, near) {
   pop.innerHTML = `<div class="tw-head"><b>「${esc(word)}」</b>は ${fd(key)} の受注データに見つかりませんでした<button type="button" onclick="twClosePop()">×</button></div>
     ${near.length ? `<div class="tw-sec">前後の日に同じ機種があります</div><div class="tw-list">${near.map(n => chip(n.key, `${fd(n.key)}　${word}`, n.evs)).join('')}</div>` : ''}
     <div class="tw-sec">${fd(key)} の出荷予定（受注データ）</div>
-    <div class="tw-list">${g.size ? [...g.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([t, l]) => chip(key, t, l)).join('') : '<span class="tw-none">この日の出荷予定はありません</span>'}</div>`;
+    <div class="tw-list">${g.size ? [...g.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([t, l]) => chip(key, t, l)).join('') : '<span class="tw-none">この日の出荷予定はありません</span>'}</div>
+    ${nkCanEdit() ? `<button type="button" class="nk-pop">${nkFind(key, word) ? '納期変更を修正' : '「' + esc(word) + '」の納期変更を登録'}</button>` : ''}`;
+  pop.querySelector('.nk-pop')?.addEventListener('click', () => nkForm(key, word));
   document.body.appendChild(pop);
   const W = pop.offsetWidth, H = pop.offsetHeight;
   pop.style.left = Math.min(window.innerWidth - W - 8, cx + 8) + 'px';
@@ -21396,7 +21604,8 @@ function startRealtime() {
       const tbl = msg.payload?.data?.table;
       if (tbl === 'ot_requests' && typeof ktOnRealtime === 'function') ktOnRealtime();
       if (tbl === 'tw_stock') { if (document.getElementById('twd-overlay')?.classList.contains('open')) twdStockFill(); twkTopFill(); }
-      if (tbl === 'tw_done' || tbl === 'tw_start') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); if (typeof twdOnRealtime === 'function') twdOnRealtime(); }
+      if (tbl === 'nouki_change' || tbl === 'nouki_change_read') nkSoon();
+      else if (tbl === 'tw_done' || tbl === 'tw_start') { if (typeof tpwOnRealtime === 'function') tpwOnRealtime(); if (typeof dpOnRealtime === 'function') dpOnRealtime(); if (typeof twdOnRealtime === 'function') twdOnRealtime(); }
       else if (tbl) rtScheduleReload(tbl);
     }
     // phx_reply（join応答など）
@@ -21443,6 +21652,8 @@ function rtJoinChannel() {
           { event: '*', schema: 'public', table: 'tw_start' },
           { event: '*', schema: 'public', table: 'tw_stock' },
           { event: '*', schema: 'public', table: 'ot_requests' },
+          { event: '*', schema: 'public', table: 'nouki_change' },
+          { event: '*', schema: 'public', table: 'nouki_change_read' },
         ],
       },
     },
@@ -23916,6 +24127,8 @@ async function doLogin(restoreId) {
     if (typeof twkTopFill === 'function') twkTopFill();
     // 勤怠管理の承認待ち件数（メニューの赤い数字）
     if (typeof ktNavRefresh === 'function') ktNavRefresh();
+    // 納期変更のお知らせ（全員）
+    nkLoad();
     // TOPページの週間予定PDFを、自分が保存した書き込み済みバージョン（あれば）で表示
     if (typeof loadTopWeeklyPdf === 'function') loadTopWeeklyPdf();
     puStartAutoRefresh();
@@ -28061,11 +28274,13 @@ function twdOpen(key, evs, title) {
   const nOrders = new Set(evs.map(e => e.orderno)).size;
   const clients = [...new Set(groups.map(x => x.client))].join('・');
   window._twdUnits = []; window._twdGroups = groups; window._twdRecs = {};
+  const nkc = NK.ctx; NK.ctx = null; const nkr = nkc && nkFind(nkc.key, nkc.word);   // 週間予定の品目から開いたとき：納期変更
   ov.innerHTML = `<div class="twd-modal" role="dialog" aria-modal="true">
     <div class="twd-head">
       <div class="twd-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WD[d.getDay()]}</span></div>
-      <div class="twd-ttl"><small>${esc(clients)}　出荷予定</small><h3>${esc(title || '')}</h3></div>
+      <div class="twd-ttl"><small>${esc(clients)}　出荷予定${nkr ? `<span class="twd-nkinfo">納期変更 ${nkMd(nkr.from_date)}→${nkMd(nkr.to_date)}</span>` : ''}</small><h3>${esc(title || '')}</h3></div>
       <div class="twd-stats"><div><b>${groups.length}</b><small>品目</small></div><div><b>${total}</b><small>台</small></div><div><b>${nOrders}</b><small>受注</small></div></div>
+      ${nkc && nkCanEdit() ? `<button type="button" class="twd-nk">${nkr ? '納期変更を修正' : '納期変更'}</button>` : ''}
       <button type="button" class="twd-x" onclick="twdClose()" aria-label="閉じる">×</button>
     </div>
     <div class="twd-body">${groups.map((x, gi) => `
@@ -28097,6 +28312,7 @@ function twdOpen(key, evs, title) {
       </section>`).join('')}
     </div>
   </div>`;
+  ov.querySelector('.twd-nk')?.addEventListener('click', () => nkForm(nkc.key, nkc.word));
   ov.classList.add('open'); document.body.style.overflow = 'hidden';
   twdFillDocs(ov);
   twdFillPhotos(ov).finally(() => twdFillMeters());
