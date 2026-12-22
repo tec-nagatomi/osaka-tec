@@ -768,6 +768,8 @@
   @keyframes twWipPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow:0 0 0 3px rgba(245,158,11,.2); } }
   /* カレンダー内の仕掛中：どれも同じ（オレンジのしま模様の枠＋右上に「仕掛中」） */
   #page-top .ms-it.wip, #page-top .ts-chip.wip { position:relative; border-radius:3px; background:repeating-linear-gradient(135deg, rgba(245,158,11,.30) 0 6px, rgba(251,191,36,.08) 6px 12px) !important; box-shadow:0 0 0 2px #f59e0b !important; animation:twWipPulse 1.6s ease-in-out infinite; }
+  #page-top .ts-chip.done { opacity:.55; background:#f1f5f9 !important; color:#64748b !important; text-decoration:line-through; text-decoration-color:#94a3b8; }
+  #page-top .ts-chip.done::before { content:'✓'; color:#16a34a; font-weight:900; margin-right:3px; text-decoration:none; display:inline-block; }
   #page-top .ms-it.wip::after, #page-top .ts-chip.wip::after { content:'仕掛中'; position:absolute; right:-2px; top:-13px; font-size:9.5px; font-weight:800; color:#fff; background:#f59e0b; border-radius:4px; padding:0 4px; line-height:12px; white-space:nowrap; pointer-events:none; z-index:2; }
   #page-top .ts-chip.due.wip::after { content:'仕掛中'; margin:0; vertical-align:0; }
   .tpw-grp.wip { border-color:#f59e0b !important; } .tpw-grp.wip .tpw-day { background:repeating-linear-gradient(135deg,#fde68a 0 8px,#fef3c7 8px 16px) !important; color:#92400e; }
@@ -1230,7 +1232,7 @@
   @media (max-width: 760px) { .twd-card.twd-has-ph { flex-direction:column; } .twd-card .twd-pdg { flex:none; width:100%; } }
   .twd-pn { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
   .twd-pn b { font-size:15.5px; font-weight:800; color:#0f172a; } .twd-pn small { font-size:11px; color:#94a3b8; }
-  .twd-ot { font-family:'Segoe UI','Helvetica Neue',Arial,'Hiragino Sans','Meiryo',sans-serif; font-variant-numeric:tabular-nums; font-size:18px; font-weight:900; -webkit-text-stroke:.6px currentColor; paint-order:stroke fill; letter-spacing:.04em; line-height:1.25; color:#fff; background:var(--c); border-radius:8px; padding:3px 12px; box-shadow:0 1px 3px rgba(15,23,42,.18); align-self:center; }
+  .twd-ot { font-family:'Segoe UI','Helvetica Neue',Arial,'Hiragino Sans','Meiryo',sans-serif; font-variant-numeric:tabular-nums; font-size:18px; font-weight:800; letter-spacing:.04em; line-height:1.25; color:#fff; background:var(--c); border-radius:8px; padding:3px 12px; box-shadow:0 1px 3px rgba(15,23,42,.18); align-self:center; }
   .twd-pn b { font-size:17px !important; }
   .twd-cnt { font-size:12px; color:#64748b; white-space:nowrap; } .twd-cnt b { font-size:26px; font-weight:900; color:#0f172a; margin-right:2px; }
   .twd-card-all { align-self:center; height:34px; padding:0 14px; border:none; border-radius:9px; background:#0369a1; color:#fff; font-size:13px; font-weight:900; letter-spacing:.04em; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(3,105,161,.25); }
@@ -1432,7 +1434,7 @@
   #page-top .tp-mi.orders { --ic:#1d4ed8; --ic-bg:#dbeafe; } #page-top .tp-mi.schedule { --ic:#059669; --ic-bg:#d1fae5; }
   #page-top .tp-mi.progress { --ic:#0284c7; --ic-bg:#e0f2fe; } #page-top .tp-mi.inventory { --ic:#7c3aed; --ic-bg:#ede9fe; }
   #page-top .tp-mi.purchase { --ic:#d97706; --ic-bg:#fef3c7; } #page-top .tp-mi.outsourcing { --ic:#db2777; --ic-bg:#fce7f3; }
-  #page-top .tp-mi.productdate { --ic:#0891b2; --ic-bg:#cffafe; }
+  #page-top .tp-mi.productdate { --ic:#0891b2; --ic-bg:#cffafe; } #page-top .tp-mi.kintai { --ic:#4f46e5; --ic-bg:#e0e7ff; } #page-top .tp-mi .func-btn-label .nav-badge { margin-left:6px; vertical-align:1px; }
   #page-top .tp-week-h { flex-wrap:wrap; justify-content:space-between; }
   #page-top .tp-week-ttl { display:flex; align-items:center; gap:10px; margin-right:auto; }
   #page-top .ts-tabs { border-radius:9px; background:#f1f5f9; border:none; padding:3px; gap:2px; }
@@ -4431,6 +4433,11 @@
               <span class="tp-mt"><span class="func-btn-label">外注管理</span><span class="func-btn-sub">外注加工の依頼・進捗管理</span></span>
               <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
             </div>
+            <div class="func-btn tp-mi kintai" onclick="showPage('kintai', document.querySelector('[data-page=kintai]'))">
+              <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+              <span class="tp-mt"><span class="func-btn-label">勤怠管理<span class="nav-badge" id="tp-badge-kintai" style="display:none;" title="あなたの承認待ち"></span></span><span class="func-btn-sub">残業・休日出勤の申請・承認</span></span>
+              <svg class="tp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
             <div class="func-btn tp-mi productdate" onclick="showPage('productdate', document.querySelector('[data-page=productdate]'))">
               <span class="tp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
               <span class="tp-mt"><span class="func-btn-label">製品登録/変更</span><span class="func-btn-sub">製品マスタの登録・編集</span></span>
@@ -6146,8 +6153,6 @@
               <option value="搬送台">搬送台</option>
               <option value="作業費">作業費</option>
             </select>
-            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;color:#0369a1;cursor:pointer;" title="チェックすると、TOPの週間予定「巻取り」タブにこの製品の受注を出します（品名に巻取りが無くても）">
-              <input type="checkbox" id="pd-is_maki" style="width:15px;height:15px;"> 巻取り（TOPの「巻取り」に出す）</label>
           </div>
           <div class="pd-form-group">
             <label class="pd-form-label">販売先</label>
@@ -19174,7 +19179,8 @@ function parseExcelTehaijo(data, ci, filename) {
     model:        ci['部品型式'],   // 部品番号が SSS〜 のときの客先図番
     partname:     ci['部品名称'],   // 部品型式に ONLY/WIPER/STOPPER/SET が無いときに部品型式の後ろへ付ける
     quantity:     ci['数量'],
-    price:        ci['金額'],
+    price:        ci['単価'],   // 単価の列があればそれを使う
+    amount:       ci['金額'],   // 「金額」は合計（数量×単価）。単価の列が無いときは 金額÷数量 を単価にする
     originalno:   ci['オーダ'],
     deliverydate: ci['指示納期'],
     delivery_destination: ci['納場'],  // 「納場名」ではなく「納場」
@@ -19204,13 +19210,17 @@ function parseExcelTehaijo(data, ci, filename) {
       drawAlts = [key, drawingno]; drawingno = key;
     }
     const reqDate = reqDateCol !== undefined ? excelDateToStr(row[reqDateCol]) : '';
+    const num = v => parseFloat(String(v ?? '').replace(/[,，¥￥\s]/g, '')) || 0;
+    const qty = parseInt(String(row[colMap.quantity] ?? '').replace(/[,，\s]/g, '')) || 0;
+    let unit = colMap.price != null ? num(row[colMap.price]) : 0;
+    if (!unit && colMap.amount != null) { const amt = num(row[colMap.amount]); unit = qty > 1 ? Math.round(amt / qty * 100) / 100 : amt; }
     rows.push({
       orderdate:            /^\d{4}\/\d{2}\/\d{2}$/.test(reqDate) ? reqDate : fileDate,
       orderno,
       drawingno,
       _drawAlts:            drawAlts,
-      quantity:             parseInt(row[colMap.quantity]) || 0,
-      price:                parseFloat(row[colMap.price]) || 0,
+      quantity:             qty,
+      price:                unit,
       originalno:           String(row[colMap.originalno] || '').trim(),
       deliverydate:         excelDateToStr(row[colMap.deliverydate]),
       delivery_destination: String(row[colMap.delivery_destination] || '').trim(),
@@ -20162,12 +20172,14 @@ function twMatch(text, evs) {
   // ⅡⅢ（II/III）の違いは同じ機種の仲間として扱う（HCN-6800Ⅱ ⇔ HCN-6800）
   const base = k => k.replace(/(III|II|IV)$/, '');
   const bkeys = keys.map(base);
-  const exact = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return keys.includes(mk) || bkeys.includes(base(mk)); });
+  // 「HM-800/1000S」のように / で併記した機種は、/ の前（HM-800）と同じ機種として扱う
+  const mk0 = mk => mk.split('/')[0];
+  const exact = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return keys.includes(mk) || keys.includes(mk0(mk)) || bkeys.includes(base(mk)) || bkeys.includes(base(mk0(mk))); });
   // 同じ名前の機種があるときは、それに文字が足された別機種（A22 に対する A22S など）だけを外す。
   //   略記より短い機種（H-50H に対する H-50）は外さない
   if (exact.length) {
-    const ex = new Set(exact.map(ev => twKey(tsModel(twEvName(ev)))));
-    hit = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return ex.has(mk) || ![...ex].some(k => mk.startsWith(k)); });
+    const ex = new Set(exact.flatMap(ev => { const mk = twKey(tsModel(twEvName(ev))); return [mk, mk0(mk)]; }));
+    hit = hit.filter(ev => { const mk = twKey(tsModel(twEvName(ev))); return ex.has(mk) || ex.has(mk0(mk)) || ![...ex].some(k => mk.startsWith(k)); });
   }
   // OT番号の略記で絞り込み
   if (P.refs.length) {
@@ -20293,12 +20305,12 @@ function tpPartsShow(on) {
 // パーツのみ／巻取り の一覧（どちらも同じ表の形。TPP_MODE で切り替え）
 let TPP_MODE = 'parts';
 const TPP_MAKI_RE = /巻取|巻き取|ﾏｷﾄﾘ|マキトリ/;
-// 製品マスタで「巻取り」の印が付いた製品（品名に巻取りが無いもの）。受注とは客先図番（カッコの前）か品名で照らし合わせる
+// 製品マスタで品目区分が「巻取り」の製品（品名に巻取りが無いもの。以前の「巻取り」チェック済みも含む）。受注とは客先図番（カッコの前）か品名で照らし合わせる
 let _tppMaki = null;
 const tppDno = v => String(v || '').normalize('NFKC').replace(/\(.*$/, '').replace(/\s/g, '').toUpperCase();
 const tppNm = v => String(v || '').normalize('NFKC').replace(/\s/g, '');
 async function tppMakiLoad() {
-  const rows = await pnFetchAll('productdate?is_maki=eq.true&select=product_name,customer_drawing_no').catch(() => []);
+  const rows = await pnFetchAll(`productdate?or=(is_maki.eq.true,product_category.eq.${encodeURIComponent('巻取り')})&select=product_name,customer_drawing_no`).catch(() => []);
   const extra = rows.filter(r => !TPP_MAKI_RE.test(r.product_name || ''));
   _tppMaki = { dno: new Set(extra.map(r => tppDno(r.customer_drawing_no)).filter(x => x.length >= 4)), nm: new Set(extra.map(r => tppNm(r.product_name)).filter(Boolean)) };
   return _tppMaki;
@@ -20385,7 +20397,7 @@ async function tpPartsRender() {
     if (maki !== (TPP_MODE === 'maki')) return;   // 集計中に別のタブへ切り替えた
     pv.innerHTML = `<div class="tpp-head">${maki ? '巻取り' : 'パーツのみ'}の出荷予定 <b>${nItems}</b>件・<b>${nUnits}</b>台
         <span class="tpp-leg"><i class="dot"></i>週間予定に記載なし ${nUnl}台</span>
-        <small>（${maki ? '受注データの品名に「巻取り」が付くもの＋製品マスタで「巻取り」に印を付けた製品' : '受注データの区分「パーツのみ」'}　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
+        <small>（${maki ? '受注データの品名に「巻取り」が付くもの＋製品マスタの品目区分が「巻取り」の製品（週間予定に載っていなくても出します）' : '受注データの区分「パーツのみ」'}　${R.from.slice(5).replace('-', '/')}〜${R.to.slice(5).replace('-', '/')}　品名を押すと明細）</small></div>
       <table class="ts-table tpp-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>${maki ? '巻取り' : 'パーツ'}（品名×台数）</th></tr></thead><tbody>${html}</tbody></table>`;
   } catch (e) { pv.innerHTML = `<div class="ts-empty" style="color:#dc2626;">集計に失敗しました：${e.message}</div>`; }
 }
@@ -28348,7 +28360,8 @@ async function ktLoad() {
 let _ktNavT = null;
 async function ktNavRefresh() {
   const nb = document.getElementById('nav-badge-kintai'); if (!nb || !currentUser) return;
-  if (!(ktIsChief() || ktIsLeader())) { nb.style.display = 'none'; return; }
+  const tb = document.getElementById('tp-badge-kintai');
+  if (!(ktIsChief() || ktIsLeader())) { nb.style.display = 'none'; if (tb) tb.style.display = 'none'; return; }
   try {
     const [rows, users] = await Promise.all([
       pnFetchAll('ot_requests?status=in.(申請中,班長承認)&select=id,userid,department,status,work_date&order=id.desc'),
@@ -28357,6 +28370,7 @@ async function ktNavRefresh() {
     if (!KT.users.length) KT.users = users;
     const n = rows.filter(ktCanApprove).length;
     nb.style.display = n ? '' : 'none'; nb.textContent = n > 99 ? '99+' : n;
+    if (tb) { tb.style.display = nb.style.display; tb.textContent = nb.textContent; }
   } catch (e) { /* 取得失敗時は前の表示のまま */ }
 }
 function ktNavSoon() { clearTimeout(_ktNavT); _ktNavT = setTimeout(ktNavRefresh, 700); }
@@ -29516,11 +29530,14 @@ function twWipSet() {
 // データ表示（月間予定の受注データ・パーツのみ・巻取り）のチップに仕掛中の印
 function twMarkChips() {
   const W = twWipSet();
+  const tv0 = (typeof TPW !== 'undefined' && TPW.views[TPW.idx]) || null;
+  const D = (tv0 && tv0.key !== 'me' && TWVIEW.key === tv0.key) ? (TWVIEW.set || new Set()) : TWDONE.set;
   document.querySelectorAll('#page-top .ts-chip[onclick]').forEach(el => {
     const m = /^(tsOpen|tpPartsOpen)\((\d+)\)/.exec(el.getAttribute('onclick') || ''); if (!m) return;
     const src = m[1] === 'tsOpen' ? window._tsChips : window._tpParts; const x = src && src[+m[2]]; if (!x || !x.evs) return;
     const keys = [...new Set(x.evs.map(twUnitKey))], w = keys.filter(k => W.has(k)).length;
-    el.classList.toggle('wip', w > 0);
+    const dn = keys.length && keys.every(k => D.has(k));
+    el.classList.toggle('wip', w > 0); el.classList.toggle('done', !!dn && !w);
     if (w) el.dataset.wip = `仕掛中 ${w}/${keys.length}台`; else delete el.dataset.wip;
   });
 }
@@ -29528,7 +29545,12 @@ function twMarkChips() {
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(twMarkChips, 250); }).observe(pt, { childList: true, subtree: true }); }; go(); })();
 async function twDoneDraw() {
   if (typeof msMarkDone === 'function') msMarkDone();   // 月間予定のグレーアウトも合わせる
-  const st = document.getElementById('topweek-stage'); if (!st || !TWHIT.items.length) return;
+  const st = document.getElementById('topweek-stage');
+  if (!st || !TWHIT.items.length) {   // 週間予定PDFが無いときも、巻取り・パーツのみ・月間予定の印は合わせる
+    try { await Promise.all([twDoneLoad(), twStartLoad()]); } catch (e) {}
+    twMarkChips(); if (typeof msMarkDone === 'function') msMarkDone();
+    return;
+  }
   const seq = ++_twDoneSeq;
   await Promise.all([twDoneLoad(), twStartLoad()]);
   twMarkChips(); if (typeof msMarkDone === 'function') msMarkDone();
@@ -29624,8 +29646,7 @@ async function twMyDraw() {
       x = Math.max(x, r.x1);
       const d = twDateAt(r.y + r.h / 2);
       const evs = d ? twMatch(r.t, tsEventsOf(d)) : [];
-      const mine = evs.some(twMyHit);
-      if (!mine) continue;
+      if (!evs.some(twMyHit)) continue;
       hit++; holes.push({ x: r.x0 - 4, y: r.y - 2, w: r.x1 - r.x0 + 8, h: r.h + 5 });
       html += `<div class="tw-my-hit" style="left:${r.x0 - 4}px;top:${r.y - 2}px;width:${r.x1 - r.x0 + 8}px;height:${r.h + 5}px" title="${esc(r.t)}：My製品が入っています"></div>`;
     }
@@ -32446,7 +32467,6 @@ function openPdModal(id) {
       el.value = v;
     });
     pdSyncMakerSelect(rec.maker || '');
-    { const mk = document.getElementById('pd-is_maki'); if (mk) mk.checked = !!rec.is_maki; }
     window._pdmDocs = JSON.parse(JSON.stringify(rec.ot_docs || {})); window._pdmDocsTouched = new Set();
     pdPartsRender(pdPartsOf(rec));
     // 子レコードセクション表示・読み込み
@@ -32794,7 +32814,7 @@ async function savePdRecord() {
     ot_number:              document.getElementById('pd-ot_number').value.trim() || null,
     customer_drawing_no:    document.getElementById('pd-customer_drawing_no').value.trim() || null,
     product_category:       document.getElementById('pd-product_category').value.trim() || null,
-    is_maki:                !!document.getElementById('pd-is_maki')?.checked || /巻取|巻き取|ﾏｷﾄﾘ/.test(document.getElementById('pd-product_name')?.value || ''),
+    is_maki:                document.getElementById('pd-product_category').value.trim() === '巻取り' || /巻取|巻き取|ﾏｷﾄﾘ/.test(document.getElementById('pd-product_name')?.value || ''),
     parts:                  pdPartsCollect(),
     second_category:        pdPartsCollect()[0]?.cat || null,
     part_number:            pdPartsCollect()[0]?.no  || null,
