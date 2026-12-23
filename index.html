@@ -3605,6 +3605,8 @@
   .cat-sub.pp .pp-n { font-size:9.5px; font-weight:800; background:#0e7490; color:#fff; border-radius:7px; padding:1px 4px; line-height:1; }
   .cat-sub.pp.open { background:#0e7490; color:#fff; border-color:#0e7490; }
   .cat-sub.pp.open .pp-n { background:#fff; color:#0e7490; }
+  .twd-bkp:empty { display:none; } .twd-bkp { display:inline-flex; align-items:center; gap:4px; }
+  .twd-bkp .cat-sub { min-width:28px; height:24px; padding:0 9px; margin-left:0; border-radius:12px; font-size:12.5px; } .twd-bkp .cat-sub.pp .pp-n { font-size:11.5px; padding:2px 5px; border-radius:8px; }
   /* 詳細画面用：P番号を1つずつ大きなチップで表示 */
   .pp-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .pp-chip { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; border-radius:15px; border:1px solid #a5f3fc; background:#ecfeff; color:#0e7490; font-size:13px; font-weight:700; cursor:pointer; user-select:none; white-space:nowrap; }
@@ -5606,7 +5608,7 @@
         <div class="os-field">
           <label>作業区分</label>
           <input id="os-fBiko" placeholder="例）BDW">
-          <div class="os-hint">L＝レーザー　T＝タレパン　B＝ブレーキ　D＝段取り　W＝溶接　K＝組立　機械加工＝機械加工　塗装＝塗装</div>
+          <div class="os-hint">L＝レーザー　T＝タレパン　B＝ブレーキ　D＝段取り　W＝溶接　K＝組立　F＝バフ　機械加工＝機械加工　塗装＝塗装</div>
         </div>
         <div class="os-field">
           <label class="os-req">単品単価（1本あたり・加工単価）</label>
@@ -28340,7 +28342,7 @@ function twdOpen(key, evs, title) {
         <div class="pdg twd-pdg" id="twg${gi}" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}"><div class="pdg-main"><div class="pdg-empty"><div>読み込み中…</div></div></div></div>
         <div class="twd-card-main">
         <div class="twd-card-h">
-          <div class="twd-pn"><span class="twd-ot">${esc(x.ot)}</span><b>${esc(x.name)}</b>${x.dno ? `<small>客先図番 ${esc(x.dno)}</small>` : ''}</div>
+          <div class="twd-pn"><span class="twd-ot">${esc(x.ot)}</span><b>${esc(x.name)}</b><span class="twd-bkp" id="twb${gi}"></span>${x.dno ? `<small>客先図番 ${esc(x.dno)}</small>` : ''}</div>
           <span class="twd-fav" id="twf${gi}"></span>
           <div class="twd-cnt"><b>${x.units.length}</b>台</div>
           <button type="button" class="twd-card-all st" data-gi="${gi}" onclick="twdStartGroup(${gi}, this)">まとめて開始</button>
@@ -28953,7 +28955,7 @@ async function twdFillPhotos(ov) {
       const bases = [...new Set(boxes.map(b => b.dataset.ot).filter(o => o && o !== '-').map(baseOf))];
       const dnos = [...new Set(boxes.map(b => b.dataset.dno).filter(Boolean))];
       const orq = [...bases.map(b => `ot_number.ilike.*${b}*`), ...dnos.map(d => `customer_drawing_no.eq."${d}"`)].map(encodeURIComponent).join(',');
-      pds = orq ? await pnFetchAll(`productdate?select=designid,ot_number,customer_drawing_no,product_name,photos&or=(${orq})`) : [];
+      pds = orq ? await pnFetchAll(`productdate?select=designid,ot_number,customer_drawing_no,product_name,photos,parts,second_category,part_number,part_number_url&or=(${orq})`) : [];
     } catch (e) { console.warn('[明細] 製品写真の取得に失敗', e); pds = []; }
   }
   await pdFavLoad();
@@ -28964,6 +28966,13 @@ async function twdFillPhotos(ov) {
     // 製品マスタにあれば、品名の左に☆（お気に入り）
     // セット製品（OTが複数）はカードのOTごと、それ以外は製品全体でお気に入り
     const fav = document.getElementById(b.id.replace('twg', 'twf')); if (fav) fav.innerHTML = rec && rec.designid != null ? pdFavPill(rec.designid, otsOf(rec).length > 1 ? ot : '') + pdColPills(rec.designid, otsOf(rec).length > 1 ? ot : '') : '';
+    // 品名の横に BK・P の印（組立の人だけ）。製品マスタの部品情報。同じOTの製品が複数あれば、部品情報のあるほうを使う
+    const bkp = document.getElementById(b.id.replace('twg', 'twb'));
+    if (bkp && twTeamOn()) {
+      const partsOf = p => p ? ppAutoNone(p.product_name, pdPartsOf(p)) : [];
+      let ps = partsOf(rec); if (!ps.some(x => x && x.cat)) ps = pds.filter(p => otsOf(p).includes(ot)).map(partsOf).find(l => l.some(x => x && x.cat)) || [];
+      bkp.innerHTML = secondCategoryBadgeHtml('', '', '', ps);
+    }
     (window._twdRecs = window._twdRecs || {})[b.id.replace('twg', '')] = rec || null;
   });
   twdStockFill();
@@ -34701,8 +34710,8 @@ function osCanDeleteHistory(){
   const name = (currentUser?.loginname || '') + '|' + (currentUser?.userid || '');
   return name.includes('永冨') || name.toLowerCase().includes('nagatomi');
 }
-// 発注履歴の備考表示：L/T/B/D/W/K（レーザー/タレパン/ブレーキ/段取り/溶接/組立）の組み合わせのみ紫色で表示
-const OS_WORK_TYPE_MAP = { L:"レーザー", T:"タレパン", B:"ブレーキ", D:"段取り", W:"溶接", K:"組立" };
+// 発注履歴の備考表示：L/T/B/D/W/K/F（レーザー/タレパン/ブレーキ/段取り/溶接/組立/バフ）の組み合わせのみ紫色で表示
+const OS_WORK_TYPE_MAP = { L:"レーザー", T:"タレパン", B:"ブレーキ", D:"段取り", W:"溶接", K:"組立", F:"バフ" };
 function osWorkTypeHtml(text){
   const s = String(text||"").trim();
   if(!s) return "";
