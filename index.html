@@ -17239,25 +17239,36 @@ function takisawaParseList(lines) {
     const orderdate = dt ? ymd(dt[1], dt[2], dt[3]) : '';
     let name = dm ? rest.slice(dm.index + dm[1].length) : '';
     name = name.replace(D6, '\u0000').split('\u0000')[0].replace(/\s{2,}/g, ' ').trim();
-    // 受注数量・金額（日付のあと：数量 JPY 金額）
+    // 受注数量・金額（日付のあと：「数量 JPY 金額」）。JPYより前を数量、後ろを金額とする
     const after = l.slice(dt.index + dt[0].length);
-    const nums = (after.match(NUMS) || []).map(num).filter(v => !isNaN(v));
-    let qty = nums.length ? nums[0] : 1, amount = nums.length >= 2 ? nums[nums.length - 1] : 0;
-    if (qty > 9999) qty = 1;
-    // 2行目：OT番号・納期・単価
+    const numsOf = t => (t.match(NUMS) || []).map(num).filter(v => !isNaN(v));
+    const jm = after.match(/J\s?[PFR]\s?[YV]/i);
+    let qtyRead = 0, amount = 0;
+    if (jm) { qtyRead = numsOf(after.slice(0, jm.index))[0] || 0; amount = numsOf(after.slice(jm.index + jm[0].length)).pop() || 0; }
+    else { const nums = numsOf(after); if (nums.length >= 2) { qtyRead = nums[0]; amount = nums[nums.length - 1]; } else if (nums.length === 1) { if (nums[0] < 100) qtyRead = nums[0]; else amount = nums[0]; } }
+    if (qtyRead > 999) qtyRead = 0;   // 数量「1」が読めず、金額を数量と取り違えたとき
+    // 2行目：OT番号・納期・単価（右端の「注文更新日 26/12/16 13:10」は納期・単価と取り違えないよう先に消す）
     let otRead = '', deliverydate = '', price = 0;
     const l2 = lines[i + 1] || '';
     if (!/K\s?[0-9O]{6}/.test(l2)) {
       const o = ocrNormalize(l2).match(/[0O]T\s?-\s?(\d{6}(?:-\d{1,2})?)/); if (o) otRead = 'OT-' + o[1];
-      const d2 = l2.match(D6);
-      if (d2) {
-        deliverydate = ymd(d2[1], d2[2], d2[3]);
-        const pn = (l2.slice(d2.index + d2[0].length).match(NUMS) || []).map(num).filter(v => !isNaN(v));
-        if (pn.length) price = pn[0];
-      }
+      const dates = [...l2.matchAll(new RegExp(D6.source, 'g'))].map(m => ({ k: ymd(m[1], m[2], m[3]), s: m.index, e: m.index + m[0].length }));
+      const isStamp = d => /^\s*\d{1,2}\s?[:;：.]\s?\d{2}(?!\d)/.test(l2.slice(d.e)) || (orderdate && d.k <= orderdate);
+      const st = dates.find(isStamp), dl = dates.find(d => !isStamp(d));
+      if (dl) deliverydate = dl.k;
+      const end = st ? st.s : l2.length;
+      if (dl) price = numsOf(l2.slice(dl.e, Math.max(dl.e, end)))[0] || 0;
+      else if (st) { const m = l2.slice(0, st.s).match(/(\d{1,3}(?:\s?[,.]\s?\d{3})+)\s*$/); if (m) price = num(m[1]); }   // 納期が読めないとき：更新日の直前の金額
+      if (price < 100) price = 0;
       i++;
     }
-    if (!price && amount && qty) price = Math.round(amount / qty);
+    // 数量・単価・金額の突き合わせ：単価×数量＝金額 になるように決める
+    const okQ = q => Number.isInteger(q) && q >= 1 && q <= 999;
+    let qty = 1;
+    if (price && amount && okQ(amount / price)) qty = amount / price;
+    else if (price && amount) { qty = qtyRead || 1; console.warn('[TAKISAWA 注文一覧] 単価×数量が金額と合いません（要確認）', { orderno, qtyRead, price, amount }); }
+    else qty = qtyRead || 1;
+    if (!price && amount) price = Math.round(amount / qty);
     if (!amount && price) amount = price * qty;
     items.push({ orderno, orderdate, qty, price, amount, drawingno, deliverydate, name, otRead });
   }
@@ -19578,8 +19589,24 @@ function ordSanitizeRow(r) {
   return row;
 }
 
+// 読み違いと思われる行（数量に金額が入った・納期が印刷日時になった など）。数量の分だけ子データができるので、保存の前に必ず確認する
+function ordSuspectRows(rows) {
+  const n = v => Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0, d = v => String(v || '').replace(/\//g, '-');
+  return rows.map(r => {
+    const q = n(r.quantity), p = n(r.price), why = [];
+    if (q >= 300) why.push(`数量が ${q.toLocaleString()}`);
+    else if (q >= 50 && q === p) why.push(`数量と単価が同じ ${q}`);
+    if (r._ocr && p > 0 && p < 100) why.push(`単価が ${p}円`);
+    if (r._ocr && !r.deliverydate) why.push('納期が読めていない');
+    else if (r._ocr && r.orderdate && d(r.deliverydate) <= d(r.orderdate)) why.push(`納期 ${r.deliverydate} が受注日以前`);
+    return why.length ? `・${r.orderno || '(番号なし)'} ${r.drawingno || ''}：${why.join('、')}` : '';
+  }).filter(Boolean);
+}
+
 async function saveToSupabase() {
   if (!extractedRows.length) return;
+  const sus = ordSuspectRows(extractedRows);
+  if (sus.length && !confirm(`読み違いと思われる行が ${sus.length}件 あります。\n\n${sus.slice(0, 15).join('\n')}${sus.length > 15 ? `\n…ほか${sus.length - 15}件` : ''}\n\n注文書と見比べてください。このまま保存しますか？\n（キャンセルすると保存しません）`)) return;
   stopSaveNudge();
   rtSuppress();  // 自分の受注登録／変更保存による再読込を抑制（確認ダイアログ経由も含む）
   const btn = document.getElementById('save-btn');
