@@ -18285,6 +18285,18 @@ function extractYuasaRows(full, rawItems) {
     // ※客先図番は品名欄の型式コード（例: 6B8639-001）のまま
     if (/^\d{10,}$/.test(clientOrderNo)) originalno = clientOrderNo;
 
+    // ジェイテクト等：品名の後ろに「貴社図番:T0-51CM0075-A」と書いてあるときは、それを客先図番にする
+    //   （下の行の OT-117050 はOT番号。原番には「貴社図番…」を除いた品名を入れる）
+    for (const g of [grp, gi1, gi2, gi3]) {
+      if (!g) continue;
+      const line = g.items.filter(t => t.x >= 100 && t.x < 330 && t !== osakaItem).sort((a, b) => a.x - b.x).map(t => t.text.trim()).join(' ');
+      const km = line.match(/貴社図番\s*[:：]?\s*([A-Z0-9][A-Z0-9\-]{3,})/i);
+      if (!km) continue;
+      drawingno = km[1].toUpperCase();
+      if (/貴社図番/.test(originalno)) originalno = originalno.replace(/\s*貴社図番\s*[:：]?\s*[A-Z0-9\-]*/i, '').trim();
+      break;
+    }
+
     console.log('[Yuasa result]', { orderno, drawingno, otNumber, quantity, unit, price, originalno, deliverydate });
 
     rows.push({
@@ -18299,6 +18311,9 @@ function extractYuasaRows(full, rawItems) {
       delivery_destination: null,
       shippingdate:         null,
       _otNumber:            otNumber || undefined,
+      // 同じ注文番号・同じ客先図番の行（1台ずつ5行など）は、数量を合計して1件にまとめる
+      //   （まとめないと、保存のときに「受注番号＋図番」の重複として2行目から捨てられる）
+      _yuasaMerge:          !!drawingno,
     });
   }
 
