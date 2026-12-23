@@ -734,10 +734,12 @@
   .ay-tag.yes { background:#16a34a; color:#fff; } .ay-tag.no { background:#e2e8f0; color:#475569; } .ay-tag.gray { background:#f1f5f9; color:#94a3b8; font-size:11.5px; font-weight:700; }
   .ay-kind { flex-shrink:0; font-size:11px; font-weight:800; color:#0369a1; background:#e0f2fe; border-radius:6px; padding:3px 6px; }
   .ay-ck-tx { flex:1; font-size:12.5px; color:#1f2937; line-height:1.5; padding-top:2px; }
-  .ay-tbl { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid #bbf7d0; border-radius:8px; overflow:hidden; font-size:12.5px; }
-  .ay-tbl th { background:#dcfce7; color:#166534; font-size:11px; font-weight:800; text-align:left; padding:5px 8px; }
-  .ay-tbl td { padding:5px 8px; border-top:1px solid #f0fdf4; color:#1f2937; vertical-align:top; } .ay-tbl td.pn { font-weight:800; color:#14532d; white-space:nowrap; }
-  .ay-tbl .q { text-align:center; width:52px; font-weight:800; } .ay-tbl td.nt { color:#b45309; } .ay-tbl tr.cont td { border-top-color:transparent; } .ay-dt { color:#94a3b8; font-weight:600; }
+  .ay-ps { columns:2 330px; column-gap:8px; font-family:'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP',sans-serif; }
+  .ay-p { break-inside:avoid; margin-bottom:8px; background:#fff; border:1px solid #a7e3bd; border-radius:8px; overflow:hidden; color:#1f2937; }
+  .ay-ph, .ay-pr { display:flex; align-items:center; gap:10px; padding:5px 10px; } .ay-p .nm { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .ay-ph { background:#dcfce7; font-size:14.5px; font-weight:700; color:#14532d; } .ay-pr { font-size:13.5px; font-weight:400; border-top:1px solid #e5e7eb; padding-left:20px; } .ay-ph + .ay-pr { border-top:none; }
+  .ay-q { flex-shrink:0; min-width:44px; text-align:right; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; } .ay-q i { font-style:normal; font-size:12px; font-weight:400; color:#64748b; margin-right:2px; }
+  .ay-n { display:inline-block; margin-left:8px; padding:0 7px; border-radius:5px; background:#ffedd5; color:#9a3412; font-size:12px; font-weight:700; font-style:normal; line-height:1.6; }
   .ay-memo { display:flex; gap:8px; margin-top:6px; padding:6px 8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; } .ay-memo .ay-lb { color:#92400e; }
   .ay-memo ul { margin:0; padding-left:16px; color:#78350f; font-size:12.5px; line-height:1.5; }
   .twd-stock:empty { display:none; }
@@ -29564,11 +29566,17 @@ function assyHtml(r, ot) {
   const ckNo = caulk.length && caulk.every(x => /なし|無し|不要/.test([x.p, x.part, x.note].join(' ')));
   const ckLbl = caulk.map(x => (x.p.match(CK) || ['コーキング'])[0]).find(Boolean) || 'コーキング';
   const sum = [caulk.length ? (ckNo ? 'コーキング無' : 'コーキング有') : '', parts.length ? `取付部品${parts.filter(x => !x.cont).length}点` : '', memo.length ? `メモ${memo.length}` : ''].filter(Boolean).join('・');
+  // 取付部品：部品ごとに1つの枠にまとめ、使うビスなどをその中に並べる（「〃」の行は出さない）
+  const grp = [];
+  parts.forEach(x => { if (!x.cont || !grp.length) grp.push({ p: x.p, rows: [] }); const g = grp[grp.length - 1], part = x.part === '-' ? '' : x.part;
+    if (!x.cont && !part) { g.q = x.q; g.note = x.note; } else g.rows.push({ ...x, part }); });
+  const qty = q => q ? `<b class="ay-q"><i>×</i>${esc(q)}</b>` : '', nt = n => n ? `<em class="ay-n">${esc(n)}</em>` : '';
+  const card = g => `<div class="ay-p"><div class="ay-ph"><span class="nm">${esc(g.p || '（部品名なし）')}${nt(g.note)}</span>${qty(g.q)}</div>${g.rows.map(x => `<div class="ay-pr"><span class="nm">${esc(x.part || '（記載なし）')}${nt(x.note)}</span>${qty(x.q)}</div>`).join('')}</div>`;
   return `<div class="ay-box${AY_OPEN.has(ot) ? ' open' : ''}" data-ot="${esc(ot)}">
     <div class="ay-h" onclick="assyToggle(this)"><span class="ay-arw">▽</span><b class="ay-t">組立情報</b><span class="ay-sum">${esc(sum)}</span><small title="${esc(r.src || '')}">${/手入力/.test(r.src || '') ? '' : '部品員数より'}</small>${edBtn}</div>
     <div class="ay-body">
     <div class="ay-ck"><span class="ay-lb">コーキング<small>（シリコン）</small></span>${!caulk.length ? '<span class="ay-tag gray">記載なし</span>' : ckNo ? '<span class="ay-tag no">無</span>' : '<span class="ay-tag yes">有</span>'}<span class="ay-ck-tx">${ckTx.map(esc).join('<br>')}</span></div>
-    ${parts.length ? `<table class="ay-tbl"><thead><tr><th>取付部品名</th><th>サイズ・型番</th><th class="q">数量</th><th>備考</th></tr></thead><tbody>${parts.map(x => `<tr${x.cont ? ' class="cont"' : ''}><td class="pn">${x.cont ? '<span class="ay-dt">〃</span>' : esc(x.p)}</td><td>${esc(x.part === '-' ? '' : x.part)}</td><td class="q">${esc(x.q)}</td><td class="nt">${esc(x.note)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${parts.length ? `<div class="ay-ps">${grp.map(card).join('')}</div>` : ''}
     ${memo.length ? `<div class="ay-memo"><span class="ay-lb">組立メモ</span><ul>${memo.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     </div>
   </div>`;
