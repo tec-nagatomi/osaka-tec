@@ -721,11 +721,17 @@
   .aye-seg { display:inline-flex; border:1.5px solid #16a34a; border-radius:8px; overflow:hidden; align-self:flex-start; }
   .aye-seg button { border:none; background:#fff; color:#15803d; padding:6px 16px; font-weight:800; font-size:13px; cursor:pointer; font-family:inherit; } .aye-seg button + button { border-left:1.5px solid #16a34a; } .aye-seg button.on { background:#16a34a; color:#fff; }
   .aye-chk { font-size:12.5px; color:#334155; display:flex; align-items:center; gap:4px; }
-  .aye-bd textarea, .aye-tbl input { width:100%; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; font-size:13px; font-family:inherit; }
-  .aye-bd textarea:focus, .aye-tbl input:focus { outline:none; border-color:#16a34a; box-shadow:0 0 0 2px #bbf7d0; }
-  .aye-tbl { width:100%; border-collapse:collapse; } .aye-tbl th { font-size:11px; color:#166534; text-align:left; padding:3px 4px; background:#f0fdf4; } .aye-tbl td { padding:3px 4px; }
-  .aye-op { white-space:nowrap; } .aye-op button { width:24px; height:26px; border:1px solid #e2e8f0; background:#f8fafc; border-radius:5px; font-size:10px; color:#64748b; cursor:pointer; margin-left:2px; } .aye-op button.del { color:#dc2626; font-size:12px; }
-  .aye-add { align-self:flex-start; border:1.5px dashed #16a34a; background:#f0fdf4; color:#15803d; border-radius:7px; padding:5px 14px; font-weight:800; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  .aye-bd textarea, .aye-g input { width:100%; box-sizing:border-box; border:1px solid #94a3b8; border-radius:7px; padding:7px 10px; font-size:14.5px; color:#0f172a; background:#fff; font-family:'Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans JP',sans-serif; font-weight:400; }
+  .aye-bd textarea { field-sizing:content; min-height:38px; resize:vertical; }
+  .aye-g input { height:38px; } .aye-g input::placeholder, .aye-bd textarea::placeholder { color:#94a3b8; font-weight:400; }
+  .aye-bd textarea:focus, .aye-g input:focus { outline:none; border-color:#16a34a; box-shadow:0 0 0 3px #bbf7d0; }
+  .aye-g { border:1px solid #86d3a4; border-radius:10px; background:#fff; margin-bottom:10px; overflow:hidden; }
+  .aye-gh, .aye-r { display:grid; grid-template-columns:minmax(0,1fr) 76px minmax(0,190px) 92px; gap:8px; align-items:center; padding:7px 10px; } .aye-gh { background:#dcfce7; } .aye-r { padding:4px 10px 4px 28px; } .aye-rs { padding-top:5px; }
+  .aye-g .aye-p { font-weight:700; } .aye-g .aye-q { text-align:right; font-size:16px; font-weight:700; } .aye-g .aye-q::placeholder { font-size:13px; }
+  .aye-op { display:flex; gap:4px; justify-content:flex-end; } .aye-op button, .aye-del { width:28px; height:34px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; font-size:11px; color:#475569; cursor:pointer; padding:0; } .aye-op .del, .aye-del { color:#dc2626; font-size:13px; } .aye-del { justify-self:end; }
+  .aye-addr { margin:3px 0 9px 28px; border:none; background:none; color:#15803d; font-size:13px; font-weight:700; cursor:pointer; padding:5px 4px; font-family:inherit; } .aye-addr:hover { text-decoration:underline; }
+  .aye-add { width:100%; border:1.5px dashed #16a34a; background:#f0fdf4; color:#15803d; border-radius:9px; padding:10px 14px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; } .aye-add:focus-visible { outline:3px solid #86efac; }
+  @media (max-width:620px) { .aye-gh, .aye-r { grid-template-columns:minmax(0,1fr) 70px 92px; } .aye-r { padding-left:16px; grid-template-columns:minmax(0,1fr) 70px 30px; } .aye-gh .aye-n, .aye-r .aye-n { grid-column:1 / 3; grid-row:2; } .aye-addr { margin-left:14px; } }
   .aye-ft { display:flex; gap:8px; align-items:center; padding:10px 16px; border-top:1px solid #e2e8f0; } .aye-who { flex:1; }
   .aye-cancel, .aye-save { height:36px; padding:0 18px; border-radius:8px; font-weight:800; font-size:13.5px; cursor:pointer; font-family:inherit; } .aye-cancel { border:1px solid #cbd5e1; background:#fff; color:#475569; } .aye-save { border:none; background:#16a34a; color:#fff; } .aye-save:disabled { opacity:.6; } .ay-t { font-size:14px; font-weight:900; color:#15803d; } .ay-box.none .ay-t { color:#94a3b8; font-size:12.5px; } .ay-h small { font-size:10.5px; color:#64748b; }
   .ay-lb { display:inline-block; min-width:120px; font-size:12px; font-weight:800; color:#166534; } .ay-lb small { font-weight:600; font-size:10.5px; }
@@ -29504,44 +29510,94 @@ function assyEdit(ot) {
   const ckState = !caulk.length ? '' : caulk.every(x => /なし|無し|不要/.test([x.p, x.part, x.note].join(' '))) ? 'no' : 'yes';
   const ckNote = caulk.map(x => [x.part, x.note].filter(t => t && !/^(なし|無し|不要)$/.test(t)).join('　')).filter(Boolean).join('\n');
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const row = x => `<tr><td><input class="aye-p" value="${esc(x.p)}" placeholder="〃（上と同じ）"></td><td><input class="aye-u" value="${esc(x.part)}"></td><td><input class="aye-q" value="${esc(x.q)}" inputmode="numeric"></td><td><input class="aye-n" value="${esc(x.note)}"></td>
-    <td class="aye-op"><button type="button" title="上へ" onclick="assyRowMove(this,-1)">▲</button><button type="button" title="下へ" onclick="assyRowMove(this,1)">▼</button><button type="button" class="del" title="この行を消す" onclick="this.closest('tr').remove()">✕</button></td></tr>`;
+  // 取付部品は「部品の枠」の中に「使うビス・型番」を並べる（表示と同じ形）
+  const fld = (c, v, ph, dl, extra = '') => `<input class="${c}" value="${esc(v)}" placeholder="${ph}"${dl ? ` list="aye-dl-${dl}"` : ''} autocomplete="off" ${extra}>`;
+  const num = 'inputmode="numeric" onfocus="this.select()" aria-label="数量"';
+  const row = (x = {}) => `<div class="aye-r">${fld('aye-u', x.part === '-' ? '' : x.part, 'ビス・サイズ・型番', 'u')}${fld('aye-q', x.q, '数量', '', num)}${fld('aye-n', x.note, '備考', 'n')}<button type="button" class="aye-del" title="この行を消す" aria-label="この行を消す" onclick="this.closest('.aye-r').remove()">✕</button></div>`;
+  const group = (g = { rows: [{}] }) => `<div class="aye-g"><div class="aye-gh">${fld('aye-p', g.p, '取付部品名（例：ワイパー）', 'p')}${fld('aye-q', g.q, '数量', '', num)}${fld('aye-n', g.note, '備考', 'n')}
+      <span class="aye-op"><button type="button" title="部品ごと上へ" aria-label="上へ" onclick="assyGroupMove(this,-1)">▲</button><button type="button" title="部品ごと下へ" aria-label="下へ" onclick="assyGroupMove(this,1)">▼</button><button type="button" class="del" title="この部品を消す" aria-label="この部品を消す" onclick="assyGroupDel(this)">✕</button></span></div>
+    <div class="aye-rs">${g.rows.map(row).join('')}</div><button type="button" class="aye-addr" onclick="assyAddRow(this.closest('.aye-g'))">＋ ビス・型番を追加</button></div>`;
+  const grp = [];
+  parts.forEach(x => { if (x.p || !grp.length) grp.push({ p: x.p, rows: [] }); const g = grp[grp.length - 1];
+    if (x.p && (!x.part || x.part === '-')) { g.q = x.q; g.note = x.note; } else g.rows.push(x); });
   const ov = document.createElement('div'); ov.className = 'twa-ov'; ov.id = 'aye-ov';
   ov.innerHTML = `<div class="aye-box" role="dialog">
-    <div class="aye-hd"><b>組立情報を編集</b><span class="aye-ot">${esc(ot)}</span>${saveOt !== ot ? `<small>（${esc(saveOt)} の情報として保存）</small>` : ''}<button class="aye-x" onclick="document.getElementById('aye-ov').remove()">×</button></div>
+    <div class="aye-hd"><b>組立情報を編集</b><span class="aye-ot">${esc(ot)}</span>${saveOt !== ot ? `<small>（${esc(saveOt)} の情報として保存）</small>` : ''}<button class="aye-x" aria-label="閉じる" onclick="assyClose()">×</button></div>
     <div class="aye-bd">
       <div class="aye-sec"><div class="aye-lb">コーキング（シリコン）</div>
         <div class="aye-seg" data-v="${ckState}">${[['', '記載なし'], ['yes', '有'], ['no', '無']].map(([v, l]) => `<button type="button" data-v="${v}" class="${v === ckState ? 'on' : ''}" onclick="this.parentNode.dataset.v='${v}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
-        <textarea id="aye-ckn" rows="2" placeholder="塗る場所など（例：溶接部肉盛り）">${esc(ckNote)}</textarea></div>
-      <div class="aye-sec"><div class="aye-lb">取付部品 <small>部品名を空にすると「〃（上と同じ部品）」になります</small></div>
-        <table class="aye-tbl"><thead><tr><th>取付部品名</th><th>サイズ・型番</th><th style="width:64px">数量</th><th>備考</th><th style="width:84px"></th></tr></thead><tbody id="aye-rows">${(parts.length ? parts : [{ p: '', part: '', q: '', note: '' }]).map(row).join('')}</tbody></table>
-        <button type="button" class="aye-add" onclick="document.getElementById('aye-rows').insertAdjacentHTML('beforeend',window._ayeRow({p:'',part:'',q:'',note:''}))">＋ 行を追加</button></div>
+        <textarea id="aye-ckn" rows="1" placeholder="塗る場所など（例：溶接部肉盛り）" oninput="if(this.value.trim()&&!this.closest('.aye-sec').querySelector('.aye-seg').dataset.v)this.closest('.aye-sec').querySelector('.aye-seg [data-v=yes]').click()">${esc(ckNote)}</textarea></div>
+      <div class="aye-sec"><div class="aye-lb">取付部品 <small>Enterで次の欄へ。文字を入れると、これまでに使った名前が候補に出ます</small></div>
+        <div id="aye-rows">${(grp.length ? grp : [undefined]).map(g => group(g)).join('')}</div>
+        <button type="button" class="aye-add" onclick="assyAddGroup()">＋ 取付部品を追加</button></div>
       <div class="aye-sec"><div class="aye-lb">組立メモ <small>1行に1つ</small></div>
         <textarea id="aye-memo" rows="3" placeholder="例：仕上げにMD40塗布">${esc(memo.join('\n'))}</textarea></div>
     </div>
-    <div class="aye-ft"><span class="aye-who">${r && r.updated_by ? '' : ''}</span><button class="aye-cancel" onclick="document.getElementById('aye-ov').remove()">キャンセル</button><button class="aye-save" onclick="assySave('${esc(saveOt)}')">保存</button></div>
+    <div class="aye-ft"><span class="aye-who">${r && r.updated_by ? '' : ''}</span><button class="aye-cancel" onclick="assyClose()">キャンセル</button><button class="aye-save" onclick="assySave('${esc(saveOt)}')">保存</button></div>
   </div>`;
-  window._ayeRow = row; window._ayeKeep = keep; window._ayeSrc = r && r.src || '手入力';
-  ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); });
+  window._ayeRow = row; window._ayeGroup = group; window._ayeKeep = keep; window._ayeSrc = r && r.src || '手入力';
+  ov.addEventListener('mousedown', e => { if (e.target === ov) assyClose(); });
+  ov.addEventListener('keydown', assyEnter);
   document.body.appendChild(ov);
+  window._ayeOrg = JSON.stringify(assyCollect(ov).items);
+  assyWords();
 }
-function assyRowMove(btn, d) { const tr = btn.closest('tr'); const sib = d < 0 ? tr.previousElementSibling : tr.nextElementSibling; if (sib) d < 0 ? sib.before(tr) : sib.after(tr); }
-async function assySave(ot) {
-  const ov = document.getElementById('aye-ov'); if (!ov) return;
-  const v = ov.querySelector('.aye-seg').dataset.v, ckn = ov.querySelector('#aye-ckn').value.trim();
-  const items = [];
+// 入力の候補（これまでの組立情報で使った部品名・型番・備考。よく使う順）
+async function assyWords() {
+  if (!ASSY.words) { try { ASSY.words = await pnFetchAll('assy_words?select=kind,word,n&order=n.desc,kind.asc,word.asc'); } catch (e) { console.warn('[組立情報] 候補の読込失敗', e); return; } }
+  const ov = document.getElementById('aye-ov'); if (!ov || ov.querySelector('datalist')) return;
+  ['p', 'u', 'n'].forEach(k => { const d = document.createElement('datalist'); d.id = 'aye-dl-' + k; ASSY.words.filter(w => w.kind === k).forEach(w => { const o = document.createElement('option'); o.value = w.word; d.appendChild(o); }); ov.appendChild(d); });
+}
+function assyAddRow(g) { const rs = g.querySelector('.aye-rs'); rs.insertAdjacentHTML('beforeend', window._ayeRow()); rs.lastElementChild.querySelector('input').focus(); }
+function assyAddGroup() { const b = document.getElementById('aye-rows'); b.insertAdjacentHTML('beforeend', window._ayeGroup()); const g = b.lastElementChild; g.querySelector('.aye-p').focus(); g.scrollIntoView({ block: 'nearest' }); }
+function assyGroupMove(btn, d) { const g = btn.closest('.aye-g'), sib = d < 0 ? g.previousElementSibling : g.nextElementSibling; if (sib) { d < 0 ? sib.before(g) : sib.after(g); g.scrollIntoView({ block: 'nearest' }); } }
+function assyGroupDel(btn) { const g = btn.closest('.aye-g'), n = [...g.querySelectorAll('input')].filter(i => i.value.trim()).length;
+  if (n > 1 && !confirm(`「${g.querySelector('.aye-p').value.trim() || '部品名なし'}」を、中のビス・型番ごと消しますか？`)) return; g.remove(); }
+// Enter：部品名→数量→ビス→数量→次のビス…と進む。最後の行まで入れてEnterを押すと、行が増える
+function assyEnter(e) {
+  const t = e.target; if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || t.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const line = t.closest('.aye-r, .aye-gh'), g = t.closest('.aye-g'); if (!line || !g) return;
+  if (t.matches('.aye-p, .aye-u') && (t.value.trim() || t.matches('.aye-p'))) { line.querySelector('.aye-q').focus(); return; }
+  const next = line.matches('.aye-gh') ? g.querySelector('.aye-r') : line.nextElementSibling;
+  if (next) { next.querySelector('input').focus(); return; }
+  if (line.matches('.aye-r') && ![...line.querySelectorAll('input')].some(i => i.value.trim())) { const ng = g.nextElementSibling; ng ? ng.querySelector('.aye-p').focus() : document.querySelector('#aye-ov .aye-add').focus(); return; }   // 空の行でEnter：この部品は終わり
+  assyAddRow(g);
+}
+// 画面の入力を、保存する形（部品名の行＋部品名が空の続きの行）に直す。bad＝部品名が抜けている枠
+function assyCollect(ov) {
+  const v = ov.querySelector('.aye-seg').dataset.v, ckn = ov.querySelector('#aye-ckn').value.trim(), items = []; let bad = null;
   if (v === 'yes') items.push({ p: 'コーキング', part: '', q: '', note: ckn.replace(/\n+/g, '　'), proc: '' });
   if (v === 'no') items.push({ p: 'コーキング', part: '', q: '', note: 'なし' + (ckn ? '　' + ckn.replace(/\n+/g, '　') : ''), proc: '' });
-  ov.querySelectorAll('#aye-rows tr').forEach(tr => { const g = c => tr.querySelector(c).value.trim(); const it = { p: g('.aye-p'), part: g('.aye-u'), q: g('.aye-q'), note: g('.aye-n'), proc: '' };
-    if (it.p || it.part || it.q || it.note) { if (!it.p && !it.part && it.note) it.part = '-'; items.push(it); } });
+  ov.querySelectorAll('.aye-g').forEach((el, gi) => {
+    const g = (b, c) => b.querySelector(c).value.trim(), h = el.querySelector('.aye-gh');
+    const hd = { p: g(h, '.aye-p'), part: '', q: g(h, '.aye-q'), note: g(h, '.aye-n'), proc: '' };
+    const rs = [...el.querySelectorAll('.aye-r')].map(r => ({ p: '', part: g(r, '.aye-u'), q: g(r, '.aye-q'), note: g(r, '.aye-n'), proc: '' })).filter(x => x.part || x.q || x.note);
+    if (!hd.p && !hd.q && !hd.note && !rs.length) return;
+    if (!hd.p && (gi > 0 || hd.q || hd.note)) bad = bad || h.querySelector('.aye-p');
+    rs.forEach(x => { if (!x.part) x.part = '-'; });
+    if (!hd.q && !hd.note && rs.length) rs[0].p = hd.p; else items.push(hd);   // 部品名だけの見出しは、1行目の型番と同じ行にする
+    items.push(...rs);
+  });
   ov.querySelector('#aye-memo').value.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => items.push({ p: '', part: '', q: '', note: t, proc: '' }));
+  return { items, bad };
+}
+function assyClose() {
+  const ov = document.getElementById('aye-ov'); if (!ov) return;
+  if (JSON.stringify(assyCollect(ov).items) !== window._ayeOrg && !confirm('入力した内容を保存せずに閉じますか？')) return;
+  ov.remove();
+}
+async function assySave(ot) {
+  const ov = document.getElementById('aye-ov'); if (!ov) return;
+  const { items, bad } = assyCollect(ov);
+  if (bad) { alert('取付部品名が入っていない枠があります'); bad.focus(); return; }
   items.push(...(window._ayeKeep || []));
   const btn = ov.querySelector('.aye-save'); btn.disabled = true; btn.textContent = '保存中…';
   try {
     const rec = { ot, src: window._ayeSrc, items, updated_at: new Date().toISOString(), updated_by: currentUser && currentUser.userid };
     const r = await fetch(`${SUPABASE_URL}/rest/v1/assy_info?on_conflict=ot`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([rec]) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    ASSY.cache.set(ot, rec); AY_OPEN.add(ot);
+    ASSY.cache.set(ot, rec); AY_OPEN.add(ot); ASSY.words = null;
     document.querySelectorAll('#twd-overlay .twd-assy').forEach(b => { const base = (String(b.dataset.ot).match(/^OT-\d{6}/) || [b.dataset.ot])[0];
       if (b.dataset.ot === ot || base === ot) { if (b.dataset.ot !== ot) AY_OPEN.add(b.dataset.ot); b.innerHTML = assyHtml(ASSY.cache.get(b.dataset.ot) || rec, b.dataset.ot); } });
     ov.remove();
