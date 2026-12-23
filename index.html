@@ -31458,6 +31458,8 @@ async function printInspectionSheets(dateKey) {
 
 // ▼ マザックの検査表だけ、検査日の西暦を固定する（西暦ありで印刷したとき）
 const MAZAK_INSPECT_YEAR = 2027;
+// ▼ オークマの検査表は、検査日の西暦を聞かずに必ずこの年を入れる
+const OKUMA_INSPECT_YEAR = 2027;
 // 品目区分「巻取り」はカバーと同じ扱い（シール番号の採番・子データの作成・カバーの絞り込み）
 function catIsCover(c) { return c === 'カバー' || c === '巻取り'; }
 // オークマの検査表か（客先図番が2つ書いてある様式は、印刷時に受注の客先図番だけにする）
@@ -31512,14 +31514,28 @@ function showInspectDialog(label, count, items, totalCount, unchecked, keepOrder
     console.log('[検査表] マザックLGM向けは印刷しません', lgmSkip.map(it => `${it.ot_number} ${it.sealno || ''}`));
   }
   const existing = document.getElementById('inspect-dialog-overlay');
+  if (existing && existing.dataset.busy) return;   // 印刷を依頼している途中の二度押しは無視する
   if (existing) existing.remove();
 
+  const okumaN = (items || []).filter(isOkumaInspectItem).length;
+  const okumaOnly = count > 0 && okumaN > 0 && okumaN === (items || []).length;
+  window._inspectNote = '';
   const overlay = document.createElement('div');
   overlay.id = 'inspect-dialog-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
 
   const noItems = count === 0;
   const total = totalCount || count;
+  // オークマだけのとき：西暦を選ぶポップアップを出さず、そのまま印刷する（進み具合と結果だけ表示）
+  if (okumaOnly) {
+    overlay.innerHTML = '<div style="background:#fff;border-radius:12px;padding:28px 32px;min-width:300px;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.2);text-align:center;"></div>';
+    if (!unchecked && total > count) window._inspectNote = `<br><span style="font-size:11px;color:#d97706;">※${total - count}件は検査表ファイルが無いため印刷していません</span>`;
+    window._pendingInspectItems = items;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+    execPrintInspection('year');
+    return;
+  }
   overlay.innerHTML = `
     <div style="background:#fff;border-radius:12px;padding:28px 32px;min-width:300px;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.2);text-align:center;">
       <div style="width:48px;height:48px;border-radius:50%;background:${noItems?'#fef3c7':'#f0fdf4'};display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
@@ -31536,7 +31552,7 @@ function showInspectDialog(label, count, items, totalCount, unchecked, keepOrder
              を印刷します。
              <div style="margin-top:14px;padding:10px 12px;border-radius:8px;background:#f0f9ff;border:1px solid #bae6fd;color:#0c4a6e;font-size:13px;font-weight:700;">
                検査日に西暦（${(() => {
-                 const arr = items || [];
+                 const arr = (items || []).filter(it => !isOkumaInspectItem(it));
                  const mz = arr.filter(isMazakInspectItem).length;
                  const y = new Date().getFullYear();
                  if (!mz) return y + '年';
@@ -31544,6 +31560,7 @@ function showInspectDialog(label, count, items, totalCount, unchecked, keepOrder
                  return `${y}年／マザックは${MAZAK_INSPECT_YEAR}年`;
                })()}）は入れますか？
                <div style="font-size:11px;font-weight:500;color:#0369a1;margin-top:3px;">月・日は入れません</div>
+               ${okumaN ? `<div style="font-size:11px;font-weight:700;color:#b45309;margin-top:3px;">オークマ ${okumaN}枚には、どちらを選んでも${OKUMA_INSPECT_YEAR}年を入れます</div>` : ''}
              </div>
              ${lgmSkip.length ? `<div style="margin-top:8px;font-size:11px;color:#6b7280;">※マザックLGM向け ${lgmSkip.length}枚は印刷しません</div>` : ''}
              ${unchecked ? `<br><span style="font-size:11px;color:#d97706;">※検査表ファイルの一覧を取得できず、有無は未確認です（無いものは自動スキップされます）</span>` : (total !== count ? `<br><span style="font-size:11px;color:#9ca3af;">※${total-count}件は検査表ファイルなし</span>` : '')}`
@@ -31579,6 +31596,7 @@ async function execPrintInspection(dateMode) {
   const box = overlay ? overlay.querySelector('div') : null;
   const showBusy = (title, sub) => {
     if (!box) return;
+    overlay.dataset.busy = '1';
     box.innerHTML = `
       <div style="width:48px;height:48px;border-radius:50%;background:#f0fdf4;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
         <span class="spin" style="width:24px;height:24px;border-width:3px;border-color:#059669 transparent transparent transparent;"></span>
@@ -31587,6 +31605,8 @@ async function execPrintInspection(dateMode) {
       <div style="font-size:13px;color:#6b7280;">${sub}</div>`;
   };
   const showResult = (isOk, title, html) => {
+    if (overlay) delete overlay.dataset.busy;
+    html += window._inspectNote || '';
     if (!box) { if (!isOk) alert(title + '\n' + html.replace(/<[^>]+>/g, '')); return; }
     box.innerHTML = `
       <div style="width:48px;height:48px;border-radius:50%;background:${isOk?'#f0fdf4':'#fef2f2'};display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
@@ -31619,8 +31639,8 @@ async function execPrintInspection(dateMode) {
         const v = String(item.shanai_no || item.ot_number).trim();
         return isMazakInspectItem(item) ? v.replace(/^(OT-\d+)-\d+$/i, '$1') : v;
       })() } : {}),
-      date_mode: dateMode,  // 検査日：'year'=西暦のみ ／ 'none'=入れない
-      ...(isOkumaInspectItem(item) ? { okuma: true } : {}),   // オークマ：5行目の客先図番を消してから受注の客先図番を入れる
+      date_mode: isOkumaInspectItem(item) ? 'year' : dateMode,  // 検査日：'year'=西暦のみ ／ 'none'=入れない（オークマは必ず入れる）
+      ...(isOkumaInspectItem(item) ? { okuma: true, year: OKUMA_INSPECT_YEAR } : {}),   // オークマ：5行目の客先図番を消してから受注の客先図番を入れる
       // マザックだけ西暦を固定（印刷サーバーは year があればその年を書き込む）
       ...(dateMode === 'year' && isMazakInspectItem(item) ? { year: MAZAK_INSPECT_YEAR } : {})
     })));
