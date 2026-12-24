@@ -24171,7 +24171,7 @@ async function doLogin(restoreId) {
     startRealtime();
     // 発注管理の依頼データ購読＆TOP画面テロップの初期化（ログイン中は常時稼働）
     puLoadRequests();
-    // 作り置き一覧ボタン（タレパン）
+    // 作り置き一覧ボタン（タレパン・レーザー）
     if (typeof twkTopFill === 'function') twkTopFill();
     // 勤怠管理の承認待ち件数（メニューの赤い数字）
     if (typeof ktNavRefresh === 'function') ktNavRefresh();
@@ -29606,11 +29606,12 @@ function assyHtml(r, ot) {
     </div>
   </div>`;
 }
-// ==================== 作り置き（タレパン：シール番号の台数より多く作った分を、次の同じ製品に当てはめる） ====================
+// ==================== 作り置き（タレパン・レーザー：シール番号の台数より多く作った分を、次の同じ製品に当てはめる） ====================
 //   tw_stock（designid, userid, qty, qty_left, made_at, work_min）。当てはめると、作った人・作った日時で tw_done に入れる（stock_id 付き）
-const TW_STOCK_DEPTS = ['タレパン'];
+const TW_STOCK_DEPTS = ['タレパン', 'レーザー'];
+const twStockDept = () => TW_STOCK_DEPTS.includes(currentUser?.department) ? currentUser.department : 'タレパン';   // 作り置きは部署ごとに別々。見えるのも当てはめるのも自分の部署の分だけ
 const twStockMine = () => !!currentUser && (TW_STOCK_DEPTS.includes(currentUser.department) || (typeof permIsAdmin === 'function' && permIsAdmin()));
-const twStockShow = () => !!currentUser && TW_STOCK_DEPTS.includes(currentUser.department);   // 作り置きの表示はタレパンの人だけ
+const twStockShow = () => !!currentUser && TW_STOCK_DEPTS.includes(currentUser.department);   // 作り置きの表示はタレパン・レーザーの人だけ
 async function twdStockFill() {
   if (!twStockShow()) { document.querySelectorAll('#twd-overlay .twd-stock').forEach(b => b.innerHTML = ''); return; }
   const ov = document.getElementById('twd-overlay'); if (!ov || !ov.classList.contains('open')) return;
@@ -29620,7 +29621,7 @@ async function twdStockFill() {
   let lots = [], done = [];
   try {
     const ids = [...new Set(gis.map(gi => recs[gi].designid))].join(',');
-    lots = await pnFetchAll(`tw_stock?designid=in.(${ids})&qty_left=gt.0&dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&select=id,designid,userid,qty,qty_left,made_at,work_min,ot&order=made_at.asc`);
+    lots = await pnFetchAll(`tw_stock?designid=in.(${ids})&qty_left=gt.0&dept=eq.${encodeURIComponent(twStockDept())}&select=id,designid,userid,qty,qty_left,made_at,work_min,ot&order=made_at.asc`);
     const keys = gis.flatMap(gi => ((window._twdGroups || [])[gi] || { units: [] }).units.map(u => u.ukey));
     if (keys.length) done = await pnFetchAll(`tw_done?unit_key=in.(${twKeyList(keys.map(k => ({ ukey: k })))})&select=userid,unit_key`);
   } catch (e) { console.warn('[作り置き] 読込失敗', e); return; }
@@ -29629,14 +29630,14 @@ async function twdStockFill() {
     const box = document.getElementById('twk' + gi), x = (window._twdGroups || [])[gi]; if (!box || !x) return;
     const rec = recs[gi], my = lots.filter(l => Number(l.designid) === Number(rec.designid));
     const left = my.reduce((a, l) => a + l.qty_left, 0);
-    const tpDone = new Set(done.filter(r => TW_STOCK_DEPTS.includes(deptOf(r.userid))).map(r => r.unit_key));
+    const tpDone = new Set(done.filter(r => deptOf(r.userid) === twStockDept()).map(r => r.unit_key));
     const rest = x.units.filter(u => !tpDone.has(u.ukey)).length, n = Math.min(left, rest);
     const can = twStockMine();
     box.innerHTML = `<div class="twk-bar${left ? ' has' : ''}">
       <span class="twk-ic">📦</span>
-      <span class="twk-tx">${left ? `<b>${TW_STOCK_DEPTS[0]}の作り置き ${left}台</b><small>${my.map(l => `${fmt(l.made_at)} ${twaName(l.userid)} ${l.qty_left}台`).join('・')}</small>` : `<span class="twk-none">${TW_STOCK_DEPTS[0]}の作り置きはありません</span>`}</span>
+      <span class="twk-tx">${left ? `<b>${twStockDept()}の作り置き ${left}台</b><small>${my.map(l => `${fmt(l.made_at)} ${twaName(l.userid)} ${l.qty_left}台`).join('・')}</small>` : `<span class="twk-none">${twStockDept()}の作り置きはありません</span>`}</span>
       ${left && can && n ? `<button type="button" class="twk-apply" onclick="twdStockApply(${gi}, this)">この注文に ${n}台 当てはめる</button>` : ''}
-      ${left && !n ? `<span class="twk-note">この注文は${TW_STOCK_DEPTS[0]}が済んでいます</span>` : ''}
+      ${left && !n ? `<span class="twk-note">この注文は${twStockDept()}が済んでいます</span>` : ''}
       ${can ? `<button type="button" class="twk-add" onclick="twdStockAdd(${gi}, this)">＋ 余分に作った台数を記録</button><button type="button" class="twk-add" onclick="twkOpen(${rec.designid})">一覧・修正</button>` : ''}
     </div>`;
   });
@@ -29652,26 +29653,26 @@ async function twdStockAdd(gi, btn) {
   if (btn) btn.disabled = true;
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_stock`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ designid: rec.designid, ot: x.ot, product_name: x.name, dept: TW_STOCK_DEPTS[0], userid: currentUser.userid, qty: q, qty_left: q, work_min: wm }) });
+      body: JSON.stringify({ designid: rec.designid, ot: x.ot, product_name: x.name, dept: twStockDept(), userid: currentUser.userid, qty: q, qty_left: q, work_min: wm }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     if (typeof puToast === 'function') puToast(`作り置き ${q}台を記録しました`, '#0369a1');
   } catch (e) { alert('作り置きの記録に失敗しました：' + e.message); }
   if (btn) btn.disabled = false;
-  twdStockFill();
+  twdStockFill(); twkTopFill();
 }
-// この注文に当てはめる：まだタレパンが済んでいない台に、古い作り置きから順に入れる
+// この注文に当てはめる：まだ自分の部署が済んでいない台に、古い作り置きから順に入れる
 async function twdStockApply(gi, btn) {
   const rec = (window._twdRecs || {})[gi], x = (window._twdGroups || [])[gi]; if (!rec || !x) return;
   const users = await twaUsers(), deptOf = id => (users.find(u => u.userid === id) || {}).department || '';
   let lots, done;
   try {
-    lots = await pnFetchAll(`tw_stock?designid=eq.${rec.designid}&qty_left=gt.0&dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&select=id,userid,qty_left,made_at,work_min&order=made_at.asc`);
+    lots = await pnFetchAll(`tw_stock?designid=eq.${rec.designid}&qty_left=gt.0&dept=eq.${encodeURIComponent(twStockDept())}&select=id,userid,qty_left,made_at,work_min&order=made_at.asc`);
     done = await pnFetchAll(`tw_done?unit_key=in.(${twKeyList(x.units)})&select=userid,unit_key`);
   } catch (e) { alert('読み込みに失敗しました：' + e.message); return; }
-  const tpDone = new Set(done.filter(r => TW_STOCK_DEPTS.includes(deptOf(r.userid))).map(r => r.unit_key));
+  const tpDone = new Set(done.filter(r => deptOf(r.userid) === twStockDept()).map(r => r.unit_key));
   const units = (window._twdUnits || []).filter(u => u.ot === x.ot && x.units.some(v => v.ukey === u.ukey) && !tpDone.has(u.ukey));
   const n = Math.min(units.length, lots.reduce((a, l) => a + l.qty_left, 0)); if (!n) return;
-  if (!confirm(`${x.ot} ${x.name}\n作り置きから ${n}台を当てはめて、${TW_STOCK_DEPTS[0]}の製作完了にします。\n（実績は作り置きを作った人・作った日時になります）`)) return;
+  if (!confirm(`${x.ot} ${x.name}\n作り置きから ${n}台を当てはめて、${twStockDept()}の製作完了にします。\n（実績は作り置きを作った人・作った日時になります）`)) return;
   if (btn) btn.disabled = true;
   const body = [], use = new Map(); let k = 0;
   for (const l of lots) { while (l.qty_left - (use.get(l.id) || 0) > 0 && k < n) { const u = units[k++];
@@ -29685,13 +29686,13 @@ async function twdStockApply(gi, btn) {
     if (typeof puToast === 'function') puToast(`作り置きから ${body.length}台を当てはめました`, '#16a34a');
   } catch (e) { alert('当てはめに失敗しました：' + e.message); }
   if (btn) btn.disabled = false;
-  await twDoneLoad(); twdSyncButtons(); twdFillMeters(); twdStockFill();
+  await twDoneLoad(); twdSyncButtons(); twdFillMeters(); twdStockFill(); twkTopFill();
 }
-// ---- 作り置きの一覧（取消・修正・当てはめの取消）。タレパンの人と管理者 ----
+// ---- 作り置きの一覧（取消・修正・当てはめの取消）。タレパン・レーザーの人 ----
 const TWK = { rows: [], used: {}, all: false, only: null };
 async function twkLoad() {
   const users = await twaUsers();
-  TWK.rows = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}${TWK.all ? '' : '&qty_left=gt.0'}&select=*&order=made_at.desc`);
+  TWK.rows = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(twStockDept())}${TWK.all ? '' : '&qty_left=gt.0'}&select=*&order=made_at.desc`);
   const ids = TWK.rows.filter(r => r.qty_left < r.qty).map(r => r.id);
   TWK.used = {};
   if (ids.length) (await pnFetchAll(`tw_done?stock_id=in.(${ids.join(',')})&select=stock_id,ot,seal,ship_date`)).forEach(d => { (TWK.used[d.stock_id] = TWK.used[d.stock_id] || []).push(d); });
@@ -29714,7 +29715,7 @@ function twkRender() {
   const rows = TWK.rows.filter(r => TWK.only == null || Number(r.designid) === Number(TWK.only));
   const left = rows.reduce((a, r) => a + r.qty_left, 0);
   ov.innerHTML = `<div class="twa-box twk-box">
-    <div class="twa-h"><b>作り置き一覧</b><span>${TW_STOCK_DEPTS[0]}　残り ${left}台（${rows.filter(r => r.qty_left > 0).length}件）</span><button type="button" class="twa-x" onclick="twkClose()">×</button></div>
+    <div class="twa-h"><b>作り置き一覧</b><span>${twStockDept()}　残り ${left}台（${rows.filter(r => r.qty_left > 0).length}件）</span><button type="button" class="twa-x" onclick="twkClose()">×</button></div>
     <div class="twk-tool">
       ${TWK.only != null ? `<button type="button" class="twk-f on" onclick="TWK.only=null;twkRender()">この製品だけ ✕</button>` : ''}
       <label><input type="checkbox" ${TWK.all ? 'checked' : ''} onchange="TWK.all=this.checked;twkLoad().then(twkRender)"> 使い切った分も表示</label>
@@ -29771,12 +29772,13 @@ async function twkUnapply(id) {
   await twkLoad(); twkRender();
   if (document.getElementById('twd-overlay')?.classList.contains('open')) { await twDoneLoad(); twdSyncButtons(); twdFillMeters(); }
 }
-// TOPの「自分の製作実績」の下：作り置きの一覧ボタン（タレパンの人・管理者）
+// TOPの「自分の製作実績」の下：作り置きの一覧ボタン（タレパン・レーザーの人）
 async function twkTopFill() {
   const box = document.getElementById('tpw-stock'); if (!box) return;
   if (!twStockShow()) { box.innerHTML = ''; return; }
-  let n = 0, c = 0;
-  try { const r = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(TW_STOCK_DEPTS[0])}&qty_left=gt.0&select=qty_left`); c = r.length; n = r.reduce((a, x) => a + x.qty_left, 0); } catch (e) {}
+  const uid = currentUser.userid; let n = 0, c = 0;
+  try { const r = await pnFetchAll(`tw_stock?dept=eq.${encodeURIComponent(twStockDept())}&qty_left=gt.0&select=qty_left`); c = r.length; n = r.reduce((a, x) => a + x.qty_left, 0); } catch (e) {}
+  if (!currentUser || currentUser.userid !== uid) return;   // 読み込み中にログインの人が変わった
   box.innerHTML = `<button type="button" class="tpw-stock-btn" onclick="twkOpen()">📦 作り置き一覧<span>${n ? `残り ${n}台（${c}件）` : 'なし'}</span></button>`;
 }
 // 製作開始・再開（1台）
