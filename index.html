@@ -3996,11 +3996,15 @@
   .ct-doc-child_drawing { color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe; }
   /* ===== 月間予定（TOP） ===== */
   #page-top .tp-month { flex:1; min-height:0; overflow:auto; border:1px solid #e2e8f0; border-radius:10px; background:#fff; }
-  #page-top .ms-head { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:10px; padding:8px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+  #page-top .ms-head { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:8px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
   #page-top .ms-tabs { display:flex; gap:4px; }
   #page-top .ms-tabs button { border:1px solid #cbd5e1; background:#fff; color:#334155; font-weight:800; font-size:13px; border-radius:8px; padding:4px 12px; cursor:pointer; line-height:1.1; }
   #page-top .ms-tabs button small { display:block; font-size:9.5px; font-weight:600; color:#94a3b8; }
   #page-top .ms-tabs button.on { background:#0369a1; border-color:#0369a1; color:#fff; } #page-top .ms-tabs button.on small { color:#bae6fd; }
+  #page-top .ms-my { display:inline-flex; gap:6px; }
+  /* My製品のみ：ほかの品目は薄くし、My製品だけ枠を付けてはっきり見せる */
+  #tp-month.myonly td.i { color:rgba(100,116,139,.18); } #tp-month.myonly .ms-it:not(.my), #tp-month.myonly .ts-chip[onclick]:not(.my) { color:#0f172a; opacity:.2; animation:none; } #tp-month.myonly .ms-it:not(.my):hover, #tp-month.myonly .ts-chip[onclick]:not(.my):hover { opacity:.8; }
+  #page-top #tp-month.myonly .my { color:#0f172a; } #page-top #tp-month.myonly .my:not(.pau):not(.prep) { border-radius:4px; outline:2px solid var(--my, #f59e0b); outline-offset:1px; }
   #page-top .ms-upd { margin-left:auto; font-size:11px; color:#94a3b8; }
   #page-top .ms-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(560px, 1fr)); gap:10px; padding:10px; }
   #page-top .ms-tbl { width:100%; border-collapse:collapse; table-layout:fixed; font-family:'MS Gothic','ＭＳ ゴシック',ui-monospace,monospace; font-size:13px; }
@@ -16113,10 +16117,9 @@ async function handleFiles(files) {
   await resolveDrawingAlternatives(extractedRows);
   // IZUSHI: 客先図番（U〜/FAC〜 等）とOT番号の両方が一致する製品マスタを参照する
   const izInfo = await resolveIzushiDrawingOt(extractedRows);
-  // マザック汎用品番（Z93〜）の製品照合
-  const genericInfo = await resolveMazakGenericRows(extractedRows);
+  const z93n = extractedRows.filter(r => r._genericNo).length;   // マザック汎用品番（Z93〜）
   let msg = extractedRows.length + '件のデータを抽出しました';
-  if (genericInfo.total) msg += `（汎用品番Z93: ${genericInfo.matched}/${genericInfo.total}件を製品マスタと照合）`;
+  if (z93n) msg += `（Z93の注文 ${z93n}件：OT番号・品名・客先図番は空白で登録します）`;
   if (skippedCount) msg += `（図番の無い行 ${skippedCount}件は除外）`;
   if (izInfo && izInfo.split) msg += ` ※IZUSHI: 図番は一致してもOT番号が製品マスタと違う ${izInfo.split}件は「図番 OT番号」の別製品として扱いました（製品マスタ未登録なら登録してください）`;
   if (unreadableFiles.length) msg += ` ※形式を判別できず除外: ${unreadableFiles.join('、')}`;
@@ -16126,111 +16129,26 @@ async function handleFiles(files) {
   renderPreview();
 }
 
-// ---- ヤマザキマザック汎用品番（Z93〜）の製品照合 ----
-// Z93の品番は修理・購入品・役務など様々な注文で共用されるため、次の優先順で製品マスタ(productdate)を探し、
-// 見つかった客先図番に差し替える（見つからなければZ93のまま＝製品マスタ未登録扱い）。
-//   ① オーダーNo.そのものが客先図番として登録されている（搬送台など個別登録した製品）
-//   ② 型式・品名の文字列と同じ値が客先図番に登録されている
-//      （例: 客先図番「後側用　搬送台　Z33QR005582用」← 型式「後側用　搬送台　Z33QR005582用」。
-//        全角/半角・空白の違いは無視。完全一致が無ければ、自由記述の客先図番が型式・品名に含まれるかも確認）
-//   ③ 型式・品名に書かれた図番（例: Z33QR012351）。「〜用」と付くもの（付属品の対象図番）は除外
-//   ④ 型式・品名に書かれたOT番号（例: OT-084598-1）でOT番号を照合（完全一致 → 前方一致が1件だけの場合）
-async function resolveMazakGenericRows(rows) {
-  const targets = rows.filter(r => r._genericNo);
-  const info = { total: targets.length, matched: 0 };
-  if (!targets.length) return info;
-  const H = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
-  // 全角/半角（英数字・カタカナ・記号）の違いと空白を無視して比較するための正規化
-  const norm = v => String(v || '').normalize('NFKC').replace(/\s+/g, '').toUpperCase();
-
-  // 型式欄からヒントを抽出
-  for (const r of targets) {
-    const rawHint = `${r._genericHint || ''} ${r._genericName || ''}`;
-    const hint = norm(rawHint);
-    // 図番は空白区切りを保ったまま抽出（空白を詰めると後続の「OT」まで図番に取り込まれるため）
-    const hintSp = String(rawHint).replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\s　]+/g, ' ').toUpperCase();
-    const dnos = [];
-    const reD = /(Z\d{2}[A-Z]{2}\d{5,}[A-Z0-9]*)\s*(用)?/g;
-    let m;
-    while ((m = reD.exec(hintSp))) { if (!m[2] && !/^Z93/.test(m[1])) dnos.push(m[1]); }
-    const ots = [];
-    const reO = /OT-?(\d{5,6}(?:-\d{1,2})?)(用)?/g;
-    while ((m = reO.exec(hint))) { if (!m[2]) ots.push('OT-' + m[1]); }
-    r._gDnos = dnos; r._gOts = ots;
-  }
-
-  // 客先図番の存在確認（オーダーNo.＋型式内図番）をまとめて1回で
-  const keys = [...new Set(targets.flatMap(r => [r.orderno, ...r._gDnos]).filter(Boolean))];
-  const existDno = new Set();
-  try {
-    for (let i = 0; i < keys.length; i += 100) {
-      const chunk = keys.slice(i, i + 100);
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?customer_drawing_no=in.(${chunk.map(d => `"${d}"`).join(',')})&select=customer_drawing_no`, { headers: H });
-      if (res.ok) for (const p of await res.json()) existDno.add(p.customer_drawing_no);
-    }
-  } catch (e) { console.warn('[Z93照合] 図番確認失敗', e); }
-
-  // OT番号の候補をまとめて取得
-  const otCores = [...new Set(targets.flatMap(r => r._gOts.map(o => o.replace(/^OT-/, '').split('-')[0])))];
-  let otList = [];
-  if (otCores.length) {
-    try {
-      const orExpr = otCores.map(c => `ot_number.like.*${c}*`).join(',');
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?or=(${orExpr})&select=customer_drawing_no,ot_number,product_category`, { headers: H });
-      if (res.ok) otList = (await res.json()).map(p => ({ dno: p.customer_drawing_no, ot: norm(p.ot_number) }));
-    } catch (e) { console.warn('[Z93照合] OT番号取得失敗', e); }
-  }
-  // ② 用: マザックの製品マスタ（客先図番・OT番号）を一括取得して文字列照合
-  let mzList = [];
-  try {
-    const PAGE = 1000;
-    for (let off = 0; ; off += PAGE) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/productdate?client=like.*${encodeURIComponent('マザック')}*&select=customer_drawing_no&limit=${PAGE}&offset=${off}`, { headers: H });
-      if (!res.ok) break;
-      const list = await res.json();
-      mzList = mzList.concat(list.filter(p => p.customer_drawing_no).map(p => ({ dno: p.customer_drawing_no, key: norm(p.customer_drawing_no) })));
-      if (list.length < PAGE) break;
-    }
-  } catch (e) { console.warn('[Z93照合] マザック製品マスタ取得失敗', e); }
-  const isStdDno = k => /^[A-Z0-9-]+$/.test(k);   // 通常の英数字だけの図番
-  const findByText = (r) => {
-    const texts = [r._genericHint, r._genericName].map(norm).filter(t => t && t !== '-');
-    // 完全一致
-    for (const t of texts) { const hit = mzList.find(p => p.key === t); if (hit) return hit.dno; }
-    // 自由記述で登録された客先図番（英数字以外を含む・6文字以上）が型式/品名に含まれる → 最長一致
-    let best = null;
-    for (const p of mzList) {
-      if (isStdDno(p.key) || p.key.length < 6) continue;
-      if (texts.some(t => t.includes(p.key)) && (!best || p.key.length > best.key.length)) best = p;
-    }
-    return best ? best.dno : '';
-  };
-
-  const findByOt = (ot) => {
-    const exact = otList.filter(p => p.ot === ot);
-    if (exact.length) return exact[0].dno;
-    // 前方一致（直後が数字・ハイフン以外。例: OT-081590-5 → "OT-081590-5(2/3)"）
-    const pre = otList.filter(p => p.ot.startsWith(ot) && !/^[\d-]/.test(p.ot.slice(ot.length)) && !/用/.test(p.ot));
-    const uniq = [...new Set(pre.map(p => p.dno))];
-    return uniq.length === 1 ? uniq[0] : '';
-  };
-
-  for (const r of targets) {
-    let dno = '', via = '';
-    if (r.orderno && existDno.has(r.orderno)) { dno = r.orderno; via = 'オーダーNo.'; }
-    if (!dno) { const d = findByText(r); if (d) { dno = d; via = '型式/品名の一致'; } }
-    if (!dno) { const d = r._gDnos.find(x => existDno.has(x)); if (d) { dno = d; via = '型式/品名の図番'; } }
-    if (!dno) { for (const o of r._gOts) { const d = findByOt(o); if (d) { dno = d; via = '型式/品名のOT番号'; break; } } }
-    if (dno) {
-      console.log(`[Z93照合] ${r.orderno} ${r._genericNo} → ${dno}（${via}）`);
-      r.drawingno = dno; r._genericVia = via; info.matched++;
-    } else {
-      console.warn(`[Z93照合] ${r.orderno} ${r._genericNo} は製品マスタと照合できませんでした（型式: ${r._genericHint} / 品名: ${r._genericName}）`);
-      r._genericVia = '';
-    }
-    delete r._gDnos; delete r._gOts;
-  }
-  return info;
+// ---- ヤマザキマザック汎用品番（Z93〜） ----
+// 修理・購入品・役務など様々な注文で共用される品番なので、客先図番・OT番号・品名は空白で登録し、登録完了時に知らせる
+function showZ93Popup(list) {
+  if (!list.length) return;
+  document.getElementById('z93-overlay')?.remove();
+  const e = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const isNew = list.some(x => x.isNew), td = 'padding:8px 10px;border-top:1px solid #e5e7eb;vertical-align:top;';
+  const ov = document.createElement('div');
+  ov.id = 'z93-overlay'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;';
+  ov.innerHTML = `<div style="background:#fff;border-radius:14px;width:100%;max-width:820px;max-height:85vh;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.25);display:flex;flex-direction:column;">
+      <div style="background:#b45309;padding:16px 20px;color:#fff;"><div style="font-size:19px;font-weight:800;">Z93の注文があります（${list.length}件）</div>
+        <div style="font-size:13px;margin-top:4px;line-height:1.6;">${isNew ? 'OT番号・品名・客先図番は空白で登録しました。注文書を確認して、受注の編集画面で入力してください。' : 'すでに登録されている注文です。OT番号・品名・客先図番は変えていません。'}</div></div>
+      <div style="overflow:auto;padding:14px 20px;flex:1;"><table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <tr style="background:#f9fafb;color:#4b5563;text-align:left;">${['受注番号', '品番・型式', '数量', '希望納期', '納入先', ''].map(h => `<th style="padding:7px 10px;white-space:nowrap;">${h}</th>`).join('')}</tr>
+        ${list.map(({ r, isNew: n }) => `<tr><td style="${td}font-weight:700;white-space:nowrap;">${e(r.orderno)}</td><td style="${td}"><b>${e(r._genericNo)}</b><div style="color:#374151;">${e(r._genericHint)}</div></td><td style="${td}text-align:right;">${e(r.quantity)}</td><td style="${td}white-space:nowrap;">${e(r.deliverydate)}</td><td style="${td}">${e(r.delivery_destination)}</td><td style="${td}white-space:nowrap;font-weight:700;color:${n ? '#b45309' : '#4b5563'};">${n ? '空白で登録' : '登録済み'}</td></tr>`).join('')}
+      </table></div>
+      <div style="padding:14px 20px;border-top:1px solid #f3f4f6;text-align:right;"><button type="button" onclick="document.getElementById('z93-overlay').remove()" style="padding:10px 34px;border-radius:8px;border:none;background:#b45309;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">確認しました</button></div>
+    </div>`;
+  document.body.appendChild(ov); ov.querySelector('button').focus();
 }
 
 // 納入先名の短縮ルール（取り込み時に適用）。短縮したい名称が増えたらここに追加する
@@ -16251,7 +16169,7 @@ function isValidOrderRow(r) {
   if (!r) return false;
   const dno = String(r.drawingno || '').trim();
   const ot  = String(r._otNumber || '').trim();
-  if (!dno && !ot) return false;
+  if (!dno && !ot && !r._genericNo) return false;
   const ono = String(r.orderno || '').trim();
   if (EXCEL_HEADER_WORDS.includes(ono) || EXCEL_HEADER_WORDS.includes(dno)) return false;
   // 「TIME：」「P.O.No：」のような項目ラベル（末尾がコロン）は図番ではない
@@ -19378,13 +19296,12 @@ function parseExcelNewOrder(data, ci) {
     if (!orderno && !drawingno) continue;
     const modelText = colMap.modelno != null ? String(row[colMap.modelno] || '').trim() : '';
     // ヤマザキマザックの汎用品番（Z93始まり：修理・購入品・役務など様々な注文で共用）は
-    // 製品マスタのキーにできないため、型式欄の図番/OT番号やオーダーNo.から製品を照合する
-    // （照合は handleFiles → resolveMazakGenericRows で実施。元の品番と型式は原番欄に残す）
+    // 製品を自動では決めず、客先図番・OT番号・品名を空白で登録する（人が後から入れる）。元の品番と型式は原番欄に残す
     const isGeneric = /^Z93/i.test(drawingno);
     rows.push({
       orderdate:            excelDateToStr(row[colMap.orderdate]),
       orderno,
-      drawingno,
+      drawingno:            isGeneric ? '' : drawingno,
       _modelNo:             isGeneric ? '' : modelText,
       _genericNo:           isGeneric ? drawingno : '',
       _genericHint:         isGeneric ? modelText : '',
@@ -19453,9 +19370,7 @@ function renderPreview() {
     <tr style="${r._isChange ? 'background:#fef9c3;' : ''}">
       <td>${r._isChange ? '<span style="font-size:9px;background:#f59e0b;color:#fff;border-radius:3px;padding:1px 4px;margin-right:3px;">変更</span>' : ''}${r.orderdate}</td>
       <td class="mono">${r.orderno}</td>
-      <td class="mono">${r._genericNo ? (r._genericVia
-          ? `${r.drawingno}<div style="font-size:9px;color:#7c3aed;">${r._genericNo}→${r._genericVia}で照合</div>`
-          : `<span style="color:#b45309;" title="型式: ${String(r._genericHint||'').replace(/"/g,'&quot;')}">${r.drawingno}<div style="font-size:9px;">汎用品番・マスタ未照合</div></span>`) : ''}${r._genericNo ? '' : (r.drawingno || (r._otNumber ? `<span title="図番なし。OT番号で製品を照合します" style="color:#7c3aed;">${r._otNumber}<span style="font-size:9px;color:#a78bfa;">(OT参照)</span></span>` : ''))}</td>
+      <td class="mono">${r._genericNo ? `<span style="color:#b45309;font-weight:700;">（空白）<div style="font-size:10px;">${r._genericNo}</div></span>` : ''}${r._genericNo ? '' : (r.drawingno || (r._otNumber ? `<span title="図番なし。OT番号で製品を照合します" style="color:#7c3aed;">${r._otNumber}<span style="font-size:9px;color:#a78bfa;">(OT参照)</span></span>` : ''))}</td>
       <td style="text-align:right">${r.quantity}</td>
       <td>${r.unit||''}</td>
       <td style="text-align:right">${r.price.toLocaleString()}</td>
@@ -19661,6 +19576,9 @@ async function saveToSupabase() {
     const newRows = [];
     for (const r of rows) {
       let old = ordNorm(r.orderno) ? existing.byKey.get(ordKey(r.orderno, r.drawingno)) : null;
+      // Z93は図番が空白なので、受注番号だけで登録済みか見る。上書きしても、後から入れた図番は消さない
+      if (!old && r._genericNo && ordNorm(r.orderno)) old = (existing.byOrderNo.get(ordNorm(r.orderno)) || [])[0] || null;
+      if (old && r._genericNo) r.drawingno = undefined;
       // 変更注文で図番自体が変わった場合：同じ受注番号の既存が1件だけならそれを変更前とみなす
       if (!old && r._isChange) {
         const cands = existing.byOrderNo.get(ordNorm(r.orderno)) || [];
@@ -19881,6 +19799,7 @@ async function executeChangeSave() {
     btn.textContent = '保存完了';
     isSaving = true;  // 自分の保存通知での二重再読込を抑制
     setTimeout(() => { loadOrders(); loadCalendarEvents(); clearImport(); isSaving = false; }, 1500);
+    showZ93Popup([...(saved._z93 || []), ...items.filter(it => it.old && it.r._genericNo).map(it => ({ r: it.r, isNew: false }))]);
   } catch(e) {
     showStatus('error', '保存エラー: ' + e.message);
     btn.disabled = false; btn.textContent = 'SUPABASEに保存';
@@ -21159,7 +21078,7 @@ async function uploadSourceFiles(rows) {
     try {
       // このファイル由来の行から販売先・受注日を決定
       const own = rows.filter(r => r._sourceFile === file);
-      const client = own.map(r => clientMap.get(r.drawingno)).find(Boolean) || '';
+      const client = own.map(r => clientMap.get(r.drawingno)).find(Boolean) || (own.some(r => r._genericNo) ? 'ヤマザキマザック株式会社' : '');
       const orderdate = own.map(r => r.orderdate).find(Boolean) || '';
       const dateLabel = dateToFileLabel(orderdate);
       const ext = (file.name.match(/\.[^.]+$/) || ['.pdf'])[0].toLowerCase();
@@ -21299,7 +21218,7 @@ async function doSaveNewRows(rows, silent = false) {
     const keep = [];
     for (const r of rows) {
       const k = ordKey(r.orderno, r.drawingno);
-      if (ordNorm(r.orderno) && (existing.byKey.has(k) || seen.has(k))) { skippedDup.push(r); continue; }
+      if (ordNorm(r.orderno) && (existing.byKey.has(k) || seen.has(k) || (r._genericNo && existing.byOrderNo.has(ordNorm(r.orderno))))) { skippedDup.push(r); continue; }
       seen.add(k);
       keep.push(r);
     }
@@ -21334,6 +21253,7 @@ async function doSaveNewRows(rows, silent = false) {
     }
     // アンダースコア始まりの補助フィールド（_productName/_otNumber/_sourceFile 等）は保存対象外
     Object.keys(row).forEach(k => { if (k.startsWith('_')) delete row[k]; });
+    if (row.drawingno === undefined) row.drawingno = '';
     dateFields.forEach(f => { if (!row[f]) row[f] = null; });
     return row;
   });
@@ -21349,6 +21269,7 @@ async function doSaveNewRows(rows, silent = false) {
   }
   const saved = await res.json();
   saved._skipped = skippedDup.length;
+  saved._z93 = rows.filter(r => r._genericNo).map(r => ({ r, isNew: true }));
 
   // シール数の決定: product_categoryが「カバー」かつproductdate_childがある場合のみ
   // パーツはシール番号なしで子データのみ数量分作成する
@@ -21523,6 +21444,7 @@ async function doSaveNewRows(rows, silent = false) {
     btn.textContent = '保存完了';
     isSaving = true;  // 自分の保存通知での二重再読込を抑制
     setTimeout(() => { loadOrders(); loadCalendarEvents(); clearImport(); isSaving = false; }, 1500);
+    showZ93Popup(saved._z93);
   }
   return saved;
 }
@@ -22176,7 +22098,7 @@ async function loadOrders() {
       const pd = pdMap.get(r.drawingno);
       return {
         ...r,
-        pd_client:                pd?.client                || '',
+        pd_client:                pd?.client                || (r.drawingno ? '' : clientFromOrderSource(r)),   // 図番が空白の受注（Z93）は注文書のファイル名から
         pd_product_name:          r.product_name || pd?.product_name || '',   // 受注で書き換えた品名・OT番号を優先
         pd_ot_number:             r.ot_number    || pd?.ot_number    || '',
         pd_delivery_destination:  pd?.delivery_destination  || '',
@@ -26976,6 +26898,28 @@ async function ctDocsSave(ot, ctx = 'order') {
 const MS = { months: [], idx: 0, loaded: false, view: (() => { try { return localStorage.getItem('msView') || 'excel'; } catch (e) { return 'excel'; } })(), didx: 0 };
 function msSetView(v) { MS.view = v; try { localStorage.setItem('msView', v); } catch (e) {} msRender(); }
 const msViewBtns = () => `<span class="ms-view"><button type="button" class="${MS.view !== 'data' ? 'on' : ''}" onclick="msSetView('excel')" title="取り込んだ月間予定表（Excel）をそのまま表示">月間予定表</button><button type="button" class="${MS.view === 'data' ? 'on' : ''}" onclick="msSetView('data')" title="受注データの出荷日（空白なら各注納期）で、週間予定と同じ形に細分化して表示">受注データ</button></span>`;
+// My製品のみ（馬場・西原はレール・ガードも）。オンオフは週間予定のボタンと共通
+const msMyBtns = () => `<span class="ms-my"><button type="button" class="topweek-btn tw-my-btn" data-f="" onclick="twMyToggle()" title="My製品に登録した製品が入っている品目だけをはっきり表示します（もう一度押すと全部表示）">☆ My製品のみ</button>${Object.entries(PD_COLS).map(([c, v]) => `<button type="button" class="topweek-btn tw-colf c-${c}" data-f="${c}" onclick="twColToggle('${c}')" style="display:none;" title="My製品（${v.name}）に登録した製品が入っている品目だけをはっきり表示します（もう一度押すと全部表示）">☆ ${v.name}</button>`).join('')}</span>`;
+let _msMySeq = 0;
+async function msMyDraw() {
+  const box = document.getElementById('tp-month'); if (!box || box.style.display !== 'block') return;
+  const paint = hit => box.querySelectorAll('.ms-my button').forEach(b => { const f = b.dataset.f, on = TWMY.on && TWMY.f === f;
+    b.style.display = f && !pdColOn() ? 'none' : ''; b.classList.toggle('on', on); b.textContent = `${on ? '★' : '☆'} ${f ? PD_COLS[f].name : 'My製品のみ'}${on && hit != null ? `（${hit}）` : ''}`; });
+  const seq = ++_msMySeq; paint();
+  const els = () => [...box.querySelectorAll('.ms-it, .ts-chip[onclick]')];
+  if (!TWMY.on) { box.classList.remove('myonly'); els().forEach(el => { el.classList.remove('my'); el.style.removeProperty('--my'); }); return; }
+  await twMyOtSet();
+  if (seq !== _msMySeq || !TWMY.on) return;
+  const S = TWMY.f ? TWMY.col[TWMY.f] : TWMY; let hit = 0;
+  els().forEach(el => {
+    const m = (el.getAttribute('onclick') || '').match(/tsOpen\((\d+)\)/);
+    const evs = ((m ? (window._tsChips || [])[+m[1]] : el.dataset.i != null ? (MS.items || [])[+el.dataset.i] : null) || {}).evs || [];
+    const on = !!S && evs.some(ev => twMyHit(ev, S)); if (on) hit++;
+    el.classList.toggle('my', on);
+    const c = on && (TWMY.f || Object.keys(TWMY.col).find(k => evs.some(ev => twMyHit(ev, TWMY.col[k])))); if (c) el.style.setProperty('--my', PD_COLS[c].hex); else el.style.removeProperty('--my');
+  });
+  box.classList.add('myonly'); paint(hit);
+}
 // 受注データ表示：今月から4か月分。週間予定と同じ表（日付×取引先×機種(OT)台数）で1か月分を出す
 async function msRenderData(box) {
   const now = new Date(), months = [];
@@ -26984,7 +26928,7 @@ async function msRenderData(box) {
   const cur = months[MS.didx];
   const days = []; for (let d = new Date(cur.y, cur.m - 1, 1); d.getMonth() === cur.m - 1; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0) days.push(new Date(d));
   const from = psYmd(days[0]), to = psYmd(days[days.length - 1]);
-  const head = `<div class="ms-head"><div class="ms-tabs">${months.map((x, i) => `<button type="button" class="${i === MS.didx ? 'on' : ''}" onclick="MS.didx=${i};msRender()">${x.m}月<small>${x.y}</small></button>`).join('')}</div>${msViewBtns()}
+  const head = `<div class="ms-head"><div class="ms-tabs">${months.map((x, i) => `<button type="button" class="${i === MS.didx ? 'on' : ''}" onclick="MS.didx=${i};msRender()">${x.m}月<small>${x.y}</small></button>`).join('')}</div>${msViewBtns()}${msMyBtns()}
     <span class="ms-upd">受注データの出荷日で表示<span class="ms-due-note">（出荷日が空白の受注は各注納期で表示＝<span class="ts-chip due" style="cursor:default;margin:0;"><b>オレンジ</b></span>）</span>　品目を押すと明細を表示</span></div>`;
   if (!box.querySelector('.ms-dwrap')) box.innerHTML = head + '<div class="ts-empty">読み込み中…</div>';
   try { await tsEnsureJyuchu(from, to); } catch (e) { box.innerHTML = head + `<div class="ts-empty">受注データを読み込めませんでした：${msEsc(e.message)}</div>`; return; }
@@ -26992,6 +26936,7 @@ async function msRenderData(box) {
   const { html, anyData } = tsBodyHtml(days, []);
   box.innerHTML = head + `<div class="ms-dwrap"><table class="ts-table"><thead><tr><th>日付け</th><th>曜日</th><th>取引先</th><th>出荷予定品　<small>機種(OT番号の下3桁＋枝番)台数・押すと受注とシールNoを表示</small></th></tr></thead><tbody>${html}</tbody></table>`
     + (anyData ? '' : '<div class="ts-empty">この月の出荷予定（受注データ）はありません</div>') + '</div>';
+  msMyDraw().catch(e => console.warn('[月間予定] My製品の表示', e));
   const tr = box.querySelector('.ts-d.today');
   if (tr) { const top = tr.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; box.scrollTop = Math.max(0, top - box.clientHeight / 3); }
 }
@@ -27223,11 +27168,11 @@ async function msRender(force) {
   };
   box.innerHTML = `
     <div class="ms-head">
-      <div class="ms-tabs">${MS.months.map((x, i) => { const [y, mo] = x.ym.split('-'); return `<button type="button" class="${i === MS.idx ? 'on' : ''}" onclick="MS.idx=${i};msRender()">${+mo}月<small>${y}</small></button>`; }).join('')}</div>${msViewBtns()}
+      <div class="ms-tabs">${MS.months.map((x, i) => { const [y, mo] = x.ym.split('-'); return `<button type="button" class="${i === MS.idx ? 'on' : ''}" onclick="MS.idx=${i};msRender()">${+mo}月<small>${y}</small></button>`; }).join('')}</div>${msViewBtns()}${msMyBtns()}
       <span class="ms-upd">${upd ? `取込 ${upd.getMonth() + 1}/${upd.getDate()} ${String(upd.getHours()).padStart(2, '0')}:${String(upd.getMinutes()).padStart(2, '0')}${m.updated_by ? '（' + msEsc(m.updated_by) + '）' : ''}` : ''}　品目を押すと明細を表示</span>
     </div>
     <div class="ms-grid">${blocks.map(b => `<div class="ms-blk">${blockHtml(b)}</div>`).join('')}</div>`;
-  msMarkDone();
+  msMarkDone(); msMyDraw().catch(e => console.warn('[月間予定] My製品の表示', e));
   // 今日の行が見えるように（ページ全体は動かさず、月間予定の枠の中だけスクロール）
   const tr = box.querySelector('tr.today');
   if (tr) { const top = tr.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; box.scrollTop = Math.max(0, top - box.clientHeight / 3); }
@@ -30184,7 +30129,7 @@ function twMyHit(ev, S = TWMY) {
 }
 let _twMySeq = 0;
 async function twMyDraw() {
-  twColBtns();
+  twColBtns(); msMyDraw().catch(e => console.warn('[月間予定] My製品の表示', e));
   const btn = document.getElementById('tw-my-btn'), my = TWMY.on && !TWMY.f;
   const st = document.getElementById('topweek-stage'); if (!st) return;
   let layer = document.getElementById('tw-my-layer');
