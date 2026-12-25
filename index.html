@@ -2917,6 +2917,11 @@
     display: flex; align-items: center; gap: 6px; font-family: inherit;
   }
   .btn-save-edit:hover { background: #1e40af; }
+  .dm-reg { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:11.5px; color:#6b7280; }
+  .dm-empty .dm-reg { justify-content:center; }
+  .dm-reg-btn { background:#1d4ed8; color:#fff; border:none; border-radius:7px; padding:8px 16px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .dm-reg-btn:hover { background:#1e40af; } .dm-reg-btn:disabled { background:#9ca3af; }
+  .dm-reg-note { margin-top:8px; font-size:11.5px; color:#6b7280; }
   .btn-save-edit:disabled { background: #9ca3af; cursor: not-allowed; }
   .btn-save-edit svg { width: 14px; height: 14px; }
   .btn-cancel-edit {
@@ -24273,6 +24278,7 @@ async function doLogin(restoreId) {
 let _detailProductdate = null;
 
 async function openOrderDetail(orderId, readOnly = false) {
+  window._detailReadOnly = !!readOnly;
   document.getElementById('detail-overlay').classList.add('open');
   document.getElementById('detail-modal').classList.remove('editing');
   // 編集ボタンの表示/非表示（読み取り専用モード）
@@ -24487,7 +24493,7 @@ function renderDetailModal(p, children) {
         ${f('納入先', dash(pd.delivery_destination))}
         ${pd.remarks ? f('備考', esc(pd.remarks), 'note', 2) : ''}
       </div>` : `
-      <div class="dm-empty">図番「${esc(p.drawingno || '-')}」に対応する製品マスタが見つかりません</div>`}
+      <div class="dm-empty">図番「${esc(p.drawingno || '-')}」に対応する製品マスタが見つかりません${dmRegisterBtnHtml(p)}</div>`}
     </section>
   `;
   pdocFill(document.getElementById('detail-view-content'));   // 工程別資料（ブレーキ図面など）
@@ -24592,6 +24598,7 @@ function renderEditContent(p, children) {
   } else {
     pdSection = '<div class="edit-section" style="border-left:3px solid #d1d5db;">'
       + '<div class="edit-section-title" style="color:#9ca3af;">製品マスタ — 図番に対応するデータなし</div>'
+      + dmRegisterBtnHtml(p)
       + '</div>';
   }
 
@@ -24637,6 +24644,84 @@ function renderEditContent(p, children) {
     + '<button class="btn-save-edit" id="btn-save-edit" onclick="saveAllEdits()">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v14a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>'
     + '保存する</button></div>';
+}
+
+// ---- 受注詳細から製品登録（製品マスタ未登録の図番のとき） ----
+//   製品登録画面を、受注の図番・販売先などを入れた状態で開く。保存すると受注詳細に戻り、登録した製品が表示される
+function dmRegisterBtnHtml(p) {
+  if (window._detailReadOnly) return '';
+  if (typeof canEditPage === 'function' && !canEditPage('productdate')) return '';
+  if (/^Z93/i.test(String(p.drawingno || '').trim())) return '<div class="dm-reg-note">Z93（汎用品番）は注文ごとに中身が変わるため、製品登録の対象外です</div>';
+  return '<div class="dm-reg"><button type="button" class="dm-reg-btn" onclick="dmRegisterProduct(this)">＋ この製品を登録する</button><span>図番・販売先などは受注の内容が入ります</span></div>';
+}
+// 注文書のファイル名から販売先を推定し、製品登録の選択肢にある会社名を返す（分からなければ空）
+function dmGuessClient(p) {
+  const opts = [...document.getElementById('pd-client').options].map(o => o.value).filter(Boolean);
+  const c = clientFromOrderSource(p);
+  if (c && opts.includes(c)) return c;
+  const nk = v => String(v || '').normalize('NFKC').replace(/株式会社|\s/g, '').toUpperCase();
+  const label = nk(String(p.source_file_name || '').replace(/_\d{4}_.*$/, ''));
+  if (label.length < 2 || label === '不明') return '';
+  const hit = opts.filter(o => nk(o).includes(label));
+  return hit.length === 1 ? hit[0] : '';
+}
+const DM_ORDER_FIELDS = ['orderno', 'product_name', 'drawingno', 'ot_number', 'originalno', 'orderdate', 'quantity', 'price', 'deliverydate', 'shippingdate'];
+async function dmRegisterProduct(btn) {
+  const p = _detailOrder;
+  if (!p) return;
+  const editing = document.getElementById('detail-modal').classList.contains('editing');
+  // 編集中なら、まだ保存していない入力内容を使う
+  const val = f => String((editing ? document.getElementById('edit-' + f)?.value : p[f]) ?? '').trim();
+  const dno = val('drawingno');
+  if (!dno) { alert('図番が空のため登録できません。先に図番を入れてください'); return; }
+  btn.disabled = true;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/productdate?customer_drawing_no=eq.${encodeURIComponent(dno)}&select=designid&limit=1`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
+    if (!r.ok) throw new Error('登録済みかどうかを確認できませんでした');
+    if ((await r.json()).length) {
+      alert(`図番「${dno}」はすでに製品マスタに登録されています。\n` + (editing ? '「保存する」を押すと、この受注に製品の情報が表示されます' : '受注詳細を開き直すと表示されます'));
+      return;
+    }
+  } catch (e) { alert(e.message); return; } finally { btn.disabled = false; }
+
+  openPdModal(null);
+  const set = (f, v) => { const el = document.getElementById('pd-' + f); if (el && v) el.value = v; };
+  set('customer_drawing_no', dno);
+  set('product_name', val('product_name'));
+  set('client', dmGuessClient(p));
+  pdSyncMakerSelect();
+  const price = parseInt(val('price')) || 0;
+  if (price > 1) set('current_price', price);   // 0円・1円は仮の単価なので入れない
+  if (String(p.delivery_destination || '').trim().length > 1) set('delivery_destination', p.delivery_destination.trim());   // 1文字は客先の記号なので入れない
+  const ot = val('ot_number');
+  if (ot) { set('ot_number', ot); pdOtToChildRows(); }
+
+  window._pdAfterSave = async body => {
+    // 編集中だった受注の入力（未保存）は、読み直したあとに戻す
+    const keep = {}, keepChild = {};
+    if (editing) {
+      DM_ORDER_FIELDS.forEach(f => {
+        const el = document.getElementById('edit-' + f);
+        if (!el || el.value === el.defaultValue) return;
+        if ((f === 'product_name' || f === 'ot_number') && !p[f]) return;   // 製品登録に引き継いだので、登録した製品の値を使う
+        keep[f] = el.value;
+      });
+      document.querySelectorAll('#detail-edit-content [id^="cedit-"]').forEach(el => { if (el.value !== el.defaultValue) keepChild[el.id] = el.value; });
+    }
+    if (_detailOrder !== p || !document.getElementById('detail-overlay').classList.contains('open')) { loadOrders(); return; }
+    await openOrderDetail(p.id);
+    if (editing) {
+      if (!document.getElementById('detail-modal').classList.contains('editing')) toggleEditMode();
+      Object.entries(keep).forEach(([f, v]) => { const el = document.getElementById('edit-' + f); if (el) el.value = v; });
+      Object.entries(keepChild).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+    }
+    const linked = !!_detailProductdate;
+    const msg = linked ? '製品を登録しました' + (Object.keys(keep).length + Object.keys(keepChild).length ? '。受注の変更はまだ保存されていません（「保存する」を押してください）' : '')
+      : body.customer_drawing_no === dno && editing ? '製品を登録しました。受注の図番を変えているので、「保存する」を押すと製品とつながります'
+      : `製品を登録しましたが、客先図番（${body.customer_drawing_no || '空欄'}）が受注の図番（${p.drawingno || '空欄'}）と違うため、つながっていません`;
+    if (typeof puToast === 'function') puToast(msg);
+    loadOrders();
+  };
 }
 
 function toggleEditMode() {
@@ -33066,6 +33151,7 @@ function pdSyncMakerSelect(current) {
 }
 
 function openPdModal(id) {
+  window._pdAfterSave = null;   // 受注詳細から開いたときだけ、保存後の処理が入る
   const modal = document.getElementById('pd-modal-overlay');
   const fields = ['ot_number','customer_drawing_no','product_category','second_category','part_number','part_number_url','client',
     'product_name','latest_quote_date','current_price','approval_return_date',
@@ -33128,6 +33214,7 @@ function openPdModal(id) {
 }
 
 function closePdModal() {
+  window._pdAfterSave = null;
   document.getElementById('pd-modal-overlay').classList.remove('open');
 }
 
@@ -33443,6 +33530,13 @@ async function backfillChildrenForDrawing(drawingno, category) {
 }
 
 async function savePdRecord() {
+  if (window._pdSaving) return;   // 保存中の二度押しで同じ製品が2件できるのを防ぐ
+  const afterSave = window._pdAfterSave;
+  if (afterSave) {   // 受注詳細からの登録：この3つが無いと受注とつながらない・子データが作られない
+    const miss = [['product_category', '品目区分'], ['client', '販売先'], ['customer_drawing_no', '客先図番']].filter(([f]) => !document.getElementById('pd-' + f).value.trim()).map(x => x[1]);
+    if (miss.length) { alert(miss.join('・') + 'を入れてください'); return; }
+  }
+  window._pdSaving = true;
   rtSuppress();  // 自分の製品マスタ保存（子レコード保存含む）による再読込を抑制
   const id = document.getElementById('pd-edit-id').value;
   const body = {
@@ -33523,10 +33617,11 @@ async function savePdRecord() {
       } catch (e) { console.warn('[savePdRecord] 子データ補完に失敗', e); }
     }
     closePdModal();
+    if (afterSave) { try { await afterSave(body); } catch (e) { console.warn('[savePdRecord] 受注詳細の更新に失敗', e); } }
     await loadProductdate();
   } catch(e) {
     alert('保存エラー: ' + e.message);
-  }
+  } finally { window._pdSaving = false; }
 }
 
 async function deletePdRecord() {
