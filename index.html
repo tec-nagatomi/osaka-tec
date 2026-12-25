@@ -24526,13 +24526,15 @@ function renderDetailModal(p, children) {
   pesInit();
 }
 // ---- 受注詳細の編集：セット詳細（内訳 productdate_child）。追加・変更・削除とも「保存する」を押したときに反映する ----
-let _pesDel = [], _pesChanged = false;
+let _pesDel = [], _pesChanged = false, _pesDocs = {}, _pesDocsTouched = new Set();   // _pesDocs＝OTごとの図面（保存するまで預かる）
 function pesInit() {
   _pesDel = []; _pesChanged = false;
+  _pesDocs = JSON.parse(JSON.stringify((_detailProductdate && _detailProductdate.ot_docs) || {})); _pesDocsTouched = new Set();
   const box = document.getElementById('pdedit-set-rows'); if (!box) return;
   box.innerHTML = '';
   (window._pdChildList || []).forEach(k => pesAdd(k));
-  pesPaint();
+  box.addEventListener('change', () => { pesPaint(); pdeditDocsRefresh(); });
+  pesPaint(); pdeditDocsRefresh();
 }
 const pesRows = () => [...document.querySelectorAll('#pdedit-set-rows .pes-row')];
 const pesVal = r => { const i = r.querySelectorAll('input'); return { ot_number: i[0].value.trim(), product_name: i[1].value.trim(), quantity: Math.max(1, parseInt(i[2].value) || 1) }; };
@@ -24548,7 +24550,7 @@ function pesAdd(k) {
 function pesRemove(btn) {
   const r = btn.closest('.pes-row');
   if (r.dataset.id) _pesDel.push(Number(r.dataset.id));
-  r.remove(); pesPaint();
+  r.remove(); pesPaint(); pdeditDocsRefresh();
 }
 function pesPaint() {
   const box = document.getElementById('pdedit-set-rows'); if (!box) return;
@@ -24563,7 +24565,7 @@ function pesFromOt(focus) {
   const have = pesRows().map(r => pesVal(r).ot_number);
   const add = pdSplitOts(document.getElementById('pdedit-ot_number')?.value).filter((o, i, a) => !have.includes(o) && a.indexOf(o) === i);
   const made = add.map(o => pesAdd({ ot_number: o }));
-  pesPaint();
+  pesPaint(); pdeditDocsRefresh();
   if (made.length && typeof puToast === 'function') puToast(`セット詳細（内訳）に ${made.length} 行追加しました。内訳名称を入れてください`);
   if (made.length && focus) made[0].querySelectorAll('input')[1].focus();
 }
@@ -24616,16 +24618,17 @@ async function pesFixChildren(orderId, drawingno, qty, category) {
   if (res.error) throw new Error('セット詳細は保存しましたが、' + res.error);
 }
 function pdeditPdocSync() { pdeditDocsRefresh(); }
-// 受注詳細の編集：図面の表（セット製品は「セット全体」＋各OT（OT別の図面は受注詳細の子データ行で登録））
+// 受注詳細の編集：図面の表（セット製品は「セット全体」＋各OT。どちらも「保存する」で製品マスタに登録）
 function pdeditDocsRefresh() {
   const box = document.getElementById('pdedit-docs-table'); if (!box) return;
   const pot = (document.getElementById('pdedit-ot_number')?.value || '').trim();
   const main = {}; PDX_KEYS.forEach(k => { const v = document.getElementById('pdedit-' + k)?.value.trim(); if (v) main[k] = v; });
-  const kids = (window._pdChildList || []).filter(k => k.ot_number);
-  const isSet = kids.length > 0, docs = (_detailProductdate && _detailProductdate.ot_docs) || {};
+  // セット詳細（内訳）の欄に今入っているOTごとに行を出す（まだ保存していない行も登録できる）
+  const kids = pesRows().map(pesVal).filter((k, i, a) => k.ot_number && a.findIndex(x => x.ot_number === k.ot_number) === i);
+  const isSet = kids.length > 0, docs = _pesDocs;
   const rows = [{ main: true, label: isSet ? 'セット全体' : (pot || '本体'), sub: isSet ? pot : '', d: main, edit: "ctDocsOpen('__main__','edit-main')", brakeOt: isSet ? '' : pot }];
-  kids.forEach(k => rows.push({ label: k.ot_number, sub: k.product_name || '', d: docs[k.ot_number] || {}, edit: '', brakeOt: k.ot_number }));
-  box.innerHTML = pdxDocsHtml(rows) + (isSet ? '<div class="pdx-note">各OTの図面は、受注詳細の子データの行（✎）から登録できます</div>' : '');
+  kids.forEach(k => rows.push({ label: k.ot_number, sub: k.product_name || '', d: docs[k.ot_number] || {}, edit: `ctDocsOpen(decodeURIComponent('${encodeURIComponent(k.ot_number).replace(/'/g, '%27')}'),'edit')`, brakeOt: k.ot_number }));
+  box.innerHTML = pdxDocsHtml(rows) + (_pesDocsTouched.size ? '<div class="pdx-note">図面の変更は、下の「保存する」を押すと登録されます</div>' : '');
   pdocFill(box);
 }
 
@@ -24892,6 +24895,14 @@ async function saveAllEdits() {
       [['width_mm', parseInt], ['depth_mm', parseInt], ['height_mm', parseInt], ['weight_kg', parseFloat], ['stroke_mm', parseInt], ['sliding_resistance', parseFloat]]
         .forEach(([k, f]) => { const v = pdNum(k, f); if (v !== undefined) pdPatch[k] = v; });
       const rot = document.getElementById('pdedit-rotatable'); if (rot) pdPatch.rotatable = rot.value === 'true';
+      // OTごとの図面：この画面で変えたOTだけ、最新の ot_docs に差し替える（他の人の登録を消さない）
+      if (_pesDocsTouched.size) {
+        const cur = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${pd.designid}&select=ot_docs`, { headers: sbHeaders() });
+        if (!cur.ok) throw new Error('登録済みの図面を確認できなかったため、保存を中止しました');
+        const docs = Object.assign({}, ((await cur.json())[0] || {}).ot_docs || {});
+        _pesDocsTouched.forEach(ot => { if (_pesDocs[ot]) docs[ot] = _pesDocs[ot]; else delete docs[ot]; });
+        pdPatch.ot_docs = docs;
+      }
       const pdr = await fetch(`${SUPABASE_URL}/rest/v1/productdate?designid=eq.${pd.designid}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY,
@@ -27035,6 +27046,7 @@ function ctDocKinds() { return CT_DOC_KINDS.filter(([k]) => k !== 'brake_url' ||
 // ctx: 'order'＝受注詳細（_detailProductdate）／'pd'＝製品登録の製品詳細（pdDetailCurrentId の製品）
 function ctDocsPd(ctx) {
   if (ctx === 'modal') return { designid: null, product_name: document.getElementById('pd-product_name')?.value || '', ot_docs: window._pdmDocs };
+  if (ctx === 'edit') return { designid: null, product_name: document.getElementById('pdedit-product_name')?.value || '', ot_docs: _pesDocs };   // 受注詳細の編集：OTごとの図面
   if (ctx === 'modal-main' || ctx === 'edit-main') {   // モーダルの「セット全体／本体」行：隠し入力欄（承認図URLなど）を読み書き
     const pre = ctx === 'modal-main' ? 'pd-' : 'pdedit-', d = {};
     PDX_KEYS.forEach(k => { const v = document.getElementById(pre + k)?.value.trim(); if (v) d[k] = v; });
@@ -27064,9 +27076,10 @@ function ctDocsOpen(ot, ctx = 'order') {
   const e = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   let name = (((ctx === 'pd' ? window._pddChildList : window._pdChildList) || []).find(x => x.ot_number === ot) || {}).product_name || '';
   if (ctx === 'modal') { const r = Array.from(document.querySelectorAll('#pd-child-rows [data-child-id]')).find(r => r.querySelector('input').value.trim() === ot); name = r ? r.querySelectorAll('input')[1].value.trim() : ''; }
+  if (ctx === 'edit') name = (pesRows().map(pesVal).find(k => k.ot_number === ot) || {}).product_name || '';
   const isMain = ctx === 'modal-main' || ctx === 'edit-main';
   const potMain = isMain ? (document.getElementById(pd._pre + 'ot_number')?.value || '').trim() : '';
-  const setMain = ctx === 'modal-main' && document.querySelectorAll('#pd-child-rows [data-child-id]').length > 0;
+  const setMain = (ctx === 'modal-main' && document.querySelectorAll('#pd-child-rows [data-child-id]').length > 0) || (ctx === 'edit-main' && pesRows().some(r => pesVal(r).ot_number));
   const shownOt = isMain ? (setMain ? 'セット全体' : (potMain || '本体')) : ot;
   if (isMain) name = pd.product_name || '';
   const brakeOt = isMain ? (setMain ? '' : potMain) : ot;
@@ -27075,9 +27088,9 @@ function ctDocsOpen(ot, ctx = 'order') {
     <div class="ctd-body">
       ${ctDocKinds().map(([k, label]) => `<label class="ctd-row"><span class="ctd-l ct-doc-${k.replace('_url', '')}">${label}</span><input class="ctd-in" data-k="${k}" type="text" placeholder="SharePoint のURLを貼り付け" value="${e(d[k])}"></label>`).join('')}
       ${brakeRowShow() && brakeOt ? `<div class="pdoc-box" data-ot="${e(brakeOt)}" style="margin-top:8px;"></div>` : ''}
-      <div class="ctd-note">${ctx === 'modal' || isMain ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
+      <div class="ctd-note">${ctx === 'edit' || ctx === 'edit-main' ? 'このあと編集画面の「保存する」を押すと、製品マスタに登録します。空欄にすると削除します。' : ctx === 'modal' || isMain ? '製品登録画面の「保存」を押したときに、製品マスタに一緒に登録します。空欄にすると削除します。' : `製品マスタ「${e(pd.product_name || '')}」に保存します。次からこの製品の受注すべてに表示されます。空欄にすると削除します。`}</div>
     </div>
-    <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">保存</button></div>
+    <div class="ctd-foot"><button class="ctd-cancel" onclick="ctDocsClose()">キャンセル</button><button class="ctd-save" onclick="ctDocsSave(decodeURIComponent('${encodeURIComponent(ot)}'),'${ctx}')">${ctx === 'edit' || ctx === 'edit-main' ? '決定' : '保存'}</button></div>
   </div>`;
   ov.onclick = ctDocsClose;
   document.body.appendChild(ov);
@@ -27096,6 +27109,12 @@ async function ctDocsSave(ot, ctx = 'order') {
     PDX_KEYS.forEach(k => { const el = document.getElementById(pd._pre + k); if (el && ov.querySelector(`.ctd-in[data-k="${k}"]`)) el.value = rec[k] || ''; });
     ctDocsClose();
     if (ctx === 'modal-main') pdmDocsRefresh(); else pdeditDocsRefresh();
+    return;
+  }
+  if (ctx === 'edit') {   // 受注詳細の編集：預かるだけ（「保存する」で製品と一緒に登録）
+    if (Object.keys(rec).length) _pesDocs[ot] = rec; else delete _pesDocs[ot];
+    _pesDocsTouched.add(ot);
+    ctDocsClose(); pdeditDocsRefresh();
     return;
   }
   if (ctx === 'modal') {   // 製品登録/変更モーダル：預かるだけ（保存ボタンで製品と一緒に登録）
