@@ -2929,6 +2929,21 @@
   .dm-empty .dm-reg { justify-content:center; }
   .dm-reg-btn { background:#1d4ed8; color:#fff; border:none; border-radius:7px; padding:8px 16px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
   .dm-reg-btn:hover { background:#1e40af; } .dm-reg-btn:disabled { background:#9ca3af; }
+  .lg-open { width:100%; margin-top:8px; padding:9px 12px; border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:8px; font:700 12.5px inherit; font-family:inherit; cursor:pointer; }
+  .lg-open:hover { background:#e0e7ff; }
+  #lg-ov { position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:9000; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .lg-box { background:#fff; border-radius:12px; width:min(1420px,100%); max-height:94vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.3); }
+  .lg-head { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid #e5e7eb; font-size:15px; }
+  #lg-srv { font-size:12px; margin-left:14px; color:#6b7280; } #lg-srv.on { color:#047857; } #lg-srv.off { color:#b45309; }
+  .lg-x { border:none; background:none; font-size:24px; line-height:1; cursor:pointer; color:#6b7280; }
+  #lg-body { overflow:auto; flex:1; min-height:120px; } .lg-none { padding:40px; text-align:center; color:#6b7280; font-size:13px; }
+  .lg-note { margin:12px 18px 8px; padding:9px 12px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:12px; color:#78350f; }
+  .lg-t { width:100%; border-collapse:collapse; font-size:12px; } .lg-t th { position:sticky; top:0; background:#f8fafc; text-align:left; padding:8px; color:#475569; border-bottom:1px solid #e2e8f0; white-space:nowrap; z-index:1; }
+  .lg-t td { padding:6px 8px; border-bottom:1px solid #f1f5f9; vertical-align:middle; } .lg-t tr.dis td { color:#94a3b8; } .lg-t td.miss { color:#b45309; }
+  .lg-t small { display:block; font-size:10.5px; color:#64748b; } .lg-t select, .lg-t input[type=date] { font:inherit; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; } .lg-t select.need { border-color:#f59e0b; background:#fffbeb; }
+  .lg-st { display:inline-block; padding:2px 8px; border-radius:999px; background:#f1f5f9; color:#475569; font-weight:700; font-size:11px; white-space:nowrap; } .lg-st.ok { background:#dcfce7; color:#166534; } .lg-st.ng { background:#fee2e2; color:#b91c1c; } .lg-st.w { background:#dbeafe; color:#1e40af; }
+  .lg-foot { display:flex; align-items:center; gap:10px; padding:12px 18px; border-top:1px solid #e5e7eb; background:#f9fafb; font-size:12px; } .lg-sp { flex:1; color:#64748b; }
+  .lg-cancel { padding:8px 16px; border:1px solid #d1d5db; background:#fff; border-radius:7px; cursor:pointer; font-family:inherit; } .lg-go { padding:8px 20px; border:none; background:#1d4ed8; color:#fff; border-radius:7px; font-weight:700; cursor:pointer; font-family:inherit; } .lg-go:disabled { background:#9ca3af; }
   .dm-reg-note { margin-top:8px; font-size:11.5px; color:#6b7280; }
   .btn-save-edit:disabled { background: #9ca3af; cursor: not-allowed; }
   .btn-save-edit svg { width: 14px; height: 14px; }
@@ -4733,6 +4748,8 @@
               <span class="file-badge">Excel 手配状況</span>
             </div>
           </div>
+
+          <button type="button" class="lg-open" id="lg-open-btn" onclick="lgOpen()" style="display:none;" title="取り込んだ受注を、各社注文状況2021.xlsx の各社シートに入力します">📒 各社注文状況へ入力</button>
 
           <div class="status-box" id="status-box">
             <div class="status-msg">
@@ -15861,6 +15878,7 @@ function applyAccessRestriction() {
   const uaBtn = document.getElementById('userAdminBtn');
   if (uaBtn) uaBtn.style.display = permIsAdmin() ? '' : 'none';
   ['hdrMonthImportBtn', 'hdrPdfImportBtn', 'hdrJyuchuImportBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = hdrCanImport() ? '' : 'none'; });
+  if (hdrCanImport()) lgCheck(); else { const b = document.getElementById('lg-open-btn'); if (b) b.style.display = 'none'; }
 }
 // ヘッダーの「週間予定インポート」「受注データ取込」：フルアクセス権限のある人のみ
 function hdrCanImport() { return !!(currentUser && permIsAdmin()); }
@@ -15897,6 +15915,196 @@ async function hdrJyuchuSelected(ev) {
   if (typeof puToast === 'function') puToast(r
     ? `取込完了：TOP・パンタ予定表・出荷作業に反映／受注管理のシールNo等 ${(r.children + r.new_children).toLocaleString()}件・製番 ${r.orders.toLocaleString()}件を登録`
     : '受注データを取り込みました（TOP・パンタ予定表・出荷作業に反映）', '#0369a1');
+  if (r) lgOpen(true).catch(e => console.warn('[各社注文状況]', e));   // 製番が付いた未入力の受注があれば、入力画面を出す
+}
+
+// ==================== 各社注文状況2021.xlsx への入力 ====================
+//   画面は入力する内容を ledger_jobs に登録するだけ。印刷サーバーPCの chumon_nyuryoku.py がExcelの各社シートの最後の行の下に入力する。
+//   品名・図番・社内図番の書き方は、同じ製品の直近の行に合わせる（chumon_nyuryoku.py 側）
+const LG_START = '2026-12-25';   // これより前に取り込んだ受注は手で入力済み
+const LG_COLS = {   // シート → 列（製番 注文日 得意先 品名 図番 社内図番 手配NO 注文NO 納期 数量 単位 シール枚数 備考）
+  std:   { slip: 'A', od: 'B', nm: 'E', dno: 'F', ot: 'G', org: 'H', ono: 'I', due: 'L', q: 'N', p: 'P', note: 'Q' },
+  yuasa: { slip: 'A', od: 'B', cu: 'E', nm: 'F', dno: 'G', ot: 'H', org: 'I', ono: 'J', due: 'M', q: 'O', p: 'Q', note: 'R' },
+  izushi:{ slip: 'A', od: 'B', nm: 'E', dno: 'F', ot: 'G', ono: 'H', due: 'I', q: 'K', u: 'L', note: 'M' },
+  nakam: { slip: 'A', od: 'B', nm: 'E', dno: 'F', ot: 'G', org: 'H', ono: 'I', due: 'K', q: 'M', p: 'O', note: 'P' },
+  nikki: { slip: 'A', od: 'B', cu: 'E', nm: 'F', dno: 'G', ot: 'H', ono: 'I', org: 'J', due: 'M', q: 'O', p: 'Q', note: 'R' },
+};
+const LG_SHEETS = { 'ﾏｻﾞｯｸ': 'std', 'ｵｰｸﾏ': 'std', 'ﾕｱｻ': 'yuasa', 'okk': 'std', 'izushi': 'izushi', 'ﾏｼﾝﾂｰﾙ': 'std', 'takisawa': 'std', '台湾takisawa': 'std', 'yasda': 'std', 'ｷﾀﾑﾗ': 'std', 'ﾅｶﾑﾗﾄﾒ': 'nakam', '日機': 'nikki', 'その他': 'yuasa' };
+let _lg = { rows: [], sheet: {}, due: {}, off: new Set(), timer: 0, from: '' };
+const lgEsc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function lgSheetOf(o) {
+  const c = String(o.client || clientFromOrderSource(o) || dmGuessClient(o) || '').normalize('NFKC');
+  if (/TAKISAWA/i.test(c)) return /^1\d{8}(-\d+)?$/.test(o.orderno || '') ? '台湾takisawa' : 'takisawa';
+  for (const [re, s] of [[/マザック/, 'ﾏｻﾞｯｸ'], [/オークマ/, 'ｵｰｸﾏ'], [/ユアサ/, 'ﾕｱｻ'], [/オーケーケー/, 'okk'], [/IZUSHI/i, 'izushi'], [/マシンツール/, 'ﾏｼﾝﾂｰﾙ'], [/安田工業/, 'yasda'], [/キタムラ/, 'ｷﾀﾑﾗ'], [/中村留/, 'ﾅｶﾑﾗﾄﾒ'], [/日機/, '日機']]) if (re.test(c)) return s;
+  return c ? 'その他' : '';
+}
+// 休み：会社カレンダー（2026年）＋土日＋2027年の祝日
+const LG_HOL27 = new Set(['2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23']);
+function lgDaysBefore(iso, n) {
+  const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() - n);
+  const f = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  while (d.getDay() === 0 || d.getDay() === 6 || LG_HOL27.has(f(d)) || COMPANY_HOLIDAYS.has(f(d))) d.setDate(d.getDate() - 1);
+  return f(d);
+}
+// 納期：安田工業は2日前、ワールドパーツセンターは7日前（休みならその前の出勤日）。これまでの入力に合わせた目安で、画面で直せる
+function lgDue(o, sheet) {
+  const d = String(o.deliverydate || '').slice(0, 10); if (!d) return '';
+  if (sheet === 'yasda') return lgDaysBefore(d, 2);
+  if (sheet === 'ﾏｻﾞｯｸ' && isWpcDest(o.delivery_destination)) return lgDaysBefore(d, 7);
+  return d;
+}
+// シールNo：1枚 364789 ／ 2枚 364774,775 ／ 3枚以上の連番 364776～785 ／ 飛び番は 364776,780
+function lgSeals(list) {
+  const a = [...new Set(list.map(x => String(x || '').trim()).filter(x => /^\d+$/.test(x)))].sort((x, y) => x - y);
+  if (!a.length) return '';
+  const run = a.every((x, i) => !i || +x === +a[i - 1] + 1);
+  const tail = (p, x) => (p.length === 6 && x.length === 6 && p.slice(0, 3) === x.slice(0, 3)) ? x.slice(3) : x;
+  if (run && a.length > 2) return `${a[0]}～${tail(a[0], a[a.length - 1])}`;
+  return a.map((x, i) => i ? tail(a[i - 1], x) : x).join(',');
+}
+function lgHead(o, sheet) {   // 備考の頭（納場）
+  const d = String(o.delivery_destination || '').normalize('NFKC').trim(), mk = String(o.maker || '').normalize('NFKC');
+  if (sheet === 'ﾏｻﾞｯｸ') return isWpcDest(d) ? 'WPC' : /LGM/.test(d) ? 'LGM' : /美濃/.test(d) ? '美濃' : /いなべ|イナベ/.test(d) ? 'ｲﾅﾍﾞ' : /大口/.test(d) ? '大口' : d;
+  if (sheet === 'okk') return d;
+  if (sheet === 'ﾏｼﾝﾂｰﾙ') return d ? d + 'ｾﾝﾀｰ' : '';
+  if (sheet === '台湾takisawa') return '台湾';
+  if (sheet === 'ﾕｱｻ') return /コマツ/.test(mk) ? 'ｺﾏﾂ' : /ブラザー/.test(mk) ? 'ﾌﾞﾗｻﾞｰ' : /ジェイテクト/.test(mk) ? 'ｼﾞｪｲﾃｸﾄ' : '';
+  if (sheet === '日機') return /カシフジ/.test(mk) ? 'ｶｼﾌｼﾞ' : /ツガミ/.test(mk) ? 'ﾂｶﾞﾐ' : /エンシュウ/.test(mk) ? 'ｴﾝｼｭｳ' : /山崎技研/.test(mk) ? '山崎技研' : '';
+  return '';
+}
+function lgCustomer(o, sheet) {
+  const mk = String(o.maker || o.client || '').normalize('NFKC');
+  if (sheet === 'ﾕｱｻ') return /コマツ/.test(mk) ? 'ｺﾏﾂ NTC' : /ブラザー/.test(mk) ? 'ﾌﾞﾗｻﾞｰ' : /ジェイテクト/.test(mk) ? 'ｼﾞｪｲﾃｸﾄ' : mk.replace(/株式会社/g, '');
+  if (sheet === '日機') return /ツガミ/.test(mk) ? '㈱ﾂｶﾞﾐ' : (lgHead(o, sheet) || mk.replace(/株式会社/g, ''));
+  return /野村/.test(mk) ? '野村製作所 20日締め' : mk.replace(/株式会社/g, '');
+}
+// 1件分の入力内容（列→値）を作る
+function lgBuild(o, sheet, due) {
+  const c = LG_COLS[LG_SHEETS[sheet]], seals = o.seals.filter(x => /^\d+$/.test(String(x || '').trim())), sl = lgSeals(seals);
+  let head = lgHead(o, sheet);
+  const noOnly = ['izushi', 'takisawa', 'yasda', 'ｷﾀﾑﾗ', 'ﾅｶﾑﾗﾄﾒ', 'その他', 'ｵｰｸﾏ'].includes(sheet);
+  const note = sl ? `${head || 'NO'}.${sl}` : noOnly ? '' : head;
+  const org = String(o.originalno || '').trim(), x = {};
+  const put = (k, v) => { if (c[k] && v !== '' && v != null) x[c[k]] = v; };
+  put('slip', o.productno ? Number(o.productno) || o.productno : '');
+  put('od', o.imp); put('nm', o.nm); put('dno', o.drawingno); put('ot', String(o.ot || '').replace(/,\s*OT-/g, ','));
+  put('ono', String(o.orderno || '').replace(sheet === '台湾takisawa' ? /-\d{4}$/ : /$^/, ''));
+  put('due', sheet === 'izushi' && /最短/.test(org) ? '最短' : due);
+  put('q', Number(o.quantity) || ''); put('note', note);
+  put('p', seals.length || (o.cat && !catIsCover(o.cat) ? 999 : ''));
+  if (c.cu) put('cu', lgCustomer(o, sheet));
+  if (sheet === 'izushi') { const m = org.match(/^(PK|DSDE|D|OB|OA)(?=[-\d])/); put('u', m ? m[1] : ''); }
+  else if (sheet === '台湾takisawa') put('org', 3301);
+  else if (sheet === 'ｵｰｸﾏ') put('org', org.replace(/^PJ-/, 'PJ'));
+  else if (sheet === 'ﾏｻﾞｯｸ') put('org', /SHIP/i.test(org) ? org.replace(/^20(\d\d)\/0?(\d+)\/0?(\d+)/, '$1/$2/$3') : '');
+  else if (sheet !== 'ﾕｱｻ' || /^(K\d|NS\d|\d{4,})/.test(org)) put('org', org);   // ユアサは品名が原番に入っていることがある
+  return x;
+}
+async function lgFetch(path, opt) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders(), ...(opt || {}) });
+  if (!r.ok) throw new Error('通信に失敗しました（' + r.status + '）');
+  return r;
+}
+async function lgLoad() {
+  const since = new Date(LG_START + 'T00:00:00+09:00').toISOString();
+  const os = await fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?created_at=gte.${since}&select=*&order=id.asc`);
+  const ids = os.map(o => o.id), kids = new Map(), jobs = new Map(), pds = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const L = ids.slice(i, i + 100).join(',');
+    (await (await lgFetch(`orders_child?order_id=in.(${L})&select=order_id,sealno&order=id.asc`)).json()).forEach(k => { if (!kids.has(k.order_id)) kids.set(k.order_id, []); kids.get(k.order_id).push(k.sealno); });
+    (await (await lgFetch(`ledger_jobs?order_id=in.(${L})&select=*`)).json()).forEach(j => jobs.set(j.order_id, j));
+  }
+  const dn = [...new Set(os.map(o => o.drawingno).filter(Boolean))];
+  for (let i = 0; i < dn.length; i += 60) {
+    const L = dn.slice(i, i + 60).map(d => `"${encodeURIComponent(d.replace(/"/g, '\\"'))}"`).join(',');
+    pdBest(await (await lgFetch(`productdate?customer_drawing_no=in.(${L})&select=designid,customer_drawing_no,ot_number,product_name,client,maker,product_category`)).json()).forEach(p => { if (!pds.has(p.customer_drawing_no)) pds.set(p.customer_drawing_no, p); });
+  }
+  _lg.rows = os.map(o => {
+    const p = pds.get(o.drawingno) || {}, r = { ...o, client: p.client || '', maker: p.maker || '', cat: p.product_category || '', nm: o.product_name || p.product_name || '', ot: o.ot_number || p.ot_number || '', seals: kids.get(o.id) || [], imp: new Date(new Date(o.created_at).getTime() + 9 * 3600e3).toISOString().slice(0, 10) };
+    r.job = jobs.get(o.id) || null; r.sheet0 = lgSheetOf(r);
+    return r;
+  });
+}
+const LG_ST = { pending: ['待ち', 'w'], done: ['入力しました', 'ok'], exists: ['入力済み', 'ok'], check: ['要確認', 'ng'], error: ['エラー', 'ng'] };
+const lgSheet = r => _lg.sheet[r.id] ?? r.sheet0;
+const lgDueOf = r => _lg.due[r.id] ?? lgDue(r, lgSheet(r));
+// 送れるもの：未送信・エラー・要確認、または製番なしで入力したあとに製番が付いたもの
+const lgCan = r => !r.job || ['error', 'check'].includes(r.job.status) || (['done', 'exists'].includes(r.job.status) && !(r.job.cells || {}).A && !!r.productno);
+const lgOn = r => lgCan(r) && !!lgSheet(r) && (_lg.off.has(r.id) ? false : _lg.off.has('+' + r.id) ? true : !!r.productno && r.job?.status !== 'check');
+let _lgReady = null;   // 依頼用の表（ledger_jobs）が使えるか。用意できるまで、この機能は画面に出さない
+async function lgCheck() {
+  if (_lgReady === null) { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/ledger_jobs?select=id&limit=1`, { headers: sbHeaders() }); _lgReady = r.ok; } catch (e) { return false; } }
+  const b = document.getElementById('lg-open-btn'); if (b) b.style.display = _lgReady && hdrCanImport() ? '' : 'none';
+  return _lgReady;
+}
+async function lgOpen(auto) {
+  if (!hdrCanImport() || !(await lgCheck())) return;
+  if (auto) {   // 受注データの取込後：製番の付いた未入力の受注があるときだけ出す
+    await lgLoad(); if (!_lg.rows.some(r => lgCan(r) && r.productno)) return;
+  }
+  document.getElementById('lg-ov')?.remove();
+  _lg.sheet = {}; _lg.due = {}; _lg.off = new Set(); _lg.all = false;
+  const ov = document.createElement('div'); ov.id = 'lg-ov';
+  ov.innerHTML = '<div class="lg-box"><div class="lg-head"><div><b>各社注文状況へ入力</b><span id="lg-srv"></span></div><button type="button" class="lg-x" onclick="lgClose()">×</button></div><div id="lg-body"><div class="lg-none"><span class="spin"></span> 読み込み中...</div></div><div class="lg-foot" id="lg-foot"></div></div>';
+  document.body.appendChild(ov);
+  try { if (!auto) await lgLoad(); lgRender(); } catch (e) { document.getElementById('lg-body').innerHTML = `<div class="lg-none">${lgEsc(e.message)}</div>`; }
+  lgServer(); if (_lg.rows.some(r => r.job && r.job.status === 'pending')) lgWatch();
+}
+function lgClose() { clearInterval(_lg.timer); _lg.timer = 0; document.getElementById('lg-ov')?.remove(); }
+async function lgServer() {
+  const el = document.getElementById('lg-srv'); if (!el) return;
+  try {
+    const s = (await (await lgFetch('ledger_status?select=*&order=last_seen.desc&limit=1')).json())[0];
+    const on = s && Date.now() - new Date(s.last_seen).getTime() < 60000;
+    el.className = on ? 'on' : 'off'; el.textContent = on ? `● 入力プログラム 動作中（${s.state || ''}）` : '● 入力プログラムが動いていません（送った分は、動かしたときに入力されます）';
+  } catch (e) { el.className = 'off'; el.textContent = '● 状態を確認できません'; }
+}
+function lgRender() {
+  const body = document.getElementById('lg-body'); if (!body) return;
+  const top = body.scrollTop, list = _lg.rows.filter(r => _lg.all || lgCan(r) || r.job.status === 'pending' || _lg.sent?.has(r.id));
+  const can = list.filter(lgCan), noSlip = can.filter(r => !r.productno).length, sel = can.filter(lgOn).length;
+  body.innerHTML = `${noSlip ? `<div class="lg-note">製番がまだ無い受注が ${noSlip}件あります。「受注データ取込」で製番・シールNoが付いてから入力するのがおすすめです。チェックを付ければ製番なしでも入力でき、あとから製番・シールNoだけ補えます。</div>` : ''}`
+    + (list.length ? `<table class="lg-t"><thead><tr><th><input type="checkbox" ${sel && sel === can.length ? 'checked' : ''} onchange="lgAll(this.checked)"></th><th>取込日</th><th>シート</th><th>製番</th><th>注文NO</th><th>品名</th><th>図番</th><th>社内図番</th><th>納期</th><th>数量</th><th>備考</th><th>状態</th></tr></thead><tbody>${list.map(r => {
+      const sh = lgSheet(r), c = sh ? LG_COLS[LG_SHEETS[sh]] : null, due = lgDueOf(r), x = c ? lgBuild(r, sh, due) : {}, cn = lgCan(r), st = r.job ? LG_ST[r.job.status] || [r.job.status, 'w'] : null;
+      const moved = due && r.deliverydate && due !== String(r.deliverydate).slice(0, 10);
+      return `<tr class="${cn ? '' : 'dis'}"><td><input type="checkbox" ${lgOn(r) ? 'checked' : ''} ${cn && sh ? '' : 'disabled'} onchange="lgTick(${r.id},this.checked)"></td><td>${r.imp.slice(5).replace('-', '/')}</td>`
+        + `<td><select ${cn ? '' : 'disabled'} class="${sh ? '' : 'need'}" onchange="_lg.sheet[${r.id}]=this.value;delete _lg.due[${r.id}];lgRender()"><option value="">選んでください</option>${Object.keys(LG_SHEETS).map(s => `<option ${s === sh ? 'selected' : ''}>${s}</option>`).join('')}</select></td>`
+        + `<td class="${r.productno ? '' : 'miss'}">${lgEsc(r.productno || 'なし')}</td><td>${lgEsc(r.orderno)}</td><td class="${r.nm ? '' : 'miss'}">${lgEsc(r.nm || '空欄')}</td><td>${lgEsc(r.drawingno)}</td><td class="${r.ot ? '' : 'miss'}">${lgEsc(r.ot || '空欄')}</td>`
+        + `<td><input type="date" ${cn ? '' : 'disabled'} value="${due}" onchange="_lg.due[${r.id}]=this.value;lgRender()">${moved ? `<small>注文書 ${+r.deliverydate.slice(5, 7)}/${+r.deliverydate.slice(8, 10)}</small>` : ''}</td><td>${lgEsc(r.quantity)}</td><td>${c ? lgEsc(x[c.note] || (sh === 'ｵｰｸﾏ' ? '（前回の納場）' : '')) : ''}</td>`
+        + `<td>${st ? `<span class="lg-st ${st[1]}" title="${lgEsc(r.job.message || '')}">${st[0]}</span>${r.job.message ? `<small>${lgEsc(r.job.message)}</small>` : ''}` : '<span class="lg-st">未入力</span>'}</td></tr>`; }).join('')}</tbody></table>` : '<div class="lg-none">入力していない受注はありません</div>');
+  body.scrollTop = top;
+  document.getElementById('lg-foot').innerHTML = `<label><input type="checkbox" ${_lg.all ? 'checked' : ''} onchange="_lg.all=this.checked;lgRender()"> 入力済みも表示</label><span class="lg-sp">品名・図番・社内図番は、同じ製品の前回の書き方に合わせて入力します</span><button type="button" class="lg-cancel" onclick="lgClose()">閉じる</button><button type="button" class="lg-go" id="lg-go" ${sel ? '' : 'disabled'} onclick="lgSend()">${sel}件を入力する</button>`;
+}
+function lgTick(id, on) { _lg.off.delete(id); _lg.off.delete('+' + id); _lg.off.add(on ? '+' + id : id); lgRender(); }
+function lgAll(on) { _lg.rows.filter(lgCan).forEach(r => { _lg.off.delete(r.id); _lg.off.delete('+' + r.id); _lg.off.add(on ? '+' + r.id : r.id); }); lgRender(); }
+async function lgSend() {
+  const btn = document.getElementById('lg-go'), rows = _lg.rows.filter(lgOn); if (!rows.length) return;
+  btn.disabled = true; btn.textContent = '送信中...';
+  const by = (currentUser && (currentUser.loginname || currentUser.userid)) || null;
+  const body = rows.map(r => { const sh = lgSheet(r); return { order_id: r.id, orderno: r.orderno || null, sheet: sh, cells: lgBuild(r, sh, lgDueOf(r)), match: { orderno: String(r.orderno || '').replace(sh === '台湾takisawa' ? /-\d{4}$/ : /$^/, ''), drawingno: r.drawingno || '', ot: r.ot || '', note_from_prev: sh === 'ｵｰｸﾏ' }, status: 'pending', message: null, row_no: null, requested_by: by, created_at: new Date().toISOString(), finished_at: null }; });
+  try {
+    await lgFetch('ledger_jobs?on_conflict=order_id', { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
+    _lg.sent = new Set([...(_lg.sent || []), ...rows.map(r => r.id)]);
+    await lgLoad(); lgRender(); lgWatch();
+  } catch (e) { alert('送信できませんでした：' + e.message); lgRender(); }
+}
+function lgWatch() {
+  clearInterval(_lg.timer);
+  _lg.timer = setInterval(async () => {
+    if (!document.getElementById('lg-ov')) { clearInterval(_lg.timer); return; }
+    lgServer();
+    const ids = _lg.rows.filter(r => r.job && r.job.status === 'pending').map(r => r.id);
+    if (!ids.length) { clearInterval(_lg.timer); return; }
+    try {
+      const js = await (await lgFetch(`ledger_jobs?order_id=in.(${ids.join(',')})&status=neq.pending&select=*`)).json();
+      if (!js.length) return;
+      js.forEach(j => { const r = _lg.rows.find(x => x.id === j.order_id); if (r) r.job = j; }); lgRender();
+      if (!_lg.rows.some(r => r.job && r.job.status === 'pending') && typeof puToast === 'function') {
+        const S = _lg.rows.filter(r => _lg.sent?.has(r.id) && r.job), n = s => S.filter(r => s.includes(r.job.status)).length;
+        puToast(`各社注文状況：入力 ${n(['done'])}件${n(['exists']) ? `・入力済み ${n(['exists'])}件` : ''}${n(['check', 'error']) ? `・要確認 ${n(['check', 'error'])}件` : ''}`);
+      }
+    } catch (e) {}
+  }, 4000);
 }
 
 // ==================== ユーザー管理（永冨のみ） ====================
@@ -16128,6 +16336,7 @@ async function handleFiles(files) {
 
   // IZUSHI等: 商品名＋大阪ﾃｯｸ行の結合図番など、図番候補を製品マスタで照合
   await resolveDrawingAlternatives(extractedRows);
+  await resolveYuasaByOt(extractedRows);   // ユアサネオテック：OT番号で製品マスタを照合
   // IZUSHI: 客先図番（U〜/FAC〜 等）とOT番号の両方が一致する製品マスタを参照する
   const izInfo = await resolveIzushiDrawingOt(extractedRows);
   const z93n = extractedRows.filter(r => r._genericNo).length;   // マザック汎用品番（Z93〜）
@@ -18410,7 +18619,53 @@ function extractYuasaRows(full, rawItems) {
     }
   }
 
+  // OT番号での照合用（resolveYuasaByOt）。中部支店は客先図番が書いてあったり無かったりするので、OT番号を優先する
+  const chubu = /中部支店/.test(String(full).replace(/\s/g, ''));
+  rows.forEach(r => { if (r._otNumber) r._yuasaOt = chubu ? 'first' : 'fallback'; });
   return rows;
+}
+// ユアサ: 注文書のOT番号が製品マスタのOT番号と一致したら、その製品の客先図番にする（品名などが表示されるようになる）
+//   中部支店：客先図番が書いてあっても、OT番号が一致した製品を優先
+//   それ以外：書いてある客先図番が製品マスタに無いときだけ、OT番号で探す
+//   同じOT番号の製品が複数あるとき：注文書に書いてある図番 → 前回の受注と同じ製品（同じ単価を優先）の順で選び、決め手が弱いときは保存前に知らせる
+async function resolveYuasaByOt(rows) {
+  const T = rows.filter(r => r._yuasaOt && r._otNumber);
+  if (!T.length) return;
+  const H = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+  const n = v => String(v || '').normalize('NFKC').replace(/\s/g, '').toUpperCase(), code = v => n(v).replace(/[^A-Z0-9@]/g, '');
+  let list = [], prev = [];
+  try {
+    const r1 = await fetch(`${SUPABASE_URL}/rest/v1/productdate?client=like.*${encodeURIComponent('ユアサネオテック')}*&select=designid,customer_drawing_no,ot_number,product_name&limit=1000`, { headers: H });
+    if (!r1.ok) throw new Error('HTTP ' + r1.status);
+    list = await r1.json();
+  } catch (e) { console.warn('[ユアサ OT照合] 製品マスタを取得できませんでした', e); return; }
+  const hitsOf = r => list.filter(p => p.customer_drawing_no && (n(p.ot_number) === n(r._otNumber) || (!p.ot_number && n(p.customer_drawing_no) === n(r._otNumber))));
+  const multi = [...new Set(T.map(hitsOf).filter(h => h.length > 1).flat().map(p => p.customer_drawing_no))];
+  if (multi.length) {
+    try {
+      const L = multi.map(d => `"${d.replace(/"/g, '\\"')}"`).join(',');
+      const r2 = await fetch(`${SUPABASE_URL}/rest/v1/orders?drawingno=in.(${encodeURIComponent(L)})&select=id,drawingno,price&order=id.desc&limit=200`, { headers: H });
+      if (r2.ok) prev = await r2.json();
+    } catch (e) { console.warn('[ユアサ OT照合] 前回の受注を取得できませんでした', e); }
+  }
+  for (const r of T) {
+    const raw = String(r.drawingno || ''), isOt = /^[(（]?OT-/i.test(raw.trim());
+    if (r._yuasaOt === 'fallback' && raw && !isOt && list.some(p => n(p.customer_drawing_no) === n(raw))) continue;
+    const hits = hitsOf(r);
+    if (!hits.length) { if (isOt) r.drawingno = r._otNumber; console.warn('[ユアサ OT照合] 製品マスタに無いOT番号', r._otNumber); continue; }
+    // 注文書に書いてある図番（例「OT-046543-3 ＊6E680500」の 6E680500）
+    const written = code(raw.replace(/OT-[0-9A-Z][\w\-]*/i, ''));
+    let p = hits.length === 1 ? hits[0] : (written && hits.find(x => code(x.customer_drawing_no) === written));
+    if (!p) {
+      const same = prev.filter(o => hits.some(x => x.customer_drawing_no === o.drawingno));
+      const o = same.find(x => Number(x.price) === Number(r.price)) || same[0];
+      p = (o && hits.find(x => x.customer_drawing_no === o.drawingno)) || hits.slice().sort((a, b) => a.designid - b.designid)[0];
+      if (!o || Number(o.price) !== Number(r.price)) r._noNote = `${r._otNumber} の製品が${hits.length}件あります（${hits.map(x => `${x.customer_drawing_no} ${x.product_name || ''}`).join(' ／ ')}）。${p.customer_drawing_no} にしました`;
+    }
+    console.log(`[ユアサ OT照合] ${r._otNumber}：${raw || '(図番なし)'} → ${p.customer_drawing_no}（${p.product_name || ''}）`);
+    if (isOt && !/\d{10,}/.test(r.originalno || '')) r.originalno = '';   // 品名を図番の代わりに原番へ入れていた分は、製品マスタの品名が出るので空にする
+    r.drawingno = p.customer_drawing_no; r._productName = p.product_name || r._productName;
+  }
 }
 
 // ユアサ: 同じ注文番号・同じ型式の行が複数あるときは1件にまとめる
@@ -21522,6 +21777,7 @@ async function doSaveNewRows(rows, silent = false) {
     isSaving = true;  // 自分の保存通知での二重再読込を抑制
     setTimeout(() => { loadOrders(); loadCalendarEvents(); clearImport(); isSaving = false; }, 1500);
     showZ93Popup(saved._z93);
+    if (saved.length && hdrCanImport()) setTimeout(() => lgOpen().catch(e => console.warn('[各社注文状況]', e)), 1700);   // 登録した受注を各社注文状況へ入力する画面
   }
   return saved;
 }
