@@ -1685,6 +1685,14 @@
   .pd-fieldset.spec .pd-form-input { background:#fffdf0; border-color:#f5d97a; }
   .pd-fieldset.spec .pd-form-input:focus { border-color:#eab308; box-shadow:0 0 0 3px rgba(234,179,8,0.12); }
   /* 図面情報＝青 */
+  .pd-fieldset.sets { background:#faf5ff; border-color:#e9d5ff; }
+  .pd-fieldset.sets .pd-fieldset-legend { color:#7e22ce; border-color:#d8b4fe; }
+  .pd-fieldset.sets .pd-form-input { background:#fff; border-color:#d8c4f0; min-width:0; width:100%; box-sizing:border-box; }
+  .pd-fieldset.sets .pd-parts-add { border-color:#d8b4fe; background:#fff; color:#7e22ce; }
+  .pes-row { display:grid; grid-template-columns:1fr 1.2fr 64px 30px; gap:6px; align-items:center; margin-bottom:6px; }
+  .pes-head { font-size:11px; font-weight:700; color:#6b7280; margin-bottom:4px; }
+  .pes-note { font-size:11px; color:#6b7280; margin-bottom:8px; }
+  .pes-none { text-align:center; padding:8px; font-size:12px; color:#9ca3af; }
   .pd-fieldset.draw { background:#eff6ff; border-color:#bfdbfe; }
   .pd-fieldset.draw .pd-fieldset-legend { color:#1d4ed8; border-color:#93c5fd; }
   .pd-fieldset.draw .pd-form-input { background:#f5f9ff; border-color:#a8c9f5; }
@@ -24514,7 +24522,98 @@ function renderDetailModal(p, children) {
   // 受注詳細の編集：工程別資料（ブレーキ図面など）をOT番号欄に合わせて表示・登録
   pdeditPdocSync();
   const pdOtIn = document.getElementById('pdedit-ot_number');
-  if (pdOtIn) pdOtIn.addEventListener('change', pdeditPdocSync);
+  if (pdOtIn) pdOtIn.addEventListener('change', () => { pdeditPdocSync(); pesFromOt(); });
+  pesInit();
+}
+// ---- 受注詳細の編集：セット詳細（内訳 productdate_child）。追加・変更・削除とも「保存する」を押したときに反映する ----
+let _pesDel = [], _pesChanged = false;
+function pesInit() {
+  _pesDel = []; _pesChanged = false;
+  const box = document.getElementById('pdedit-set-rows'); if (!box) return;
+  box.innerHTML = '';
+  (window._pdChildList || []).forEach(k => pesAdd(k));
+  pesPaint();
+}
+const pesRows = () => [...document.querySelectorAll('#pdedit-set-rows .pes-row')];
+const pesVal = r => { const i = r.querySelectorAll('input'); return { ot_number: i[0].value.trim(), product_name: i[1].value.trim(), quantity: Math.max(1, parseInt(i[2].value) || 1) }; };
+function pesAdd(k) {
+  const box = document.getElementById('pdedit-set-rows'); if (!box) return;
+  const ea = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const d = document.createElement('div');
+  d.className = 'pes-row'; if (k && k.id) d.dataset.id = k.id;
+  d.innerHTML = `<input class="pd-form-input" placeholder="例: OT-102541-5" value="${ea(k && k.ot_number)}"><input class="pd-form-input" placeholder="例: X軸用" value="${ea(k && k.product_name)}"><input class="pd-form-input" type="number" min="1" value="${k && k.quantity != null ? k.quantity : 1}"><button type="button" class="pd-parts-del" title="この行を消す" onclick="pesRemove(this)">✕</button>`;
+  box.appendChild(d); pesPaint();
+  return d;
+}
+function pesRemove(btn) {
+  const r = btn.closest('.pes-row');
+  if (r.dataset.id) _pesDel.push(Number(r.dataset.id));
+  r.remove(); pesPaint();
+}
+function pesPaint() {
+  const box = document.getElementById('pdedit-set-rows'); if (!box) return;
+  const n = pesRows().length, none = box.querySelector('.pes-none');
+  if (n && none) none.remove(); else if (!n && !none) box.innerHTML = '<div class="pes-none">内訳データなし</div>';
+  const have = pesRows().map(r => pesVal(r).ot_number);
+  const b = document.getElementById('pes-from-ot');
+  if (b) b.style.display = pdSplitOts(document.getElementById('pdedit-ot_number')?.value).some(o => !have.includes(o)) ? '' : 'none';
+}
+// OT番号欄に複数のOT（OT-087247/087248 など）があれば、足りない行を作る
+function pesFromOt(focus) {
+  const have = pesRows().map(r => pesVal(r).ot_number);
+  const add = pdSplitOts(document.getElementById('pdedit-ot_number')?.value).filter((o, i, a) => !have.includes(o) && a.indexOf(o) === i);
+  const made = add.map(o => pesAdd({ ot_number: o }));
+  pesPaint();
+  if (made.length && typeof puToast === 'function') puToast(`セット詳細（内訳）に ${made.length} 行追加しました。内訳名称を入れてください`);
+  if (made.length && focus) made[0].querySelectorAll('input')[1].focus();
+}
+async function pesSave(designid) {
+  if (!document.getElementById('pdedit-set-rows')) return;
+  const H = { ...sbHeaders(), 'Content-Type': 'application/json' }, U = `${SUPABASE_URL}/rest/v1/productdate_child`;
+  const chk = async r => { if (!r.ok) throw new Error('セット詳細（内訳）を保存できませんでした: ' + (await r.text()).slice(0, 120)); return r; };
+  const old = new Map((window._pdChildList || []).map(k => [Number(k.id), k]));
+  const rows = pesRows().map(r => ({ r, v: pesVal(r) }));
+  // 既存の行を空欄にした場合は削除として扱う
+  const del = [..._pesDel, ...rows.filter(x => x.r.dataset.id && !x.v.ot_number && !x.v.product_name).map(x => Number(x.r.dataset.id))].filter(id => old.has(id));
+  const live = rows.filter(x => x.v.ot_number || x.v.product_name);
+  let first = true;
+  const mark = () => { if (first && typeof rtSuppress === 'function') rtSuppress(); first = false; };
+  for (let i = 0; i < live.length; i++) {
+    const { r, v } = live[i], body = { ...v, sort_order: i + 1 }, o = old.get(Number(r.dataset.id));
+    if (!o) {
+      mark();
+      const j = await (await chk(await fetch(U, { method: 'POST', headers: { ...H, 'Prefer': 'return=representation' }, body: JSON.stringify({ parent_designid: designid, ...body }) }))).json();
+      if (j[0]) { r.dataset.id = j[0].id; window._pdChildList.push(j[0]); }   // 途中でやめて保存し直しても二重に登録しない
+      _pesChanged = true;
+    } else if (String(o.ot_number || '') !== v.ot_number || String(o.product_name || '') !== v.product_name || Number(o.quantity) !== v.quantity || (live.length !== old.size || del.length) && Number(o.sort_order) !== i + 1) {
+      mark();
+      await chk(await fetch(`${U}?id=eq.${o.id}`, { method: 'PATCH', headers: { ...H, 'Prefer': 'return=minimal' }, body: JSON.stringify(body) }));
+      if (Number(o.quantity) !== v.quantity) _pesChanged = true;
+      Object.assign(o, body);
+    }
+  }
+  if (del.length) {
+    mark();
+    await chk(await fetch(`${U}?id=in.(${del.join(',')})`, { method: 'DELETE', headers: { ...H, 'Prefer': 'return=minimal' } }));
+    window._pdChildList = window._pdChildList.filter(k => !del.includes(Number(k.id)));
+    _pesDel = []; _pesChanged = true;
+  }
+}
+// 内訳の数が変わったとき、この受注の子データ（シール）が足りなければ追加する。多い場合は消さずに知らせる
+async function pesFixChildren(orderId, drawingno, qty, category) {
+  if (!_pesChanged || !catIsCover(category) || !(qty > 0)) return;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/orders_child?order_id=eq.${orderId}&select=id,delivery&order=id.asc`, { headers: sbHeaders() });
+  if (!r.ok) return;
+  const children = await r.json();
+  const kids = window._pdChildList || [];
+  const want = qty * (kids.length ? kids.reduce((s, k) => s + (Number(k.quantity) || 1), 0) : 1);
+  _pesChanged = false;
+  if (children.length > want) { alert(`セット詳細に合わせると子データは ${want}件ですが、今は ${children.length}件あります。\nシールNoが入っている場合があるため、自動では削除しません。確認してください。`); return; }
+  if (children.length === want) return;
+  const add = want - children.length;
+  if (!confirm(`セット詳細に合わせて、この受注の子データを ${add}件 追加しますか？（${children.length}件 → ${want}件、シールNoは空欄）`)) return;
+  const res = await applyChildSync({ orderId, drawingno, category, add, del: [], blocked: 0, children, skip: '' });
+  if (res.error) throw new Error('セット詳細は保存しましたが、' + res.error);
 }
 function pdeditPdocSync() { pdeditDocsRefresh(); }
 // 受注詳細の編集：図面の表（セット製品は「セット全体」＋各OT（OT別の図面は受注詳細の子データ行で登録））
@@ -24590,6 +24689,12 @@ function renderEditContent(p, children) {
       +     '<option value="false"' + (pd.rotatable === false ? ' selected' : '') + '>不可（向き固定）</option></select></div>'
       + '</div></div>'
       // 図面（OTごとに1行。登録は ✎ から、保存ボタンで製品マスタに登録）
+      + '<div class="pd-fieldset sets"><div class="pd-fieldset-legend">' + ico.basic + 'セット詳細（内訳）</div>'
+      +   '<div class="pes-note">1つの製品が複数部位から成る場合の内訳（例: X軸用／Y軸用）を登録します</div>'
+      +   '<div class="pes-row pes-head"><span>OT番号</span><span>内訳名称</span><span>数量</span><span></span></div>'
+      +   '<div id="pdedit-set-rows"></div>'
+      +   '<button type="button" class="pd-parts-add" onclick="pesAdd()">＋ 行追加</button> <button type="button" class="pd-parts-add" id="pes-from-ot" onclick="pesFromOt(true)" style="display:none;">OT番号から行を作る</button>'
+      + '</div>'
       + '<div class="pd-fieldset draw"><div class="pd-fieldset-legend">' + ico.draw + '図面</div>'
       +   '<div style="display:none;">' + ['approved_url', 'drawing_url', 'old_drawing_url', 'component_url', 'child_drawing_url'].map(k => '<input type="hidden" id="pdedit-' + k + '" value="' + ea(pd[k] || '') + '">').join('') + '</div>'
       +   '<div class="pdx-docs" id="pdedit-docs-table"></div>'
@@ -24794,6 +24899,7 @@ async function saveAllEdits() {
         body: JSON.stringify(pdPatch)
       });
       if (!pdr.ok) { const e = await pdr.json(); throw new Error(e.message || '製品マスタ更新失敗'); }
+      await pesSave(pd.designid);   // セット詳細（内訳）
     }
 
     // --- 受注番号の変更チェック（重複禁止） ---
@@ -24888,6 +24994,8 @@ async function saveAllEdits() {
       const cres = await applyChildSync(childPlan);
       if (cres.error) throw new Error('受注は保存しましたが、' + cres.error);
     }
+    // 内訳の変更に合わせて子データの不足分を追加
+    if (pd) await pesFixChildren(p.id, parentPatch.drawingno || p.drawingno, parentPatch.quantity || parseInt(p.quantity) || 0, document.getElementById('pdedit-product_category')?.value.trim() || pd.product_category);
 
     // 成功：データ再取得して表示更新
     feedback.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> 保存しました';
