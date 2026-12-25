@@ -16219,7 +16219,7 @@ async function ocrPdfPage(worker, page) {
   const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
   const lines = [];
   for (const b of (data.blocks || [])) for (const pg of (b.paragraphs || [])) for (const l of (pg.lines || [])) {
-    lines.push({ text: l.text || '', bbox: l.bbox });
+    lines.push({ text: l.text || '', bbox: l.bbox, words: (l.words || []).map(w => ({ text: w.text || '', bbox: w.bbox })) });
   }
   return { canvas, text: data.text || '', lines };
 }
@@ -16873,39 +16873,68 @@ async function extractYasudaLdenRows(text, ocr) {
       price: parseInt(m[7].replace(/[^\d]/g, ''), 10) || 0, hikiate: m[8] || '', orderno, name,
     });
   }
-  // 手配番号の行は直下の点線と重なってページ全体のOCRで崩れることがある →
-  // 明細1行目（上位手配番号の行）の位置から、すぐ下の手配番号の部分だけを切り出して英数字モデルで読み直す
-  const miss = items.filter(it => !it.orderno);
-  if (miss.length && ocr && ocr.canvas && ocr.lines) {
-    let ew = null;
-    try {
-      const T = await loadTesseract();
-      ew = await T.createWorker('eng', 1, { workerPath: OCR_WORKER_PATH, corePath: OCR_CORE_PATH, langPath: YASDA_ENG_LANG_PATH });
-      for (const it of miss) {
-        const lnText = l => ocrNormalize(l.text).replace(/O/g, '0');
-        const ln = ocr.lines.find(l => l.bbox && lnText(l).includes(it.upper) && lnText(l).includes(it.drawingno))
-                || ocr.lines.find(l => l.bbox && lnText(l).includes(it.drawingno));
-        if (!ln) continue;
-        const bb = ln.bbox, h = bb.y1 - bb.y0;
-        const found = [];
-        // 文字の高さ・位置の見込み違いに備え、切り出し範囲を少しずつ変えて読み、多数決
-        for (const [dy, hh] of [[0.2, 1.4], [0.3, 1.3], [0.1, 1.5], [0.35, 1.2]]) {
-          const c = yasdaCrop(ocr.canvas, { x: bb.x0 - 6, y: bb.y1 + h * dy, w: h * 7.5, h: h * hh }, false);
-          for (const wl of ['0123456789', '']) {
-            await ew.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: wl });
-            const r = await ew.recognize(c);
-            const m = (r.data.text || '').replace(/[oO]/g, '0').replace(/\s/g, '').match(/(\d{10})/);
-            if (m) found.push(m[1]);
-          }
-        }
-        it.orderno = ocrVote(found);
-        console.log(`[安田L伝票] 手配番号を再読取 ${it.upper}/${it.drawingno} → ${it.orderno || '(読めず)'}`, found);
-      }
-    } catch (e) { console.warn('[安田L伝票] 手配番号の再読取に失敗', e); }
-    finally { if (ew) { try { await ew.terminate(); } catch (_) {} } }
-  }
+  // 手配番号（注文No）は、日本語モデルだと「3」を「8」などと読み違えるので、必ず英数字モデルで読み直す
+  await yasdaRereadNos(items, ocr, 10);
   console.log('[安田L伝票]', { orderdate, items });
   return yasdaFinalizeListRows(orderdate, items);
+}
+
+// 注文Noの読み直し。明細1行目の位置と、注文Noの行の位置の両方から少しずつ範囲を変えて切り出し、数字だけで読んで多数決
+//   digits=10：L伝票明細表（注文Noは明細の2行目）／8：購買品納入予定連絡表（明細と同じ行）
+async function yasdaRereadNos(items, ocr, digits) {
+  if (!items.length || !ocr || !ocr.canvas || !ocr.lines) return;
+  const lnText = l => ocrNormalize(l.text).replace(/O/g, '0'), ok = ocr.lines.filter(l => l.bbox), used = new Set();
+  const pick = f => { const l = ok.find(x => !used.has(x) && f(lnText(x))); if (l) used.add(l); return l; };   // 同じ番号の行が2つあっても、上から順に1つずつ使う
+  items.forEach(it => {
+    const key = digits === 10 ? it.upper : it.orderno, dn = it.drawingno.replace(/O/g, '0');
+    it._ln = pick(t => t.includes(key) && t.includes(dn)) || pick(t => t.includes(dn) && /20\d{2}/.test(t));
+    if (digits === 10 && it.orderno) it._ln2 = pick(t => t.includes(it.orderno) && !/20\d{2}\s?\//.test(t));
+  });
+  const hs = items.map(it => it._ln && it._ln.bbox.y1 - it._ln.bbox.y0).filter(Boolean).sort((a, b) => a - b), H = hs.length ? Math.min(hs[Math.floor((hs.length - 1) / 2)], ocr.canvas.width * 0.0105) : 0;   // 行の高さはゴミや傾きで大きく出ることがあるので、まん中の値にして上限も付ける
+  let ew = null;
+  try {
+    if (!H) throw new Error('明細の位置が分かりません');
+    const T = await loadTesseract();
+    ew = await T.createWorker('eng', 1, { workerPath: OCR_WORKER_PATH, corePath: OCR_CORE_PATH, langPath: YASDA_ENG_LANG_PATH });
+    await ew.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: digits === 10 ? '0123456789' : '0123456789 ', preserve_interword_spaces: '1' });
+    const x0s = items.map(it => it._ln && it._ln.bbox.x0).filter(v => v != null).sort((a, b) => a - b), X = x0s[Math.floor((x0s.length - 1) / 2)];
+    const crop = (y, h, w) => { const c = document.createElement('canvas'), k = 3; c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(ocr.canvas, X - 8, y, w, h, 0, 0, c.width, c.height); return c; };
+    // 少し傾いたスキャンでは行の位置がずれるので、左の番号の列だけをまとめて読み、「上位手配番号の次の行」を手配番号とする
+    const colNos = items.map(() => []);
+    if (digits === 10) {
+      const ys = items.filter(it => it._ln).map(it => it._ln.bbox), y0 = Math.max(0, Math.min(...ys.map(b => b.y0)) - H), y1 = Math.min(ocr.canvas.height, Math.max(...ys.map(b => b.y1)) + H * 4);
+      await ew.setParameters({ tessedit_pageseg_mode: '6' });
+      for (const [k, w] of [[2, 7.6], [3, 7.6], [2, 8.2], [3, 7.2]]) {
+        const c = document.createElement('canvas'), W = H * w; c.width = Math.round(W * k); c.height = Math.round((y1 - y0) * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(ocr.canvas, X - 8, y0, W, y1 - y0, 0, 0, c.width, c.height);
+        const nos = ((await ew.recognize(c)).data.text || '').split('\n').map(t => t.replace(/\s/g, '')).filter(t => /^\d{10}$/.test(t));
+        let at = 0;
+        items.forEach((it, i) => { const p = nos.findIndex((t, q) => q >= at && ocrEditDistance(t, it.upper) <= 1); if (p < 0) return; at = p + 1; if (nos[p + 1] && !items.some(o => o.upper === nos[p + 1])) colNos[i].push(nos[p + 1]); });
+      }
+      await ew.setParameters({ tessedit_pageseg_mode: '7' });
+    }
+    for (const it of items) {
+      const b = it._ln && it._ln.bbox, b2 = it._ln2 && it._ln2.bbox, areas = [];
+      if (digits === 10) {
+        if (b2) for (const d of [-0.25, -0.1, -0.35]) areas.push([b2.y0 + H * d, H * 1.4]);
+        if (b) for (const d of [0.2, 0.3, 0.1]) { areas.push([b.y1 + H * d, H * 1.35]); if (b.y1 - b.y0 > H * 1.2) areas.push([b.y0 + H * (1 + d), H * 1.35]); }
+      } else if (b) for (const d of [-0.2, -0.1, -0.3, 0]) areas.push([b.y0 + H * d, H * 1.4]);
+      const cnt = {}; colNos[items.indexOf(it)].forEach(t => cnt[t] = (cnt[t] || 0) + 1);
+      for (const [y, h] of areas) {
+        const r = await ew.recognize(crop(y, h, H * (digits === 10 ? 7.6 : 13))), t = (r.data.text || '').trim();
+        const m = digits === 10 ? t.replace(/\s/g, '').match(/^(\d{10})$/) : t.match(/(?:^|\s)(\d{8})\s+\d{6,10}(?!\d)/);
+        if (m && r.data.confidence >= 60) cnt[m[1]] = (cnt[m[1]] || 0) + 1;
+      }
+      const v = Object.entries(cnt).sort((a, c) => c[1] - a[1]), n = v.reduce((a, c) => a + c[1], 0), was = it.orderno;
+      if (v.length && v[0][1] >= 2 && v[0][1] > n / 2) { it.orderno = v[0][0]; it.noOk = v[0][1] >= n * 0.75 || v[0][0] === was; }
+      else if (!it.orderno && v.length) it.orderno = v[0][0];
+      if (!it.noOk) it.noNote = `受注番号をはっきり読めませんでした（${[...new Set([it.orderno, was, ...v.map(x => x[0])])].filter(Boolean).join(' / ') || '読めず'}）`;
+      console.log(`[安田 注文No] ${it.drawingno}：${was || '(なし)'} → ${it.orderno || '(読めず)'}`, JSON.stringify(cnt));
+    }
+  } catch (e) { console.warn('[安田 注文No] 読み直しに失敗', e); items.forEach(it => { if (!it.noOk) it.noNote = '受注番号の読み直しができませんでした'; }); }
+  finally { if (ew) { try { await ew.terminate(); } catch (_) {} } items.forEach(it => { delete it._ln; delete it._ln2; }); }
+  // 一覧の中で同じ番号が2つあれば、どちらかの読み違い
+  items.forEach(it => { if (it.orderno && items.filter(x => x.orderno === it.orderno).length > 1) it.noNote = `受注番号 ${it.orderno} が2件以上あります。読み違いの可能性があります`; });
 }
 
 // 一覧形式（L伝票明細表・購買品納入予定連絡表）の明細を受注行にする。
@@ -16935,14 +16964,14 @@ async function yasdaFinalizeListRows(orderdate, items, clientKw = '安田工業'
   return items.map(it => ({
     orderdate: it.orderdate || orderdate, orderno: it.orderno, drawingno: it.drawingno, quantity: it.qty, unit: 'PC', price: it.price,
     originalno: '', deliverydate: it.deliverydate, productno: null, delivery_destination: null, shippingdate: null,
-    _otNumber: it.ot || undefined, _productName: it.pdName || it.name || undefined, _ocr: true,
+    _otNumber: it.ot || undefined, _productName: it.pdName || it.name || undefined, _ocr: true, _noNote: it.noNote || undefined,
   }));
 }
 
 // ---- フォーマット6c: 安田工業「購買品納入予定連絡表」（ZPAP0200・スキャン画像） ----
 // 1行目: 行 / 伝票番号(=注文No 8桁) / 購買計画番号 / 取扱品番号(客先図番) / 品名 / 数量 / 納期 / 単価 / 引当
 // 2行目: 規格の続き（例: OT-005318 (OP側)）。発注日はページ右上の日付。
-async function extractYasudaKobaiRows(text) {
+async function extractYasudaKobaiRows(text, ocr) {
   const lines = String(text || '').split('\n').map(l => l.replace(/[_|「」\[\]]/g, ' ').replace(/[〜~ー―−－](?=\d)/g, '-'));
   const ITEM = /(?:^|\s)\d{1,2}\s+(\d{8})\s+(\d{6,10})\s+([A-Z0-9][A-Z0-9\-]{5,})\s+(.*?)\s+(\d{1,4})\s+(20\d{2})\s?\/\s?(\d{1,2})\s?\/\s?(\d{1,2})\s+(\d{1,3}(?:\s?[,.]\s?\d{3})+|\d{1,9})(?![\d,.])/;
   const fix = l => l.replace(/(?<=\d)O|O(?=\d{3})/g, '0');
@@ -16967,6 +16996,7 @@ async function extractYasudaKobaiRows(text) {
       price: parseInt(m[9].replace(/[^\d]/g, ''), 10) || 0, otRead,
     });
   }
+  await yasdaRereadNos(items, ocr, 8);
   console.log('[安田購買品]', { orderdate, items });
   return yasdaFinalizeListRows(orderdate, items);
 }
@@ -17023,7 +17053,7 @@ async function extractTwTakisawaRows(ocr, worker, page) {
       poCands.push({ no: m[1], label: /單|单|号|號|購/.test(l) && !/日期/.test(l) });
     }
   }
-  const po = ((poCands.find(c => c.label) || poCands[0]) || {}).no || '';
+  let po = ((poCands.find(c => c.label) || poCands[0]) || {}).no || '', poNote = '';
   // 單據日期（なければ製表日期）
   let orderdate = '';
   for (const l of head.split('\n')) { if (/(單|单|単|據|据|製表|日期)/.test(l)) { orderdate = twRocDate(l); if (orderdate) break; } }
@@ -17070,6 +17100,30 @@ async function extractTwTakisawaRows(ocr, worker, page) {
     return String(r.data.text || '').trim();
   };
 
+  // 採購單號は日本語モデルだと「5」を「3」などと読み違えるので、その場所を切り出して数字だけで読み直し、多数決にする
+  const rocYm = orderdate ? String(+orderdate.slice(0, 4) - 1911) + orderdate.slice(5, 7) : '';   // 番号は「民国年3桁＋月2桁＋連番4桁」
+  const cnt = {}, was = po;
+  try {
+    const is9 = x => { const d = ocrNormalize(x).replace(/O/g, '0').replace(/\s/g, ''); const m = d.match(/(?<!\d)(1[01]\d{7})(?!\d)/); return !!m && !looksDate(m[1]); };
+    const top = ocr.lines.filter(l => l.bbox && !isItemLine(l.text)), ln = top.find(l => is9(l.text) && ocrNormalize(l.text).replace(/O/g, '0').replace(/\s/g, '').includes(po || '-')) || top.find(l => is9(l.text));
+    if (ln) {
+      const b = ln.bbox, wd = (ln.words || []).filter(w => /\d{5,}/.test(ocrNormalize(w.text).replace(/O/g, '0')))[0], w = ocr.canvas.width, h = Math.min(b.y1 - b.y0, w * 0.018);
+      const yc = wd ? (wd.bbox.y0 + wd.bbox.y1) / 2 : (b.y0 + b.y1) / 2;
+      const xs = wd ? [[wd.bbox.x0 - 4, wd.bbox.x1 + 10], [wd.bbox.x0 - 10, wd.bbox.x1 + 16]] : [];
+      xs.push([w * 0.088, w * 0.2], [w * 0.092, w * 0.19]);
+      for (const [x0, x1] of xs) for (const [dy, psm] of [[0.7, '7'], [0.85, '7'], [0.75, '8']]) {
+        const t9 = (await readCell(x0 * k, (yc - h * dy) * k, x1 * k, (yc + h * dy) * k, '0123456789', psm)).replace(/\s/g, ''), m = t9.match(/(1[01]\d{7})$/);
+        if (m && t9.length <= 11 && !looksDate(m[1])) cnt[m[1]] = (cnt[m[1]] || 0) + 1;
+      }
+    }
+  } catch (e) { console.warn('[台湾瀧澤] 注文番号の読み直しに失敗', e); }
+  {
+    const v = Object.entries(cnt).sort((a, b) => b[1] - a[1]), n = v.reduce((a, x) => a + x[1], 0), sure = v.length && v[0][1] >= 2 && v[0][1] > n / 2;
+    if (sure) po = v[0][0]; else if (!po && v.length) po = v[0][0];
+    if (!sure) poNote = `受注番号をはっきり読めませんでした（${[...new Set([po, ...v.map(x => x[0])])].filter(Boolean).join(' / ') || '読めず'}）`;
+    else if (rocYm && !po.startsWith(rocYm)) poNote = `受注番号 ${po} の年月が、注文書の日付（${orderdate}）と合いません`;
+    console.log(`[台湾瀧澤] 注文番号 ${was || '(なし)'} → ${po || '(読めず)'}`, JSON.stringify(cnt));
+  }
   const items = [];
   try {
     for (const ln of ocr.lines.filter(l => l.bbox && isItemLine(l.text))) {
@@ -17098,10 +17152,12 @@ async function extractTwTakisawaRows(ocr, worker, page) {
       const [px0, px1] = cell(5);
       const pt = await readCell(px0, yTop, px1, Math.round(yBot + lh * 2.2), '0123456789,', '6');
       const nums = (pt.match(/\d[\d,]*/g) || []).map(v => parseInt(v.replace(/,/g, ''), 10)).filter(v => v > 0);
-      const price = nums[0] || 0, amount = nums.length > 1 ? nums[nums.length - 1] : 0;
+      const price = nums[0] || 0, amount = nums.slice(1).find(v => price && v % price === 0) || nums[1] || 0;   // 次の行の単価まで読めることがあるので、単価で割り切れる方（なければすぐ下）を金額とみなす
       // 預交日（納期）
       const [tx0, tx1] = cell(6);
-      const deliverydate = twRocDate(await readCell(tx0, yTop, tx1, yBot, '0123456789/', '7')) || twRocDate(ln.text);
+      let deliverydate = twRocDate(await readCell(tx0, yTop, tx1, yBot, '0123456789/', '7'));
+      for (const [dx, dy, psm] of [[-3, 0, '7'], [0, lh * 0.15, '7'], [2, -lh * 0.15, '6'], [0, 0, '8']]) { if (deliverydate) break; deliverydate = twRocDate(await readCell(tx0 + dx, yTop + dy, tx1, yBot - dy, '0123456789/', psm)); }
+      deliverydate = deliverydate || twRocDate(ln.text);
       // 採購數量: 金額÷単価で割り切れればそれを使い、だめなら欄を読む
       let qty = (price && amount && amount % price === 0) ? amount / price : 0;
       if (!qty) {
@@ -17110,14 +17166,21 @@ async function extractTwTakisawaRows(ocr, worker, page) {
       }
       console.log('[台湾瀧澤]', { seq, dno, price, amount, qty, deliverydate });
       if (!dno) continue;
-      items.push({ orderno: po ? `${po}-${seq}` : seq, drawingno: dno, name: '', qty, deliverydate, price, otRead: '' });
+      const amNote = !amount ? '金額が読めず、単価を確かめられません' : price * qty !== amount ? `単価 ${price.toLocaleString()} × ${qty} が金額 ${amount.toLocaleString()} と合いません` : '';
+      items.push({ orderno: po, seq, noNote: [poNote, amNote].filter(Boolean).join('、') || undefined, drawingno: dno, name: '', qty, deliverydate, price, otRead: '' });
     }
   } finally {
     if (ew) { try { await ew.terminate(); } catch (_) {} }
     try { await worker.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '' }); } catch (_) {}
   }
   console.log('[台湾瀧澤]', { po, orderdate, items });
-  return yasdaFinalizeListRows(orderdate, items, 'ＴＡＫＩＳＡＷＡ');
+  // 注文Noは注文書のとおり（115110958）。シールNo・出荷日の取り込みは注文Noで照合するので、枝番は付けない。
+  // 同じ図番が2行あるときだけ、別の受注として登録できるように序號（-0001）を付ける
+  const out = await yasdaFinalizeListRows(orderdate, items, 'ＴＡＫＩＳＡＷＡ');
+  out.forEach((r, i) => { if (!po) r.orderno = items[i].seq; });
+  const same = new Map(); out.forEach(r => same.set(r.drawingno, (same.get(r.drawingno) || 0) + 1));
+  out.forEach((r, i) => { if (po && same.get(r.drawingno) > 1) r.orderno = `${po}-${items[i].seq}`; });
+  return out;
 }
 
 // ---- フォーマット7: 株式会社TAKISAWA「注文書」（スキャン画像・横向き） ----
@@ -17726,7 +17789,7 @@ async function parsePDF(file) {
           rows.push(...await extractYuasaScanRows(ocr, t));
         } else if (/購\s*買\s*品\s*納\s*入\s*予\s*定\s*連\s*絡\s*表/.test(t) || /ZPAP0200/.test(t)) {
           console.log('[PDF] → フォーマット6c: 安田工業 購買品納入予定連絡表（スキャン画像・OCR）');
-          rows.push(...await extractYasudaKobaiRows(t));
+          rows.push(...await extractYasudaKobaiRows(t, ocr));
         } else if (/伝\s*票\s*明\s*細\s*表/.test(t) || (/取引先コ.?ード\s*[0O]S[0O]10/.test(t) && /手配番号/.test(t))) {
           console.log('[PDF] → フォーマット6b: 安田工業 L伝票明細表（スキャン画像・OCR）');
           rows.push(...await extractYasudaLdenRows(t, ocr));
@@ -19539,6 +19602,7 @@ function ordSuspectRows(rows) {
   const n = v => Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0, d = v => String(v || '').replace(/\//g, '-');
   return rows.map(r => {
     const q = n(r.quantity), p = n(r.price), why = [];
+    if (r._noNote) why.push(r._noNote);
     if (q >= 300) why.push(`数量が ${q.toLocaleString()}`);
     else if (q >= 50 && q === p) why.push(`数量と単価が同じ ${q}`);
     if (r._ocr && p > 0 && p < 100) why.push(`単価が ${p}円`);
@@ -24428,7 +24492,7 @@ function renderDetailModal(p, children) {
   `;
   pdocFill(document.getElementById('detail-view-content'));   // 工程別資料（ブレーキ図面など）
   // 検査表ファイル（受注のOT番号＋子データのOT番号で照合）
-  dmFillInspectionFiles([pd && pd.ot_number, ...children.map(c => c._otNumber)]);
+  dmFillInspectionFiles([pd && pd.ot_number, ...children.map(c => c._otNumber)], 'dm-inspection-files', isWpcDest(p.delivery_destination));
   // 製品写真（製品マスタの写真を表示。ここからも追加・削除できる）
   pdgMount('odg', () => _detailProductdate || null);
 
@@ -30372,6 +30436,7 @@ function openCalDayModal(dateKey, events, opts) {
 //   Supabaseに登録した検査表Excelの URL を印刷キュー（print_jobs）に登録し、
 //   印刷サーバーがダウンロード → 図番・シールNo・日付を書き込み → PDF化して印刷する
 // その行（td.cdm-ins）の印刷ジョブ：OT番号ごとに、Supabaseに登録した検査表ファイル（分割ファイルはすべて）
+const cdmItemOf = (td, i) => td.dataset.oid && i.order_id == null ? { ...i, order_id: isNaN(+td.dataset.oid) ? td.dataset.oid : +td.dataset.oid } : i;   // 行の受注番号を付ける（納入先を調べるため）
 function cdmJobsFromTd(td) {
   let items = [];
   try { items = JSON.parse(td.dataset.items || '[]'); } catch (e) {}
@@ -30379,7 +30444,7 @@ function cdmJobsFromTd(td) {
   const jobs = [];
   // シールNoの無いもの（ワイパー等のパーツ）は検査表を印刷しない
   items.filter(i => i.ot_number && i.ot_number !== '-' && String(i.sealno || '').trim()).forEach(i => {
-    findInspectionFiles(i.ot_number, names, i.drawingno).forEach(n => jobs.push({ ...i, ...(td.dataset.oid && i.order_id == null ? { order_id: isNaN(+td.dataset.oid) ? td.dataset.oid : +td.dataset.oid } : {}), file_name: n, file_url: inspectionPublicUrl(n) }));
+    findInspectionFiles(i.ot_number, names, i.drawingno, isWpcInspectItem(cdmItemOf(td, i))).forEach(n => jobs.push({ ...i, ...(td.dataset.oid && i.order_id == null ? { order_id: isNaN(+td.dataset.oid) ? td.dataset.oid : +td.dataset.oid } : {}), file_name: n, file_url: inspectionPublicUrl(n) }));
   });
   return jobs;
 }
@@ -30486,9 +30551,21 @@ function findInspectionTagFiles(k, names, dno) {
 // OT番号の検査表ファイルを探す。客先図番 dno を渡すと「OT番号_客先図番」のファイルを優先し、
 // 次に「OT番号_目印（HD・TL など品名に含まれる文字）」のファイル、無ければOT番号だけのファイルを使う
 // （別の客先図番用・別の目印用のファイルは使わない）
-function findInspectionFiles(ot, names, dno) {
+// ワールドパーツセンター（WPC）向けの検査表：「OT番号_WPC.xlsx」（例: OT-081700-3_WPC.xlsx）
+//   wpc：true＝納入先がWPCの受注（WPC用のファイルがあればそれだけを使い、無ければ通常のファイル）／false＝それ以外（WPC用は使わない）／'all'＝両方（一覧表示用）
+const INSPECTION_WPC_RE = /_WPC(\(\d+_\d+\))?$/;
+const isWpcDest = d => /ワールド\s*パーツ|^\s*WPC\s*$/i.test(String(d || '').normalize('NFKC'));
+const isWpcInspectItem = item => { const o = inspectOrderOf(item); return !!o && isWpcDest(o.delivery_destination); };
+function findInspectionFiles(ot, names, dno, wpc = false) {
   const k = inspectionKey(ot);
   if (!k) return [];
+  const wpcAll = names.filter(n => INSPECTION_WPC_RE.test(inspectionKey(n)));
+  if (wpcAll.length) {
+    names = names.filter(n => !wpcAll.includes(n));
+    const own = wpc ? wpcAll.filter(n => inspectionKey(n).replace(INSPECTION_WPC_RE, '') === k) : [];
+    if (wpc === true && own.length) return own;
+    if (wpc === 'all' && own.length) return [...findInspectionFiles(ot, names, dno), ...own];
+  }
   const tagHit = dno ? findInspectionTagFiles(k, names, dno) : [];
   if (tagHit.length && !names.some(n => inspectionFileDno(n, k) === inspectionDnoKey(dno))) return tagHit;
   const generic = names.filter(n => { const b = inspectionKey(n); return b === k || b.startsWith(k + '(') || (b.startsWith(k + ' ') && inspectionFileDno(n, k) == null); });
@@ -30522,8 +30599,8 @@ async function cdmFillInspectionButtons(root) {
     const hits = [];
     let complete = ots.length > 0;
     for (const ot of ots) {
-      const dnoOf = (items.find(i => i.ot_number === ot) || items[0] || {}).drawingno;
-      const h = (ot && ot !== '-') ? findInspectionFiles(ot, names, dnoOf) : [];
+      const it0 = items.find(i => i.ot_number === ot) || items[0] || {};
+      const h = (ot && ot !== '-') ? findInspectionFiles(ot, names, it0.drawingno, isWpcInspectItem(cdmItemOf(td, it0))) : [];
       if (!h.length) { complete = false; break; }
       h.forEach(n => { if (!hits.includes(n)) hits.push(n); });
     }
@@ -30535,7 +30612,7 @@ async function cdmFillInspectionButtons(root) {
   });
 }
 // 受注詳細の「検査表」欄：受注のOT番号と、子データ（構成品）のOT番号に一致する検査表ファイルを並べる
-async function dmFillInspectionFiles(ots, elId = 'dm-inspection-files') {
+async function dmFillInspectionFiles(ots, elId = 'dm-inspection-files', wpc = 'all') {
   const el = document.getElementById(elId);
   if (!el) return;
   let names = _cdmInsCache.names;
@@ -30548,7 +30625,7 @@ async function dmFillInspectionFiles(ots, elId = 'dm-inspection-files') {
   const cur = document.getElementById(elId);   // 待っている間に別の受注を開いた場合に備える
   if (cur !== el) return;
   const hits = [];
-  [...new Set(ots.filter(o => o && o !== '-'))].forEach(ot => findInspectionFiles(ot, names).forEach(n => { if (!hits.includes(n)) hits.push(n); }));
+  [...new Set(ots.filter(o => o && o !== '-'))].forEach(ot => findInspectionFiles(ot, names, null, wpc).forEach(n => { if (!hits.includes(n)) hits.push(n); }));
   if (!hits.length) { el.className = 'dm-muted'; el.textContent = 'なし'; return; }
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
   const e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -31236,7 +31313,7 @@ async function shpReadBlocks(worker, g, onProgress) {
   if (!names || Date.now() - _cdmInsCache.at > 60 * 1000) {
     try { names = [...(await listInspectionFiles()).keys()]; _cdmInsCache = { at: Date.now(), names }; } catch (e) { names = names || []; }
   }
-  const otValid = v => { const l = shpExpandOts(v); return l.length > 0 && l.every(o => findInspectionFiles(o, names).length > 0); };
+  const otValid = v => { const l = shpExpandOts(v); return l.length > 0 && l.every(o => findInspectionFiles(o, names, null, 'all').length > 0); };
   const total = g.blocks.reduce((a, b) => a + b.rows.length, 0);
   let done = 0;
   for (const b of g.blocks) {
@@ -31310,11 +31387,11 @@ function shpExpandSeals(seal) {
   return r;
 }
 // 検査表ファイルを探す（見つからなければ末尾の余分な文字やカッコを外して探し、近い名前も候補にする）
-function shpFindFiles(ot, names, dno) {
-  let hits = findInspectionFiles(ot, names, dno);
+function shpFindFiles(ot, names, dno, wpc) {
+  let hits = findInspectionFiles(ot, names, dno, wpc);
   if (hits.length) return { hits, used: ot, guess: false };
   const tries = [ot.replace(/\(.*?\)$/, ''), ot.replace(/[^\d)]$/, ''), ot.replace(/\d$/, '')].filter(t => t && t !== ot && /^OT-\d+/.test(t));
-  for (const t of tries) { hits = findInspectionFiles(t, names, dno); if (hits.length) return { hits, used: t, guess: true }; }
+  for (const t of tries) { hits = findInspectionFiles(t, names, dno, wpc); if (hits.length) return { hits, used: t, guess: true }; }
   const k = inspectionKey(ot);
   const near = names.filter(n => { const b = inspectionKey(n); return Math.abs(b.length - k.length) <= 1 && ocrEditDistance(b, k) === 1; });
   if (near.length === 1) return { hits: near, used: inspectionKey(near[0]), guess: true };
@@ -31393,7 +31470,7 @@ function shpJobsForRow(r, names) {
   }
   const jobs = [], missing = [], guessed = [];
   pairs.forEach(p => {
-    const f = shpFindFiles(p.ot, names, r.dno);
+    const f = shpFindFiles(p.ot, names, r.dno, isWpcInspectItem({ sealno: p.seal, orderno: r.order, drawingno: r.dno }));
     if (!f.hits.length) { if (!missing.includes(p.ot)) missing.push(p.ot); return; }
     if (f.guess && !guessed.includes(`${p.ot}→${f.used}`)) guessed.push(`${p.ot}→${f.used}`);
     f.hits.forEach(n => jobs.push({ ot_number: f.used, shanai_no: f.used, drawingno: r.dno || '', sealno: p.seal, file_name: n, file_url: inspectionPublicUrl(n) }));
@@ -31638,7 +31715,8 @@ async function printInspectionSheets(dateKey) {
     items.push({
       ot_number,
       drawingno: order.drawingno || '',
-      sealno:    c.sealno || ''
+      sealno:    c.sealno || '',
+      order_id:  order.id
     });
   }
 
@@ -31658,7 +31736,7 @@ async function printInspectionSheets(dateKey) {
   catch (e) { console.warn('[検査表] ファイル一覧の取得に失敗', e); names = _cdmInsCache.names; }
   if (names) {
     const jobs = [];
-    items.forEach(i => findInspectionFiles(i.ot_number, names, i.drawingno).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) })));
+    items.forEach(i => findInspectionFiles(i.ot_number, names, i.drawingno, isWpcInspectItem(i)).forEach(n => jobs.push({ ...i, file_name: n, file_url: inspectionPublicUrl(n) })));
     showInspectDialog(label, jobs.length, jobs, totalCount);
     return;
   }
