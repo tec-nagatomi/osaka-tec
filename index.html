@@ -15995,6 +15995,24 @@ function snPlan(rows, order, start) {
   }
   return { map: out, next: n };
 }
+// とばす番号の合計がいちばん少なくなるメーカーの順番を決める（同じなら先に登録したメーカーを先に）
+//   とばす数は「開始番号の一の桁」だけで決まるので、残りのメーカー×一の桁ごとに最小値を求める
+function snBestOrder(rows, start) {
+  const mks = [...new Set(rows.map(r => r.mk))], N = mks.length;
+  if (N < 2 || N > 14) return mks;
+  const cost = mks.map(mk => { const L = rows.filter(r => r.mk === mk); return Array.from({ length: 10 }, (_, d) => { const p = snPlan(L, [mk], 10 + d); return { skip: [...p.map.values()].reduce((t, x) => t + x.skip, 0), next: p.next % 10 }; }); });
+  const memo = new Map();
+  const best = (mask, d) => {   // mask＝残りのメーカー
+    if (!mask) return { skip: 0, i: -1 };
+    const k = mask * 10 + d; if (memo.has(k)) return memo.get(k);
+    let b = null;
+    for (let i = 0; i < N; i++) if (mask & (1 << i)) { const c = cost[i][d], t = c.skip + best(mask & ~(1 << i), c.next).skip; if (!b || t < b.skip) b = { skip: t, i }; }
+    memo.set(k, b); return b;
+  };
+  const out = []; let mask = (1 << N) - 1, d = start % 10;
+  while (mask) { const { i } = best(mask, d); out.push(mks[i]); d = cost[i][d].next; mask &= ~(1 << i); }
+  return out;
+}
 const snMkName = c => String(c || '').normalize('NFKC').replace(/株式会社|\(株\)/g, '').replace(/\s+/g, '').trim() || '不明';
 const snEnc = a => a.map(v => `"${encodeURIComponent(String(v).replace(/"/g, '\\"'))}"`).join(',');
 async function snMax() {   // いま使われている一番大きいシールNo（受注の子データと受注データの両方）
@@ -16046,6 +16064,7 @@ const snSel = () => _sn.rows.filter(r => !_sn.off.has(r.id));
 const snRange = p => p.a === p.b ? `${p.a}` : `${p.a}～${p.b}`;
 function snRender() {
   const body = document.getElementById('sn-body'); if (!body) return;
+  if (!_sn.manual) { const b = snBestOrder(snSel(), _sn.start); _sn.order = [...b, ..._sn.order.filter(m => !b.includes(m))]; }   // ▲▼で動かすまでは自動
   const top = body.scrollTop, sel = snSel(), pl = snPlan(sel, _sn.order, _sn.start), cnt = sel.reduce((t, r) => t + r.kids.length, 0);
   let h = `<div class="sn-bar"><label>取込日 <input type="date" value="${_sn.from}" onchange="if(this.value){_sn.from=this.value;_sn.done=null;snReload()}"> から</label><label>開始番号 <input type="text" inputmode="numeric" style="width:90px" value="${_sn.start}" onchange="snStart(this.value)"></label><span style="color:#64748b">いまの最終番号 ${_sn.max}</span></div>`
     + `<div class="lg-note">今のシステム（受注データ）でも番号を付ける受注に、ここで付けると番号が食い違います。このアプリだけで番号を付けると決めた受注に使ってください。</div>`;
@@ -16059,10 +16078,10 @@ function snRender() {
       + L.map(r => { const p = pl.map.get(r.id), d = new Date(new Date(r.o.created_at).getTime() + 9 * 3600e3).toISOString();
         return `<tr class="${p ? '' : 'dis'}"><td><input type="checkbox" ${p ? 'checked' : ''} onchange="snTick(${r.id},this.checked)"></td><td>${d.slice(5, 10).replace('-', '/')}</td><td>${lgEsc(r.o.orderno)}</td><td>${lgEsc(r.nm)}</td><td>${lgEsc(r.o.drawingno)}</td><td>${lgEsc(r.ot)}</td><td>${r.units}</td><td>${r.kids.length}</td><td class="sn-no">${p ? snRange(p) + (p.skip ? ` <span class="sn-skip">${p.skip}番とばし</span>` : '') : r.jy ? '<small>受注データに番号あり</small>' : ''}</td></tr>`; }).join(''); }).join('')}</tbody></table>`;
   body.innerHTML = h; body.scrollTop = top;
-  document.getElementById('sn-foot').innerHTML = `<span class="lg-sp">10台以上の受注は、一の桁が1の番号から始めます。とばす番号が少なくなるように、同じメーカーの中で順番を入れ替えます。</span>${sel.length ? `<span>次の番号 ${pl.next}</span>` : ''}<button type="button" class="lg-cancel" onclick="snClose()">閉じる</button><button type="button" class="lg-go" id="sn-go" ${sel.length ? '' : 'disabled'} onclick="snSave()">${sel.length}件（${cnt}枚）に付ける</button>`;
+  document.getElementById('sn-foot').innerHTML = `<span class="lg-sp">10台以上の受注は、一の桁が1の番号から始めます。とばす番号が少なくなるように、メーカーの順番と、同じメーカーの中の順番を入れ替えます。メーカーの順番は▲▼で変えられます。</span>${sel.length ? `<span>次の番号 ${pl.next}</span>` : ''}<button type="button" class="lg-cancel" onclick="snClose()">閉じる</button><button type="button" class="lg-go" id="sn-go" ${sel.length ? '' : 'disabled'} onclick="snSave()">${sel.length}件（${cnt}枚）に付ける</button>`;
 }
 function snTick(id, on) { if (on) _sn.off.delete(id); else _sn.off.add(id); snRender(); }
-function snMove(i, d) { const a = _sn.order; [a[i], a[i + d]] = [a[i + d], a[i]]; snRender(); }
+function snMove(i, d) { _sn.manual = true; const a = _sn.order; [a[i], a[i + d]] = [a[i + d], a[i]]; snRender(); }
 function snStart(v) {
   v = String(v).normalize('NFKC').trim();
   if (!/^\d{6}$/.test(v)) alert('開始番号は6桁の数字で入力してください'); else _sn.start = Number(v);
@@ -24084,7 +24103,7 @@ async function jimuQueue(toIso) {
   }
   return os.filter(o => !known.has(o.orderno));
 }
-//   並べ方は「シールNoを付ける」画面（snPlan）と同じ：メーカーごと → 連番 → 10台以上は一の桁を1から（足りない分はとばす）。登録日ごとに区切って付ける
+//   並べ方は「シールNoを付ける」画面（snPlan）と同じ：メーカーごと → 連番 → 10台以上は一の桁を1から。メーカーの順番は、とばす番号がいちばん少なくなるように選ぶ。登録日ごとに区切って付ける
 //   すでにシールNoが保存されている受注は、その番号をそのまま使う。伝票番号もシールNoと同じ並びで付け、シールNoの無いパーツは同じメーカーの最後に置く
 async function jimuNumber(queue) {   // queue は登録順
   const [s1, s2, k1] = await Promise.all([jimuLast('productno', 'orders'), jimuLast('slip_no', 'jyuchu_data'), snMax()]);
@@ -24098,7 +24117,7 @@ async function jimuNumber(queue) {   // queue は登録順
       const kids = o.seals.filter(blank), per = Math.max(1, Math.round(o.seals.length / (Number(o.quantity) || 1)));
       return { id: o.id, o, kids, units: Math.round(kids.length / per), mk: o.mk };
     });
-    const pl = snPlan(rows, [...new Set(rows.map(r => r.mk))], next);
+    const pl = snPlan(rows, snBestOrder(rows, next), next);
     next = pl.next;
     rows.forEach(r => {
       const p = pl.map.get(r.id); let n = p.a;
