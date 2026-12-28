@@ -3039,23 +3039,23 @@
   .os-mtbl .empty{text-align:center;color:#9ca3af;padding:22px;}
 
   /* マスタ登録／編集モーダル */
-  #os-mModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  :is(#os-mModal,#os-eModal){display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
     z-index:1000;align-items:center;justify-content:center;padding:20px;}
-  #os-mModal.show{display:flex;}
-  #os-mModal .modal{background:#fff;border-radius:14px;width:100%;max-width:640px;
+  :is(#os-mModal,#os-eModal).show{display:flex;}
+  :is(#os-mModal,#os-eModal) .modal{background:#fff;border-radius:14px;width:100%;max-width:640px;
     max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);}
-  #os-mModal .modal-head{background:linear-gradient(135deg,#1d4ed8,#1e40af);
+  :is(#os-mModal,#os-eModal) .modal-head{background:linear-gradient(135deg,#1d4ed8,#1e40af);
     padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
     position:sticky;top:0;z-index:1;}
-  #os-mModal .modal-head h3{margin:0;color:#fff;font-size:15px;font-weight:700;}
-  #os-mModal .modal-close{background:rgba(255,255,255,.2);border:none;border-radius:6px;
+  :is(#os-mModal,#os-eModal) .modal-head h3{margin:0;color:#fff;font-size:15px;font-weight:700;}
+  :is(#os-mModal,#os-eModal) .modal-close{background:rgba(255,255,255,.2);border:none;border-radius:6px;
     width:28px;height:28px;color:#fff;font-size:18px;cursor:pointer;line-height:1;}
-  #os-mModal .modal-close:hover{background:rgba(255,255,255,.32);}
-  #os-mModal .modal-body{padding:20px;}
-  #os-mModal .modal-foot{padding:14px 20px;border-top:1px solid #e5e7eb;
+  :is(#os-mModal,#os-eModal) .modal-close:hover{background:rgba(255,255,255,.32);}
+  :is(#os-mModal,#os-eModal) .modal-body{padding:20px;}
+  :is(#os-mModal,#os-eModal) .modal-foot{padding:14px 20px;border-top:1px solid #e5e7eb;
     display:flex;align-items:center;gap:8px;position:sticky;bottom:0;background:#fff;}
-  #os-mModal .msg{margin-right:auto;font-size:12px;font-weight:700;}
-  #os-mModal .msg.err{color:#dc2626;}
+  :is(#os-mModal,#os-eModal) .msg{margin-right:auto;font-size:12px;font-weight:700;}
+  :is(#os-mModal,#os-eModal) .msg.err{color:#dc2626;}
 
   /* ===== 印刷帳票レイアウト（発注書テンプレート再現・A4全5書1枚） ===== */
   .sheet{background:#fff;width:194mm;margin:0 auto 16px;padding:0;
@@ -5641,6 +5641,48 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- 発注履歴の編集モーダル（外注管理） -->
+<div id="os-eModal">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-head">
+      <h3 id="os-eTitle">発注内容の編集</h3>
+      <button class="modal-close" id="os-eCloseBtn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="os-form-grid">
+        <div class="os-field"><label class="os-req">外注先</label><select id="os-eSupplier"></select></div>
+        <div class="os-field"><label>マスタから製品を選び直す</label><select id="os-eProduct"></select>
+          <div class="os-hint">選ぶと、製番・図番・品名・作業区分・単位・単価が入れ替わります。</div></div>
+        <div class="os-field"><label class="os-req">発注日</label><input id="os-eDate" type="date"></div>
+      </div>
+      <div class="os-form-grid" style="margin-top:14px;">
+        <div class="os-field"><label class="os-req">製番（管理No）</label><input id="os-eKanri"></div>
+        <div class="os-field"><label>図番（OT番号）</label><input id="os-eOtno"></div>
+        <div class="os-field"><label class="os-req">品名（製品名）</label><input id="os-ePname"></div>
+      </div>
+      <div class="os-form-grid" style="margin-top:14px;">
+        <div class="os-field"><label>作業区分</label><input id="os-eBiko"></div>
+        <div class="os-field"><label>材料</label><input id="os-eMaterial"></div>
+        <div class="os-field"><label>備考</label><input id="os-eRemarks"></div>
+      </div>
+      <div class="os-form-grid" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+        <div class="os-field"><label>納期</label><input id="os-eDelivery" placeholder="例）8/20"></div>
+        <div class="os-field"><label class="os-req">発注数</label><input id="os-eQty" type="number" min="0" step="any"></div>
+        <div class="os-field"><label class="os-req">単位</label><input id="os-eUnit" list="os-unitList2" autocomplete="off"></div>
+        <div class="os-field"><label class="os-req">発注単価（加工単価）</label><input id="os-ePrice" type="number" min="0" step="any"><div class="os-hint" id="os-ePriceInfo"></div></div>
+      </div>
+      <div class="os-amount-box" style="margin-top:16px;">
+        <span class="lbl">発注金額（発注数 × 発注単価）</span><span class="val" id="os-eAmount">¥0</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="msg" id="os-eMsg"></span>
+      <button class="btn-sm" id="os-eCancelBtn">キャンセル</button>
+      <button class="btn-primary" id="os-eSaveBtn">保存して発注書を表示</button>
+    </div>
   </div>
 </div>
 
@@ -15922,7 +15964,7 @@ async function hdrJyuchuSelected(ev) {
 //   画面は入力する内容を ledger_jobs に登録するだけ。印刷サーバーPCの chumon_nyuryoku.py がExcelの各社シートの最後の行の下に入力する。
 //   品名・図番・社内図番の書き方は、同じ製品の直近の行に合わせる（chumon_nyuryoku.py 側）
 const lgMine = () => !!currentUser && ['nagatomi', 'masami'].includes(currentUser.userid);   // この画面とボタンは永冨・山本将だけに出す
-const LG_START = '2026-12-25';   // これより前に取り込んだ受注は手で入力済み
+const LG_START = '2026-12-28';   // これより前に取り込んだ受注は入力済み（送ってまだ終わっていない分は、前のものも出す）
 const LG_COLS = {   // シート → 列（製番 注文日 得意先 品名 図番 社内図番 手配NO 注文NO 納期 数量 単位 シール枚数 備考）
   std:   { slip: 'A', od: 'B', nm: 'E', dno: 'F', ot: 'G', org: 'H', ono: 'I', due: 'L', q: 'N', p: 'P', note: 'Q' },
   yuasa: { slip: 'A', od: 'B', cu: 'E', nm: 'F', dno: 'G', ot: 'H', org: 'I', ono: 'J', due: 'M', q: 'O', p: 'Q', note: 'R' },
@@ -16008,7 +16050,8 @@ async function lgFetch(path, opt) {
 }
 async function lgLoad() {
   const since = new Date(LG_START + 'T00:00:00+09:00').toISOString();
-  const os = await fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?created_at=gte.${since}&select=*&order=id.asc`);
+  const open = (await (await lgFetch('ledger_jobs?status=in.(pending,error,check)&select=order_id')).json()).map(j => j.order_id).filter(x => x != null);
+  const os = await fetchAllRows(`${SUPABASE_URL}/rest/v1/orders?${open.length ? `or=(created_at.gte.%22${since}%22,id.in.(${open.join(',')}))` : `created_at=gte.${since}`}&select=*&order=id.asc`);
   const ids = os.map(o => o.id), kids = new Map(), jobs = new Map(), pds = new Map();
   for (let i = 0; i < ids.length; i += 100) {
     const L = ids.slice(i, i + 100).join(',');
@@ -35546,7 +35589,7 @@ function osWorkTypeHtml(text){
 function renderHistoryTable(){
   const fs = $("os-hFilterSup").value;
   const kw = $("os-hFilterKw").value.trim().toLowerCase();
-  const canDel = osCanDeleteHistory();
+  const canDel = osCanDeleteHistory(), canEdit = osCanEditHistory();
   const rows = ORDERS_HISTORY.filter(r=>{
     if(fs && r.supplier!==fs) return false;
     if(kw){
@@ -35575,6 +35618,7 @@ function renderHistoryTable(){
       <td>${esc(r.delivery_date)}</td>
       <td class="ops">
         <button class="btn-ghost btn-sm" data-reprint="${esc(r.order_no)}">再表示</button>
+        ${canEdit ? `<button class="btn-ghost btn-sm" data-hedit="${esc(r.order_no)}">編集</button>` : ""}
         ${canDel ? `<button class="btn-danger-sm" data-hdel="${esc(r.order_no)}">削除</button>` : ""}
       </td>
     </tr>`).join("");
@@ -35602,9 +35646,127 @@ $("os-hBody").addEventListener("click", async e=>{
     }
     return;
   }
+  const edBtn = e.target.closest("[data-hedit]");
+  if(edBtn){ osOpenEditModal(edBtn.dataset.hedit); return; }
   const btn = e.target.closest("[data-reprint]");
   if(!btn) return;
   osOpenReprintModal(btn.dataset.reprint);
+});
+
+/* ===== 発注履歴の編集 =====
+   オーダーNoはそのままで、発注内容（hatchu_orders）を書き換える。マスタは変えない */
+function osCanEditHistory(){ return typeof canEditPage!=="function" || canEditPage("outsourcing"); }   // 発注書を作成できる人（外注管理が「編集」の人）
+const OS_E_FIELDS = [
+  ["supplier","外注先","os-eSupplier"],["order_date","発注日","os-eDate"],["kanri_no","製番","os-eKanri"],["ot_number","図番","os-eOtno"],
+  ["product_name","品名","os-ePname"],["work_type","作業区分","os-eBiko"],["material","材料","os-eMaterial"],["remarks","備考","os-eRemarks"],
+  ["delivery_date","納期","os-eDelivery"],["order_qty","発注数","os-eQty"],["unit","単位","os-eUnit"],["unit_price","単価","os-ePrice"],["amount","金額",""]
+];
+const osENum = k => k==="order_qty" || k==="unit_price" || k==="amount";
+const osEVal = (r,k) => osENum(k) ? Number(r[k]||0) : String(r[k]==null?"":r[k]);
+const osEMul = (q,p) => Math.round(q*p*100)/100;
+let OS_EDIT = null;   // 編集中の発注（開いたときの内容）
+function osEMsg(t,cls){ const m=$("os-eMsg"); m.textContent=t||""; m.className="msg "+(cls||""); }
+function osEMaster(){
+  const s=$("os-eSupplier").value, k=$("os-eKanri").value.trim(), n=$("os-ePname").value.trim();
+  const byId = MASTER.find(m=>String(m.id)===$("os-eProduct").value);
+  return byId && byId.kanri_no===k ? byId : (MASTER.find(m=>m.supplier===s && m.kanri_no===k && m.product_name===n) || null);
+}
+function osEPriceOf(m,q){
+  const lot = m.lot_qty!=null && m.lot_price!=null && Number(m.lot_qty)>0;
+  return lot && q>=Number(m.lot_qty) ? { price:Number(m.lot_price), type:"ロット単価" } : { price:Number(m.unit_price||0), type:"単品単価" };
+}
+function osEProducts(sel){
+  const s=$("os-eSupplier").value;
+  $("os-eProduct").innerHTML = '<option value="">— 変更しない —</option>'
+    + MASTER.filter(m=>m.supplier===s).map(m=>`<option value="${esc(m.id)}">${esc(m.kanri_no)}　${esc(m.product_name)}</option>`).join("");
+  $("os-eProduct").value = sel || "";
+}
+function osERecalc(){
+  const q=Number($("os-eQty").value)||0, p=Number($("os-ePrice").value)||0;
+  $("os-eAmount").textContent = yen(osEMul(q,p));
+  const m=osEMaster(), ep=m?osEPriceOf(m,q):null;
+  $("os-ePriceInfo").textContent = !ep ? "" : ep.price===p ? `マスタの${ep.type}` : `マスタの${ep.type}は ¥${ep.price.toLocaleString("ja-JP")}`;
+}
+async function osOpenEditModal(orderNo){
+  if(!osCanEditHistory()) return;
+  const rec = ORDERS_HISTORY.find(r=>String(r.order_no)===String(orderNo));
+  if(!rec) return;
+  if(!MASTER.length) await loadMaster();
+  OS_EDIT = {...rec};
+  $("os-eTitle").textContent = `オーダーNo ${rec.order_no} の編集`;
+  const sups = [...new Set([...MASTER.map(m=>m.supplier), rec.supplier])].sort();
+  $("os-eSupplier").innerHTML = sups.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  OS_E_FIELDS.forEach(([k,,id])=>{ if(id) $(id).value = rec[k]==null ? "" : rec[k]; });
+  osEProducts(); osERecalc(); osEMsg("");
+  OS_EDIT._q = Number(rec.order_qty)||0;
+  $("os-eSaveBtn").disabled = false;
+  $("os-eModal").classList.add("show");
+}
+function osCloseEditModal(){ $("os-eModal").classList.remove("show"); OS_EDIT = null; }
+function osERead(){
+  const o={};
+  OS_E_FIELDS.forEach(([k,,id])=>{ if(id) o[k] = osENum(k) ? Number($(id).value) : $(id).value.trim(); });
+  o.amount = osEMul(o.order_qty,o.unit_price);
+  return o;
+}
+const osEDiff = (a,b) => OS_E_FIELDS.filter(([k])=>osEVal(a,k)!==osEVal(b,k));
+$("os-eCloseBtn").addEventListener("click", osTryCloseEdit);
+$("os-eCancelBtn").addEventListener("click", osTryCloseEdit);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && $("os-eModal").classList.contains("show")) osTryCloseEdit(); });
+function osTryCloseEdit(){
+  if($("os-eSaveBtn").disabled) return;   // 保存中
+  if(OS_EDIT && osEDiff(OS_EDIT,osERead()).length && !confirm("変更を保存せずに閉じます。よろしいですか？")) return;
+  osCloseEditModal();
+}
+$("os-eSupplier").addEventListener("change", ()=>{ osEProducts(); osERecalc(); });
+$("os-eProduct").addEventListener("change", ()=>{
+  const m = MASTER.find(x=>String(x.id)===$("os-eProduct").value);
+  if(!m) return;
+  $("os-eKanri").value=m.kanri_no||""; $("os-eOtno").value=m.ot_number||""; $("os-ePname").value=m.product_name||"";
+  $("os-eBiko").value=m.work_type||""; $("os-eUnit").value=m.unit||"本";
+  $("os-ePrice").value=osEPriceOf(m,Number($("os-eQty").value)||0).price;
+  osERecalc();
+});
+$("os-eQty").addEventListener("input", ()=>{
+  // 数量でロット単価⇔単品単価が切り替わる製品は、単価も合わせる（手で決めた単価はそのまま）
+  const q=Number($("os-eQty").value)||0, m=osEMaster();
+  if(m && OS_EDIT && Number($("os-ePrice").value)===osEPriceOf(m,OS_EDIT._q).price) $("os-ePrice").value=osEPriceOf(m,q).price;
+  if(OS_EDIT) OS_EDIT._q=q;
+  osERecalc();
+});
+["os-ePrice","os-eKanri","os-ePname"].forEach(id=>$(id).addEventListener("input", osERecalc));
+$("os-eSaveBtn").addEventListener("click", async ()=>{
+  if(!OS_EDIT || !osCanEditHistory()) return;
+  const old=OS_EDIT, rec=osERead();
+  const need=[["supplier","外注先"],["order_date","発注日"],["kanri_no","製番"],["product_name","品名"],["unit","単位"]].find(([k])=>!rec[k]);
+  if(need){ osEMsg(need[1]+"を入力してください","err"); return; }
+  if(!(rec.order_qty>0)){ osEMsg("発注数を入力してください","err"); $("os-eQty").focus(); return; }
+  if($("os-ePrice").value==="" || !(rec.unit_price>=0)){ osEMsg("単価を入力してください","err"); $("os-ePrice").focus(); return; }
+  const df = osEDiff(old,rec);
+  if(!df.length){ osEMsg("変更がありません","err"); return; }
+  const tx=(r,k)=>osENum(k) ? (k==="order_qty"?"":"¥")+osEVal(r,k).toLocaleString("ja-JP") : (osEVal(r,k)||"（空欄）");
+  if(!confirm(`オーダーNo ${old.order_no} を次のように書き換えます。よろしいですか？\n\n`+df.map(([k,l])=>`${l}：${tx(old,k)} → ${tx(rec,k)}`).join("\n"))) return;
+  $("os-eSaveBtn").disabled=true; osEMsg("保存中…");
+  const url=`${SB_URL}/rest/v1/hatchu_orders?order_no=eq.${encodeURIComponent(old.order_no)}`;
+  try{
+    // 開いている間に、ほかの人が書き換え・削除していないか
+    const cr=await fetch(url+"&select=*",{ headers:HDR, cache:"no-store" });
+    if(!cr.ok) throw new Error("HTTP "+cr.status);
+    const cur=(await cr.json())[0];
+    if(!cur) throw new Error("この発注は削除されています。再読込してください");
+    if(osEDiff(old,cur).length) throw new Error("ほかの人がこの発注を書き換えています。閉じて再読込してから、もう一度編集してください");
+    const body={}; df.forEach(([k])=>{ body[k]=rec[k]; });
+    const res=await fetch(url,{ method:"PATCH", headers:{...HDR, Prefer:"return=representation"}, body:JSON.stringify(body) });
+    if(!res.ok) throw new Error(await res.text());
+    const saved=(await res.json())[0];
+    if(!saved) throw new Error("書き換えられませんでした");
+    ORDERS_HISTORY = ORDERS_HISTORY.map(r=>String(r.order_no)===String(saved.order_no) ? saved : r);
+    addUnit(saved.unit);
+    $("os-eSaveBtn").disabled=false;
+    osCloseEditModal(); renderHistoryTable(); osOpenReprintModal(saved.order_no);
+  }catch(err){
+    osEMsg("保存できませんでした："+err.message,"err"); $("os-eSaveBtn").disabled=false;
+  }
 });
 
 /* ===== 発注履歴の「再表示」ポップアップ ===== */
@@ -35901,12 +36063,14 @@ function bikoCircled(text, supplier){
   if(supplier!=="田中鉄工") return esc(text.trim());
   // 全角/半角スペースを除去して1文字ずつ
   const chars = text.replace(/[\s　]+/g,"").split("");
-  return '<span class="biko-circ">'+chars.map(c=>`<span>${c}</span>`).join("")+'</span>';
+  return '<span class="biko-circ">'+chars.map(c=>`<span>${esc(c)}</span>`).join("")+'</span>';
 }
 
 /* ===== 帳票描画 ===== */
 function buildOrderSheetHtml(r){
-  const dJP = todayJP();
+  // 発注日は、その発注に記録されている日付を印字する（再表示・編集後も変わらない）
+  const od = String(r.order_date||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const dJP = od ? `${+od[1]}年${+od[2]}月${+od[3]}日` : todayJP();
   const amount = r.amount;
   const priceStr = "¥"+Number(r.unit_price).toLocaleString("ja-JP");
   const amtStr = "¥"+Number(amount).toLocaleString("ja-JP");
@@ -35934,19 +36098,19 @@ function buildOrderSheetHtml(r){
   const detailTop = `
     <tr class="gh">
       <td colspan="2" class="lbl">製番</td>
-      <td colspan="6" class="val">${r.kanri_no}</td>
+      <td colspan="6" class="val">${esc(r.kanri_no)}</td>
       <td colspan="2" class="lbl">図番</td>
-      <td colspan="6" class="val">${r.ot_number||""}</td>
+      <td colspan="6" class="val">${esc(r.ot_number||"")}</td>
     </tr>
     <tr class="gh">
       <td colspan="2" class="lbl">品名</td>
-      <td colspan="14" class="val left pname">${r.product_name}</td>
+      <td colspan="14" class="val left pname">${esc(r.product_name)}</td>
     </tr>
     <tr class="gh">
       <td colspan="2" class="lbl">材質</td>
       <td colspan="6" class="val">${esc(r.material||"")}</td>
       <td colspan="2" class="lbl">納期</td>
-      <td colspan="6" class="val">${del}</td>
+      <td colspan="6" class="val">${esc(del)}</td>
     </tr>
     <tr class="gh">
       <td colspan="2" class="lbl">製品区分</td>
@@ -35966,7 +36130,7 @@ function buildOrderSheetHtml(r){
     </tr>
     <tr class="gv">
       <td colspan="4" class="val">${qty}</td>
-      <td colspan="2" class="val">${unit}</td>
+      <td colspan="2" class="val">${esc(unit)}</td>
       <td colspan="4" class="val">${priceStr}</td>
       <td colspan="4" class="val">${amtStr}</td>
       <td colspan="2" class="val">${taxStr}</td>
@@ -35990,7 +36154,7 @@ function buildOrderSheetHtml(r){
       </tr>
       <tr class="gv">
         <td colspan="4" class="val">${qty}</td>
-        <td colspan="2" class="val">${unit}</td>
+        <td colspan="2" class="val">${esc(unit)}</td>
         <td colspan="10" class="val"></td>
       </tr>
     </table>`;
@@ -36007,7 +36171,7 @@ function buildOrderSheetHtml(r){
       </tr>
       <tr class="gv">
         <td colspan="4" class="val">${qty}</td>
-        <td colspan="2" class="val">${unit}</td>
+        <td colspan="2" class="val">${esc(unit)}</td>
         <td colspan="6" class="val">${priceStr}</td>
         <td colspan="4" class="val sig"></td>
       </tr>
@@ -36025,7 +36189,7 @@ function buildOrderSheetHtml(r){
       </tr>
       <tr class="gv">
         <td colspan="4" class="val">${qty}</td>
-        <td colspan="2" class="val">${unit}</td>
+        <td colspan="2" class="val">${esc(unit)}</td>
         <td colspan="6" class="val"></td>
         <td colspan="4" class="val sig"></td>
       </tr>
@@ -36059,7 +36223,7 @@ function buildOrderSheetHtml(r){
       <div class="th-addr">
         <div class="th-left">
           <div>〒${sup.zip}　${sup.addr||""}</div>
-          <div class="onchu"><span class="big">${r.supplier}</span>　御中</div>
+          <div class="onchu"><span class="big">${esc(r.supplier)}</span>　御中</div>
         </div>
         <div class="th-right">
           <div>〒${OWN.zip}　${OWN.addr}</div>
@@ -36077,7 +36241,7 @@ function buildOrderSheetHtml(r){
       <div class="th-titlebar three">
         <div class="th-onleft">
           <div class="onbox">オーダーNo <b>${r.order_no}</b></div>
-          <div class="onchu"><span class="big">${r.supplier}</span>　御中</div>
+          <div class="onchu"><span class="big">${esc(r.supplier)}</span>　御中</div>
         </div>
         <div class="th-title">${title}</div>
         <div class="th-onbox">
