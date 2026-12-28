@@ -15878,7 +15878,7 @@ function applyAccessRestriction() {
   const uaBtn = document.getElementById('userAdminBtn');
   if (uaBtn) uaBtn.style.display = permIsAdmin() ? '' : 'none';
   ['hdrMonthImportBtn', 'hdrPdfImportBtn', 'hdrJyuchuImportBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = hdrCanImport() ? '' : 'none'; });
-  if (hdrCanImport()) lgCheck(); else { const b = document.getElementById('lg-open-btn'); if (b) b.style.display = 'none'; }
+  if (lgMine()) lgCheck(); else { const b = document.getElementById('lg-open-btn'); if (b) b.style.display = 'none'; }
 }
 // ヘッダーの「週間予定インポート」「受注データ取込」：フルアクセス権限のある人のみ
 function hdrCanImport() { return !!(currentUser && permIsAdmin()); }
@@ -15921,6 +15921,7 @@ async function hdrJyuchuSelected(ev) {
 // ==================== 各社注文状況2021.xlsx への入力 ====================
 //   画面は入力する内容を ledger_jobs に登録するだけ。印刷サーバーPCの chumon_nyuryoku.py がExcelの各社シートの最後の行の下に入力する。
 //   品名・図番・社内図番の書き方は、同じ製品の直近の行に合わせる（chumon_nyuryoku.py 側）
+const lgMine = () => !!currentUser && ['nagatomi', 'masami'].includes(currentUser.userid);   // この画面とボタンは永冨・山本将だけに出す
 const LG_START = '2026-12-25';   // これより前に取り込んだ受注は手で入力済み
 const LG_COLS = {   // シート → 列（製番 注文日 得意先 品名 図番 社内図番 手配NO 注文NO 納期 数量 単位 シール枚数 備考）
   std:   { slip: 'A', od: 'B', nm: 'E', dno: 'F', ot: 'G', org: 'H', ono: 'I', due: 'L', q: 'N', p: 'P', note: 'Q' },
@@ -16034,11 +16035,11 @@ const lgOn = r => lgCan(r) && !!lgSheet(r) && (_lg.off.has(r.id) ? false : _lg.o
 let _lgReady = null;   // 依頼用の表（ledger_jobs）が使えるか。用意できるまで、この機能は画面に出さない
 async function lgCheck() {
   if (_lgReady === null) { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/ledger_jobs?select=id&limit=1`, { headers: sbHeaders() }); _lgReady = r.ok; } catch (e) { return false; } }
-  const b = document.getElementById('lg-open-btn'); if (b) b.style.display = _lgReady && hdrCanImport() ? '' : 'none';
+  const b = document.getElementById('lg-open-btn'); if (b) b.style.display = _lgReady && lgMine() ? '' : 'none';
   return _lgReady;
 }
 async function lgOpen(auto) {
-  if (!hdrCanImport() || !(await lgCheck())) return;
+  if (!lgMine() || !(await lgCheck())) return;
   if (auto) {   // 受注データの取込後：製番の付いた未入力の受注があるときだけ出す
     await lgLoad(); if (!_lg.rows.some(r => lgCan(r) && r.productno)) return;
   }
@@ -21792,7 +21793,7 @@ async function doSaveNewRows(rows, silent = false) {
     isSaving = true;  // 自分の保存通知での二重再読込を抑制
     setTimeout(() => { loadOrders(); loadCalendarEvents(); clearImport(); isSaving = false; }, 1500);
     showZ93Popup(saved._z93);
-    if (saved.length && hdrCanImport()) setTimeout(() => lgOpen().catch(e => console.warn('[各社注文状況]', e)), 1700);   // 登録した受注を各社注文状況へ入力する画面
+    if (saved.length && lgMine()) setTimeout(() => lgOpen().catch(e => console.warn('[各社注文状況]', e)), 1700);   // 登録した受注を各社注文状況へ入力する画面
   }
   return saved;
 }
