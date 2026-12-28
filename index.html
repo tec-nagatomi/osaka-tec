@@ -15974,24 +15974,19 @@ async function hdrJyuchuSelected(ev) {
 const lgMine = () => !!currentUser && ['nagatomi', 'masami'].includes(currentUser.userid);   // この画面とボタンは永冨・山本将だけに出す
 // ==================== シールNoを付ける ====================
 // 取り込んだ受注のうち、シールNoがまだ無いカバーに番号を付ける。
-//   第一：メーカー（販売先）ごとにまとめる　第二：連番　第三：10台以上の受注は、一の桁が1の番号から始める
-//   とばす番号を減らすため、同じメーカーの中では並べ替える：10台以上を先にし、間があくところは小口の受注で埋める。埋めきれない番号はとばす
+//   第一：メーカー（販売先）ごとにまとめる　第二：連番　第三：メーカーの中で最初の10台以上の受注は、一の桁が1の番号から始める
+//   同じメーカーの中は、注文書・受注データの並びのまま変えない。とばす番号は、メーカーの順番だけで減らす
 const SN_BIG = 10;   // 一の桁を1から始める台数
 let _sn = { rows: [], order: [], off: new Set(), start: 0, from: '', warn: [], older: 0, done: null, busy: false };
 function snPlan(rows, order, start) {
   let n = start; const out = new Map();
   for (const mk of order) {
-    const L = rows.filter(r => r.mk === mk);
-    while (L.length) {
-      let i = 0, skip = 0;
-      if (L.some(r => r.units >= SN_BIG)) {
-        const gap = (11 - n % 10) % 10, big = r => r.units >= SN_BIG, even = L.findIndex(r => big(r) && r.kids.length % 10 === 0);
-        i = gap ? L.findIndex(r => !big(r) && r.kids.length <= gap) : -1;
-        if (i < 0) { i = even >= 0 ? even : L.findIndex(big); skip = gap; }   // 10枚単位で終わるものを先にすると、次も1から始められる
-      }
-      const r = L.splice(i, 1)[0];
-      n += skip; out.set(r.id, { a: n, b: n + r.kids.length - 1, skip, seq: out.size }); n += r.kids.length;
-    }
+    const L = rows.filter(r => r.mk === mk);   // 登録順（注文書の並び）のまま
+    const big = L.findIndex(r => r.units >= SN_BIG);
+    // 最初の「10台以上」が一の桁1になるように、メーカーの頭でまとめてとばす。そのあとは同じメーカー内は連番のまま（1以外の始まりでもよい）
+    const before = L.slice(0, Math.max(0, big)).reduce((t, r) => t + r.kids.length, 0);
+    let skip = big < 0 ? 0 : (((1 - n - before) % 10) + 10) % 10;
+    for (const r of L) { n += skip; out.set(r.id, { a: n, b: n + r.kids.length - 1, skip, seq: out.size }); n += r.kids.length; skip = 0; }
   }
   return { map: out, next: n };
 }
@@ -16078,7 +16073,7 @@ function snRender() {
       + L.map(r => { const p = pl.map.get(r.id), d = new Date(new Date(r.o.created_at).getTime() + 9 * 3600e3).toISOString();
         return `<tr class="${p ? '' : 'dis'}"><td><input type="checkbox" ${p ? 'checked' : ''} onchange="snTick(${r.id},this.checked)"></td><td>${d.slice(5, 10).replace('-', '/')}</td><td>${lgEsc(r.o.orderno)}</td><td>${lgEsc(r.nm)}</td><td>${lgEsc(r.o.drawingno)}</td><td>${lgEsc(r.ot)}</td><td>${r.units}</td><td>${r.kids.length}</td><td class="sn-no">${p ? snRange(p) + (p.skip ? ` <span class="sn-skip">${p.skip}番とばし</span>` : '') : r.jy ? '<small>受注データに番号あり</small>' : ''}</td></tr>`; }).join(''); }).join('')}</tbody></table>`;
   body.innerHTML = h; body.scrollTop = top;
-  document.getElementById('sn-foot').innerHTML = `<span class="lg-sp">10台以上の受注は、一の桁が1の番号から始めます。とばす番号が少なくなるように、メーカーの順番と、同じメーカーの中の順番を入れ替えます。メーカーの順番は▲▼で変えられます。</span>${sel.length ? `<span>次の番号 ${pl.next}</span>` : ''}<button type="button" class="lg-cancel" onclick="snClose()">閉じる</button><button type="button" class="lg-go" id="sn-go" ${sel.length ? '' : 'disabled'} onclick="snSave()">${sel.length}件（${cnt}枚）に付ける</button>`;
+  document.getElementById('sn-foot').innerHTML = `<span class="lg-sp">同じメーカーの中は注文書の並びのまま連番です。最初の10台以上の受注は、一の桁が1の番号から始めます。とばす番号が少なくなるように、メーカーの順番だけを入れ替えます。メーカーの順番は▲▼で変えられます。</span>${sel.length ? `<span>次の番号 ${pl.next}</span>` : ''}<button type="button" class="lg-cancel" onclick="snClose()">閉じる</button><button type="button" class="lg-go" id="sn-go" ${sel.length ? '' : 'disabled'} onclick="snSave()">${sel.length}件（${cnt}枚）に付ける</button>`;
 }
 function snTick(id, on) { if (on) _sn.off.delete(id); else _sn.off.add(id); snRender(); }
 function snMove(i, d) { _sn.manual = true; const a = _sn.order; [a[i], a[i + d]] = [a[i + d], a[i]]; snRender(); }
@@ -24103,8 +24098,8 @@ async function jimuQueue(toIso) {
   }
   return os.filter(o => !known.has(o.orderno));
 }
-//   並べ方は「シールNoを付ける」画面（snPlan）と同じ：メーカーごと → 連番 → 10台以上は一の桁を1から。メーカーの順番は、とばす番号がいちばん少なくなるように選ぶ。登録日ごとに区切って付ける
-//   すでにシールNoが保存されている受注は、その番号をそのまま使う。伝票番号もシールNoと同じ並びで付け、シールNoの無いパーツは同じメーカーの最後に置く
+//   並べ方は「シールNoを付ける」画面（snPlan）と同じ：メーカーごと → 連番 → メーカー内で最初の10台以上は一の桁を1から。メーカーの順番は、とばす番号がいちばん少なくなるように選ぶ。登録日ごとに区切って付ける
+//   すでにシールNoが保存されている受注は、その番号をそのまま使う。伝票番号も同じ並び（メーカーごと・同じメーカーの中はパーツも含めて登録順）で付ける
 async function jimuNumber(queue) {   // queue は登録順
   const [s1, s2, k1] = await Promise.all([jimuLast('productno', 'orders'), jimuLast('slip_no', 'jyuchu_data'), snMax()]);
   let slip = Math.max(s1, s2), next = k1 + 1;
@@ -24127,7 +24122,7 @@ async function jimuNumber(queue) {   // queue は登録順
     const mkFirst = new Map();
     L.forEach(o => mkFirst.set(o.mk, Math.min(mkFirst.get(o.mk) ?? Infinity, first(o))));
     const mkIdx = [...mkFirst.keys()], cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1;
-    L.sort((a, b) => cmp(mkFirst.get(a.mk), mkFirst.get(b.mk)) || mkIdx.indexOf(a.mk) - mkIdx.indexOf(b.mk) || cmp(first(a), first(b)) || a.id - b.id)
+    L.sort((a, b) => cmp(mkFirst.get(a.mk), mkFirst.get(b.mk)) || mkIdx.indexOf(a.mk) - mkIdx.indexOf(b.mk) || a.id - b.id)
       .forEach(o => { o.productno = String(++slip); o.newSlip = slip; });
   }
 }
