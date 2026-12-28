@@ -18622,7 +18622,22 @@ function extractYuasaRows(full, rawItems) {
   // OT番号での照合用（resolveYuasaByOt）。中部支店は客先図番が書いてあったり無かったりするので、OT番号を優先する
   const chubu = /中部支店/.test(String(full).replace(/\s/g, ''));
   rows.forEach(r => { if (r._otNumber) r._yuasaOt = chubu ? 'first' : 'fallback'; });
+  const dest = yuasaShipTo(rawItems);
+  if (dest) rows.forEach(r => { if (!r.delivery_destination) r.delivery_destination = dest; });
   return rows;
+}
+// ユアサ: 下の「直送先」欄の送り先（例: 〒・住所の下の「大宝運輸(株)大高支店　内田　殿」→ 大宝運輸 大高支店）。空欄なら ''
+function yuasaShipTo(items) {
+  const lab = items.find(t => /^直送先/.test(t.text)); if (!lab) return '';
+  const right = items.filter(t => /^部署・担当者名/.test(t.text) && Math.abs(t.y - lab.y) < 8).map(t => t.x)[0] || lab.x + 250;
+  const cand = items.filter(t => t.x >= lab.x - 6 && t.x < lab.x + 60 && t.x < right - 5 && t.y < lab.y - 3 && t.y > lab.y - 90)
+    .map(t => ({ y: t.y, s: t.text.normalize('NFKC').replace(/\s+/g, ' ').trim() }))
+    .filter(t => t.s && !/^〒?\s*\d{3}-?\d{4}$/.test(t.s) && !/^(TEL|FAX)|^[\d\-() ]+$|^殿$/i.test(t.s))
+    .sort((p, q) => p.y - q.y);   // いちばん下の行が送り先の名前（上は郵便番号・住所）
+  if (!cand.length) return '';
+  const nm = cand[0].s;
+  if (cand.length === 1 && /[都道府県市区町村].*\d/.test(nm)) return '';   // 住所だけのとき
+  return nm.replace(/\s*殿$/, '').replace(/\((株|有)\)|(株式|有限)会社/g, ' ').replace(/\s+/g, ' ').trim();
 }
 // ユアサ: 注文書のOT番号が製品マスタのOT番号と一致したら、その製品の客先図番にする（品名などが表示されるようになる）
 //   中部支店：客先図番が書いてあっても、OT番号が一致した製品を優先
@@ -28691,6 +28706,23 @@ let _tsStart = null;   // 表示開始の月曜日
 let calJyuchuEvents = {};          // 'YYYY-MM-DD' → [イベント]
 const _tsJyLoaded = new Set();     // 取得済みの日付
 let _tsJyBusy = null;
+// シールNoのない台（パーツなど）の目印：伝票番号＋同じ伝票の中の何台目か。
+//   行番号（id）は受注データを取り込み直すたびに変わるので、製作の開始・中断・完了の記録には使わない
+async function tsJyUnitIds(rows) {
+  const noSeal = r => !r.seal_no || /^9{3}$/.test(String(r.seal_no)), kOf = r => `${r.slip_no}|${r.ot_number || ''}|${r.product_name || ''}`;
+  const list = rows.filter(r => noSeal(r) && r.slip_no), cnt = new Map();
+  list.forEach(r => cnt.set(kOf(r), (cnt.get(kOf(r)) || 0) + 1));
+  // 分納などで、同じ伝票の残りの台が別の日にあるとき：伝票全体を読んで何台目かを決める
+  const part = [...new Set(list.filter(r => Number(r.quantity) > cnt.get(kOf(r))).map(r => String(r.slip_no)))];
+  let all = list.filter(r => !part.includes(String(r.slip_no)));
+  for (let i = 0; i < part.length; i += 80) {
+    const q = encodeURIComponent(part.slice(i, i + 80).map(x => '"' + x.replace(/"/g, '') + '"').join(','));
+    all = all.concat((await pnFetchAll(`jyuchu_data?slip_no=in.(${q})&select=id,seal_no,slip_no,ot_number,product_name&order=id.asc`)).filter(noSeal));
+  }
+  const seq = new Map(), out = new Map();
+  all.sort((a, b) => a.id - b.id).forEach(r => { const k = kOf(r), n = (seq.get(k) || 0) + 1; seq.set(k, n); out.set(r.id, `D${r.slip_no}-${n}`); });
+  return out;
+}
 async function tsEnsureJyuchu(from, to) {
   const need = []; for (let d = new Date(from + 'T00:00:00'); psYmd(d) <= to; d.setDate(d.getDate() + 1)) { const k = psYmd(d); if (!_tsJyLoaded.has(k)) need.push(k); }
   if (!need.length) return false;
@@ -28698,7 +28730,8 @@ async function tsEnsureJyuchu(from, to) {
   _tsJyBusy = (async () => {
     const f = need[0], t = need[need.length - 1];
     // 出荷日が空白の受注は、各注納期（due_date）の日に出す
-    const rows = await pnFetchAll(`jyuchu_data?select=id,seal_no,client,product_name,drawing_no,ot_number,category,order_no,ship_date,due_date&or=(and(ship_date.gte.${f},ship_date.lte.${t}),and(ship_date.is.null,due_date.gte.${f},due_date.lte.${t}))&order=id.asc`);
+    const rows = await pnFetchAll(`jyuchu_data?select=id,seal_no,slip_no,quantity,client,product_name,drawing_no,ot_number,category,order_no,ship_date,due_date&or=(and(ship_date.gte.${f},ship_date.lte.${t}),and(ship_date.is.null,due_date.gte.${f},due_date.lte.${t}))&order=id.asc`);
+    const uks = await tsJyUnitIds(rows);
     const needSet = new Set(need);
     need.forEach(k => { _tsJyLoaded.add(k); calJyuchuEvents[k] = []; });
     // 受注管理に登録済みの受注（注文No＋客先図番）があれば、その受注詳細を開けるようにつなぐ
@@ -28713,7 +28746,7 @@ async function tsEnsureJyuchu(from, to) {
       const name = r.product_name || r.drawing_no || '(不明)', ot = r.ot_number || '';
       const seal = /^9{3}$/.test(String(r.seal_no || '')) ? '' : String(r.seal_no || '');   // 999＝シールなし（パーツ）
       calJyuchuEvents[k].push({ label: name, shortLabel: name.length > 8 ? name.slice(0, 8) + '…' : name, drawingno: r.drawing_no || '', orderno: r.order_no || '', sealno: seal, order_id: oid,
-        client: r.client || '', ot, cat: r.category === 'パーツのみ' ? 'パーツ' : 'カバー', childOts: [ot || '-'], kids: [{ id: 'j' + r.id, seal: seal, delivery: k, name, ot: ot || '-' }], src: 'jyuchu', dueOnly });
+        client: r.client || '', ot, cat: r.category === 'パーツのみ' ? 'パーツ' : 'カバー', childOts: [ot || '-'], kids: [{ id: 'j' + r.id, uk: uks.get(r.id) || '', seal: seal, delivery: k, name, ot: ot || '-' }], src: 'jyuchu', dueOnly });
     });
   })();
   try { await _tsJyBusy; } finally { _tsJyBusy = null; }
@@ -29759,7 +29792,7 @@ function twUnitKey(ev) {
   const kid = ev.kids && ev.kids[0];
   const seal = String((kid ? kid.seal : ev.sealno) || '').trim();
   if (seal) return 'S:' + seal;
-  return 'E:' + (kid && kid.id ? kid.id : (ev.order_id || ev.orderno || '')) + ':' + ((kid ? kid.ot : ev.ot) || '');
+  return 'E:' + (kid && kid.uk ? kid.uk : kid && kid.id ? kid.id : (ev.order_id || ev.orderno || '')) + ':' + ((kid ? kid.ot : ev.ot) || '');
 }
 async function twDoneLoad(force) {
   const uid = currentUser && currentUser.userid; if (!uid) return;
