@@ -1261,6 +1261,7 @@
   .twd-pn b { font-size:17px !important; }
   .twd-cnt { font-size:12px; color:#64748b; white-space:nowrap; } .twd-cnt b { font-size:26px; font-weight:900; color:#0f172a; margin-right:2px; }
   .twd-card-all { align-self:center; height:34px; padding:0 14px; border:none; border-radius:9px; background:#0369a1; color:#fff; font-size:13px; font-weight:900; letter-spacing:.04em; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(3,105,161,.25); }
+  .twd-label { align-self:center; height:34px; margin-left:6px; padding:0 12px; border:1px solid #0369a1; border-radius:9px; background:#fff; color:#0369a1; font:inherit; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; } .twd-label:hover { background:#f0f9ff; } .twd-label:disabled { opacity:.5; cursor:default; }
   .twd-card-all:hover { background:#075985; }
   .twd-docs { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; }
   .twd-doc { display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 12px 0 9px; border-radius:999px; font-size:12px; font-weight:800; text-decoration:none; border:1px solid; transition:transform .12s, box-shadow .12s, background .12s; }
@@ -29395,6 +29396,7 @@ function twdOpen(key, evs, title) {
           <button type="button" class="twd-card-all st" data-gi="${gi}" onclick="twdStartGroup(${gi}, this)">まとめて開始</button>
           <button type="button" class="twd-card-all ps" data-gi="${gi}" onclick="twdPauseGroup(${gi}, this)">まとめて中断</button>
           <button type="button" class="twd-card-all" data-gi="${gi}" onclick="twdDoneGroup(${gi}, this)">まとめて完了</button>
+          ${llCanPrint() ? `<button type="button" class="twd-label" onclick="llGroup(${gi}, this)" title="完了した台のラベルをQL-800で1枚印刷します（印刷し直しもできます）">ラベル</button>` : ''}
         </div>
         <div class="twd-docs" data-ot="${esc(x.ot)}" data-dno="${esc(x.dno)}" style="display:none;"></div>
         <div class="twd-orders">${[...x.orders.entries()].map(([o, n]) => `<span>注文No <b>${esc(o)}</b> ×${n}</span>`).join('')}</div>
@@ -30271,6 +30273,7 @@ async function twDoneSave(units, on, extra = {}) {
       // 仕掛中を消す
       const started = units.filter(u => TWSTART.map.has(u.ukey));
       if (started.length) { try { await fetch(`${SUPABASE_URL}/rest/v1/tw_start?userid=eq.${encodeURIComponent(uid)}&unit_key=in.(${twKeyList(started)})`, { method: 'DELETE', headers: sbHeaders() }); started.forEach(u => TWSTART.map.delete(u.ukey)); } catch (e) {} }
+      if (llAuto()) llPrint(units);   // レーザー：完了した分のラベルを印刷（印刷を待たずに先へ進む）
     } else {
       const list = units.map(u => '"' + String(u.ukey).replace(/"/g, '\\"') + '"').join(',');
       const r = await fetch(`${SUPABASE_URL}/rest/v1/tw_done?userid=eq.${encodeURIComponent(uid)}&unit_key=in.(${encodeURIComponent(list)})`, { method: 'DELETE', headers: sbHeaders() });
@@ -30340,6 +30343,66 @@ async function twdDone(i, btn) {
   if (!ok) return;
   twdSyncButtons(); twDoneDraw(); tpMyWorkRender(true); twdFillMeters();
 }
+// ==================== レーザー工程：製作完了のラベル（QL-800） ====================
+//   レーザーの人が「完了」「まとめて完了」を押すと、OT番号（品名）ごとに1枚、製番・品名・OT番号・出荷納期・シールNo を印刷する。
+//   画面は laser_label_jobs に依頼を入れるだけ。QL-800 がつながったPCの laser_label_server.py が取り出して印刷する
+const llAuto = () => !!currentUser && currentUser.department === 'レーザー';          // 完了で自動印刷する人
+const llCanPrint = () => llAuto() || uaIsNagatomi();                                    // 「ラベル」ボタンを出す人（永冨はテスト用）
+function llToast(msg, color, ms) {
+  if (typeof puToast !== 'function') return;
+  puToast(msg, color); const t = document.body.lastElementChild; t.style.zIndex = 9000; t.style.bottom = '150px';
+}
+// シールNo：連番は「360858～360862」、飛び番は「、」で区切る
+function llSeals(list) {
+  const a = [...new Set(list.map(x => String(x || '').trim()).filter(Boolean))].sort((x, y) => (parseInt(x) || 0) - (parseInt(y) || 0)), out = [];
+  for (let i = 0; i < a.length; i++) { let j = i; while (j + 1 < a.length && /^\d+$/.test(a[j]) && Number(a[j + 1]) === Number(a[j]) + 1) j++; out.push(j === i ? a[i] : j === i + 1 ? `${a[i]}、${a[j]}` : `${a[i]}～${a[j]}`); i = j; }
+  return out.join('、');
+}
+// 製番：シールNo →（受注管理の子データ・受注データ）、シールNoが無い台は受注から
+async function llSlips(units) {
+  const seal = new Map(), order = new Map(), seals = [...new Set(units.map(u => String(u.seal || '').trim()).filter(Boolean))];
+  const q = a => a.map(v => encodeURIComponent('"' + String(v).replace(/["\\]/g, '') + '"')).join(',');
+  for (let i = 0; i < seals.length; i += 80) {
+    const L = q(seals.slice(i, i + 80));
+    (await pnFetchAll(`jyuchu_data?seal_no=in.(${L})&select=seal_no,slip_no&order=id.asc`)).forEach(r => { if (r.slip_no) seal.set(String(r.seal_no), r.slip_no); });
+    (await pnFetchAll(`orders_child?sealno=in.(${L})&select=sealno,orders(productno)&order=id.asc`)).forEach(r => { if (r.orders && r.orders.productno) seal.set(String(r.sealno), r.orders.productno); });
+  }
+  const need = units.filter(u => !seal.has(String(u.seal || '').trim())), ids = [...new Set(need.map(u => u.order_id).filter(x => /^\d+$/.test(String(x || ''))))];
+  for (let i = 0; i < ids.length; i += 100) (await pnFetchAll(`orders?id=in.(${ids.slice(i, i + 100).join(',')})&select=id,productno&order=id.asc`)).forEach(r => { if (r.productno) order.set(String(r.id), r.productno); });
+  return u => seal.get(String(u.seal || '').trim()) || order.get(String(u.order_id || '')) || '';
+}
+async function llPrint(units) {
+  try {
+    let slipOf = () => '';
+    try { slipOf = await llSlips(units); } catch (e) { console.warn('[ラベル] 製番の取得に失敗', e); }
+    const g = new Map();
+    units.forEach(u => { const k = [u.ot, u.name, u.key].join('|'); if (!g.has(k)) g.set(k, []); g.get(k).push(u); });
+    const body = [...g.values()].map(L => ({ requested_by: pqRequester() || null, payload: { productno: [...new Set(L.map(slipOf).filter(Boolean))].sort().join('、'), product_name: L[0].name || '', ot: L[0].ot || '', ship_date: L[0].key || null, seals: llSeals(L.map(u => u.seal)), qty: L.length } }));
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/laser_label_jobs?select=id`, { method: 'POST', headers: { ...sbHeaders(), 'Prefer': 'return=representation' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('印刷の依頼を登録できませんでした（' + r.status + '）');
+    const ids = (await r.json()).map(x => x.id);
+    let rows = [];
+    for (let i = 0; i < 10; i++) {   // 約20秒待つ
+      await new Promise(ok => setTimeout(ok, 2000));
+      try { rows = await pnFetchAll(`laser_label_jobs?id=in.(${ids.join(',')})&select=id,status,message&order=id.asc`); } catch (e) { continue; }
+      if (rows.length && rows.every(x => !['pending', 'printing'].includes(x.status))) break;
+    }
+    const ng = rows.find(x => x.status === 'error'), wait = !rows.length || rows.some(x => ['pending', 'printing'].includes(x.status));
+    if (ng) alert('完了の記録は保存されていますが、ラベルを印刷できませんでした。\n' + (ng.message || '') + '\n\n直したあと、明細の「ラベル」ボタンで印刷し直せます。');
+    else if (wait) llToast('ラベルは印刷待ちです。QL-800のPCで印刷プログラムを動かすと出ます', '#b45309');
+    else llToast(`ラベルを${ids.length}枚 印刷しました`, '#059669');
+  } catch (e) { console.error('[ラベル]', e); alert('完了の記録は保存されていますが、ラベルを印刷できませんでした。\n' + e.message); }
+}
+// 明細の「ラベル」ボタン：完了した台を1枚にまとめて印刷（印刷し直しにも使う）
+async function llGroup(gi, btn) {
+  const x = (window._twdGroups || [])[gi]; if (!x) return;
+  await twDoneLoad();
+  const all = (window._twdUnits || []).filter(u => u.ot === x.ot && u.name === x.name && x.units.some(v => v.ukey === u.ukey));
+  let L = all.filter(u => TWDONE.set.has(u.ukey));
+  if (!L.length) { if (!confirm(`${x.ot} は、まだ完了していません。\n全${all.length}台分のラベルを1枚印刷しますか？`)) return; L = all; }
+  btn.disabled = true; try { await llPrint(L); } finally { btn.disabled = false; }
+}
+
 // ==================== 共同作業者・作業の担当（組立） ====================
 //   組立の人は、製作開始で「一緒に作業する人」、製作完了で「段取り・コーキング・ワイパー取付・パンタ取付をした人」を選ぶ
 //   tw_start.members / tw_done.members（共同作業者の userid）、tw_done.tasks（{ 段取り: [userid…], … }）
