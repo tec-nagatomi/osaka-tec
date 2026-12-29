@@ -19214,7 +19214,7 @@ async function resolveDrawingAlternatives(rows) {
 //   ① 罫線を消した画像で全体を読み、品目（例 H0190-0164-04-1）の行を見つける
 //   ② その行の縦罫線の位置から欄（単価・数量・税抜金額・納期）を割り出し、400dpi の画像から欄ごとに読み直す
 //   ③ 次の段から 行No（10）・プロジェクト（616087）を読む
-//   orderno = 購買オーダー + "-" + 行No（BJ-32546922-010）、originalno = PJ-プロジェクト
+//   orderno = 購買オーダー + "-" + 行No（BJ-32546922-010）、originalno = PJ-プロジェクト（図サがあれば A3J933448）
 function isOkumaScanText(t) {
   // スキャンの文字認識では「購買注文書」が「購具注文」のように崩れることがあるため、
   // オークマの所在地（丹羽郡大口町）や表の見出し（ホスト品名・税抜金額）でも判定する
@@ -19390,7 +19390,9 @@ async function extractOkumaScanRows(ocr, worker, page) {
     let lineNo = /^\d{1,3}$/.test(lnT) && +lnT > 0 ? lnT.padStart(3, '0') : String(idx * 10).padStart(3, '0');
     const xsN = okVLines(orig, ny0 + 3, ny1 - 3);
     const pjT = xsN.length >= 2 ? okFixDigits(await cell(xsN[xsN.length - 2] + 2, ny0 - 6, xsN[xsN.length - 1] - 2, ny1 + 6, '7')).replace(/[^\d]/g, '') : '';
-    const pj = /^\d{6}$/.test(pjT) ? 'PJ-' + pjT : '';
+    // その左の「図サ」欄（A3J など。ふだんは空欄）
+    const zuT = xsN.length >= 3 ? (await cell(xsN[xsN.length - 3] + 2, ny0 - 6, xsN[xsN.length - 2] - 2, ny1 + 6, '7', 'A0123456789J')).replace(/\s/g, '') : '';
+    const pj = okOrgNo(/^A\dJ$/.test(zuT) ? zuT : '', /^\d{6}$/.test(pjT) ? pjT : '');
     console.log('[Okuma OCR] 明細', { drawing, price, qtyT, qty, amount, delivery, lnT, lineNo, pjT });
     rows.push({
       orderdate: orderDate, orderno: po ? (lineNo ? `${po}-${lineNo}` : po) : '',
@@ -19413,6 +19415,13 @@ async function extractOkumaScanRows(ocr, worker, page) {
 //   y=442: x=52  "020"
 // orderno   = 購買オーダー + "-" + 行番号  (BJ-31574854-010)
 // originalno = 行番号のみ                  (010)
+// 原番：「図サ」欄に A3J などがあるときは「A3J933448」（プロジェクトが空欄なら「A3J」）、無いときは「PJ-726587」
+const okOrgNo = (size, pj) => size ? size + (pj || '') : (pj ? 'PJ-' + pj : '');
+// 「図サ」欄の文字（A3J など）。単独の文字か、サイズ欄の末尾（「146X477.8X6.2 A3J」）に付いている
+function okZuSize(items) {
+  for (const t of items) { const m = String(t.text || '').normalize('NFKC').trim().match(/(?:^|\s)(A\dJ)$/); if (m && t.x >= 150) return m[1]; }
+  return '';
+}
 function extractOkumaRows(full, rawItems) {
   const rows = [];
 
@@ -19465,7 +19474,7 @@ function extractOkumaRows(full, rawItems) {
     const nearGroups = yGroups.filter(g => g.y < drawY - 2 && drawY - g.y <= 20)
                                .sort((a, b) => b.y - a.y);
     let lineNo = '';
-    let pjCode = '';
+    let pjCode = '', zuSize = '';   // プロジェクト番号（6桁）・図サイズ
     let isChange = false;
 
     for (const ng of nearGroups) {
@@ -19481,15 +19490,16 @@ function extractOkumaRows(full, rawItems) {
       if (ng.items.some(t => t.text.trim() === '更')) isChange = true;
       if (!pjCode) {
         const pjItem = ng.items.find(t => /^\d{6}$/.test(t.text.trim()) && t.x >= 470);
-        if (pjItem) pjCode = 'PJ-' + pjItem.text.trim();
+        if (pjItem) pjCode = pjItem.text.trim();
       }
+      if (!zuSize) zuSize = okZuSize(ng.items);
     }
     console.log(`[Okuma] drawItem=${drawItem.text} drawY=${drawY} lineNo=${lineNo} isChange=${isChange} po=${po}`);
 
     // 同じy行にPJコードがある場合も取得
     if (!pjCode) {
       const pjSame = sorted.find(t => /^\d{6}$/.test(t.text.trim()) && t.x >= 470);
-      if (pjSame) pjCode = 'PJ-' + pjSame.text.trim();
+      if (pjSame) pjCode = pjSame.text.trim();
     }
 
     // シール数: 同じy行の右端（x>=520）にある小さい整数（1〜99）
@@ -19504,7 +19514,7 @@ function extractOkumaRows(full, rawItems) {
       quantity,
       unit:                 '',
       price,
-      originalno:           pjCode || '',
+      originalno:           okOrgNo(zuSize, pjCode),
       deliverydate:         delivery,
       delivery_destination: null,
       shippingdate:         null,
@@ -24055,7 +24065,7 @@ function jimuRow(o, hist) {
   let head = lgHead(o, key);
   if (key === 'ｵｰｸﾏ') {
     const dd = String(o.pd_dest || '').trim();
-    head = /^PJ/.test(org0) ? 'ｻｰﾋﾞｽ' : (dd.match(/PDC|DS\d/) || [dd])[0];
+    head = /^PJ/.test(org0) ? 'ｻｰﾋﾞｽ' : (dd.match(/PDC|DS\d/) || [dd])[0] || (/^A\dJ/.test(org0) ? 'PDC' : '');   // A3J の注文はこれまで全部 PDC
   }
   const seals = o.seals.filter(v => /^\d+$/.test(String(v || '').trim()));
   const cover = catIsCover(o.cat);
