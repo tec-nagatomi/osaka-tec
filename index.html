@@ -19769,7 +19769,7 @@ function parseExcelYuasaHokuriku(data, ci) {
 
 // ---- フォーマットA: 手配状況照会 ----
 // orderdate=ファイル名の日付（データ内に受注日がないため）, orderno=手配番号,
-// drawingno=部品番号（なければ図面番号）, quantity=数量, price=金額, originalno=オーダ,
+// drawingno=部品番号（なければ図面番号）, quantity=数量, price=金額, originalno=オーダ-ｱｲﾃﾑ,
 // deliverydate=指示納期, delivery_destination=納場
 function parseExcelTehaijo(data, ci, filename) {
   const rows = [];
@@ -19783,6 +19783,7 @@ function parseExcelTehaijo(data, ci, filename) {
     price:        ci['単価'],   // 単価の列があればそれを使う
     amount:       ci['金額'],   // 「金額」は合計（数量×単価）。単価の列が無いときは 金額÷数量 を単価にする
     originalno:   ci['オーダ'],
+    item:         ci['ｱｲﾃﾑ'] ?? ci['アイテム'],   // 原番は「オーダ-ｱｲﾃﾑ」（PS45BYA-000。片方が空なら PSC0AAA- ／ -001）
     deliverydate: ci['指示納期'],
     delivery_destination: ci['納場'],  // 「納場名」ではなく「納場」
   };
@@ -19815,6 +19816,9 @@ function parseExcelTehaijo(data, ci, filename) {
     const qty = parseInt(String(row[colMap.quantity] ?? '').replace(/[,，\s]/g, '')) || 0;
     let unit = colMap.price != null ? num(row[colMap.price]) : 0;
     if (!unit && colMap.amount != null) { const amt = num(row[colMap.amount]); unit = qty > 1 ? Math.round(amt / qty * 100) / 100 : amt; }
+    const ord = String(row[colMap.originalno] ?? '').trim();
+    let item = colMap.item != null ? String(row[colMap.item] ?? '').trim() : '';
+    if (/^[1-9]\d?$/.test(item)) item = item.padStart(3, '0');   // 「1」→「001」。「0」は注文書どおり「0」のまま
     rows.push({
       orderdate:            /^\d{4}\/\d{2}\/\d{2}$/.test(reqDate) ? reqDate : fileDate,
       orderno,
@@ -19822,7 +19826,7 @@ function parseExcelTehaijo(data, ci, filename) {
       _drawAlts:            drawAlts,
       quantity:             qty,
       price:                unit,
-      originalno:           String(row[colMap.originalno] || '').trim(),
+      originalno:           colMap.item != null && (ord || item) ? `${ord}-${item}` : ord,
       deliverydate:         excelDateToStr(row[colMap.deliverydate]),
       delivery_destination: String(row[colMap.delivery_destination] || '').trim(),
       shippingdate:         null,
