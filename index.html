@@ -2582,6 +2582,36 @@
   @keyframes xmShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
   #login-screen.xmas .login-footer { color: #64748b; }
   @media (prefers-reduced-motion: reduce) { .xm-flake, .xm-star, .xm-bulb, #login-screen.xmas .login-btn::after { animation: none !important; } .xm-flake { display: none; } }
+  /* ==================== LOGIN：お正月仕様（12/26〜1/15 に自動で切り替わる） ==================== */
+  #login-screen.newyear { background: linear-gradient(180deg, #2f6fa8 0%, #6fb0d8 34%, #bfe0ee 58%, #fde7c4 78%, #fbd29a 100%); }
+  #login-screen.newyear .login-bg-glow { display: none; }
+  .ny-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .ny-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ny-sun { animation: nyRise 2.4s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes nyRise { from { transform: translateY(150px); } to { transform: none; } }
+  .ny-crane { animation: nyFly 7s ease-in-out infinite alternate; }
+  @keyframes nyFly { from { transform: translate(0,0); } to { transform: translate(26px,-16px); } }
+  .ny-kado { position: absolute; bottom: 3vh; width: 168px; height: auto; filter: drop-shadow(0 8px 10px rgba(60,40,20,.28)); }
+  .ny-kado.l { left: calc(50% - 418px); } .ny-kado.r { left: calc(50% + 250px); }
+  @media (max-width: 860px) { .ny-kado { display: none; } }
+  /* 舞う梅の花びら */
+  .ny-petal { position: absolute; top: -20px; border-radius: 60% 60% 60% 10%; animation: nyFall linear infinite; }
+  @keyframes nyFall { to { transform: translate3d(var(--dx, 40px), 112vh, 0) rotate(420deg); } }
+  /* カード */
+  #login-screen.newyear .login-card { background: rgba(255,255,255,.97); border: none; overflow: visible; z-index: 3; box-shadow: 0 20px 55px rgba(70,45,20,.30), 0 0 0 1px rgba(200,155,60,.45); }
+  .ny-shime { position: absolute; left: -22px; right: -22px; top: -20px; width: calc(100% + 44px); height: auto; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(80,55,20,.25)); }
+  .ny-sheep { position: absolute; right: 26px; top: -76px; width: 96px; height: auto; pointer-events: none; }
+  #login-screen.newyear .login-logo-area { margin-top: 18px; }
+  .ny-title { text-align: center; margin: 2px 0 0; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif; font-weight: 700; font-size: 28px; line-height: 1.3; color: #b3261e; letter-spacing: .22em; text-indent: .22em; }
+  .ny-title.eve { font-size: 21px; letter-spacing: .06em; text-indent: .06em; }
+  .ny-sub { text-align: center; margin-top: 2px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif; font-size: 13px; color: #7a5a1e; letter-spacing: .08em; }
+  #login-screen.newyear .login-sys-label { color: #57534e; margin: 8px 0 18px; }
+  #login-screen.newyear .login-divider { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #c8322b 0 50%, #fff 50% 100%); box-shadow: 0 0 0 1px #d9b45b; margin-bottom: 22px; }
+  #login-screen.newyear .login-input:focus { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179,38,30,.12); }
+  #login-screen.newyear .login-btn { background: #b3261e; box-shadow: 0 4px 14px rgba(179,38,30,.30); }
+  #login-screen.newyear .login-btn:hover:not(:disabled) { background: #96201a; box-shadow: 0 6px 20px rgba(179,38,30,.38), 0 0 0 2px #d9b45b inset; }
+  #login-screen.newyear .login-footer { color: #78716c; }
+  @media (prefers-reduced-motion: reduce) { .ny-sun, .ny-crane { animation: none !important; } }
   @keyframes lspin { to { transform: rotate(360deg); } }
   .login-spinner {
     display: inline-block; width: 14px; height: 14px;
@@ -24854,6 +24884,80 @@ function gotoPage(p) {
         <svg class="xm-holly" viewBox="0 0 74 64"><path d="M36 34 C26 18 10 22 4 12 C14 14 16 6 24 8 C22 16 34 20 36 34Z" fill="#15803d"/><path d="M38 34 C46 16 62 18 70 8 C62 12 58 4 50 8 C54 16 42 20 38 34Z" fill="#166534"/><path d="M36 30 L36 6" stroke="#14532d" stroke-width="1" opacity=".5"/><circle cx="30" cy="38" r="7" fill="#dc2626"/><circle cx="42" cy="40" r="7" fill="#b91c1c"/><circle cx="36" cy="30" r="6.5" fill="#ef4444"/><circle cx="34" cy="28" r="2" fill="#fff" opacity=".6"/><circle cx="28" cy="36" r="2" fill="#fff" opacity=".5"/></svg>`);
       const sys = card.querySelector('.login-sys-label');
       if (sys) sys.insertAdjacentHTML('beforebegin', '<div class="xm-title">Merry <span>Christmas</span></div>');
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+// ==================== ログイン画面のお正月仕様 ====================
+// 12/26〜1/15 の間だけ自動で切り替える（初日の出・富士山・鶴・門松・しめ縄・梅の花びら）。
+// 年内は「よいお年をお迎えください」、元日からは「謹賀新年」。ひつじは未年（2027年など）だけ
+(function loginNewYearInit() {
+  const go = () => {
+    const now = new Date(), m = now.getMonth(), d = now.getDate();
+    if (!((m === 11 && d >= 26) || (m === 0 && d <= 15))) return;
+    const ls = document.getElementById('login-screen'); if (!ls || ls.classList.contains('newyear')) return;
+    ls.classList.add('newyear');
+    const eve = m === 11, year = now.getFullYear() + (eve ? 1 : 0);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const haze = (x, y, w, c, o) => `<g fill="${c}" opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="20" rx="10"/><rect x="${x + w * .16}" y="${y + 20}" width="${w * .72}" height="20" rx="10"/><rect x="${x + w * .05}" y="${y + 40}" width="${w * .5}" height="16" rx="8"/></g>`;
+    const crane = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="ny-crane"><path d="M0 0 C-22 -10 -46 -34 -84 -40 C-66 -26 -56 -10 -30 6 Z" fill="#fff"/><path d="M-84 -40 C-66 -26 -60 -16 -48 -6 L-58 -14 Z" fill="#26323f"/><path d="M4 0 C4 -26 22 -56 54 -72 C48 -48 46 -22 26 8 Z" fill="#f4f8fb"/><path d="M54 -72 C48 -48 47 -34 41 -18 L48 -40 Z" fill="#26323f"/><path d="M-34 10 C-14 -6 18 -6 38 4 C58 8 74 -6 92 -12 C76 4 60 18 36 16 C10 20 -16 20 -34 10 Z" fill="#fff"/><path d="M60 8 C72 4 82 -8 93 -12 C84 0 76 10 62 13 Z" fill="#26323f"/><circle cx="92" cy="-12" r="4.5" fill="#c8322b"/><path d="M95 -12 L110 -13 L95 -9 Z" fill="#8a7a4a"/><path d="M-32 10 L-66 17 M-30 12 L-64 22" stroke="#26323f" stroke-width="2" fill="none"/></g></g>`;
+    const scene = `<svg class="ny-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="nyGlow"><stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient>
+        <linearGradient id="nyFuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c5f8f"/><stop offset="1" stop-color="#7fb0cc"/></linearGradient>
+      </defs>
+      <g class="ny-sun"><circle cx="1130" cy="400" r="330" fill="url(#nyGlow)"/><circle cx="1130" cy="400" r="118" fill="#d8402f"/></g>
+      <path d="M-180 760 C20 690 150 520 236 352 Q 262 338 290 346 Q 318 336 346 352 C440 530 580 690 800 760 Z" fill="url(#nyFuji)"/>
+      <path d="M236 352 Q 262 338 290 346 Q 318 336 346 352 C366 392 386 428 410 464 L380 448 L362 486 L336 446 L312 506 L288 450 L262 498 L242 450 L212 480 L176 462 C200 424 218 388 236 352 Z" fill="#fff"/>
+      ${haze(-60, 560, 430, '#fff', .8)}${haze(960, 470, 420, '#fff', .82)}${haze(1180, 250, 330, '#fff', .5)}${haze(20, 190, 300, '#fff', .45)}
+      ${crane(350, 170, .95)}${crane(215, 250, .62)}
+      <path d="M0 742 Q 240 690 520 736 T 1040 728 T 1440 712 L1440 900 L0 900 Z" fill="#8fc0a0"/>
+      <path d="M0 792 Q 330 744 720 788 T 1440 770 L1440 900 L0 900 Z" fill="#5f9f7e"/>
+      <path d="M0 846 Q 400 816 760 842 T 1440 830 L1440 900 L0 900 Z" fill="#fbf4e4"/>
+    </svg>`;
+    const bamboo = (x, top, w) => `<path d="M${x} ${top + 34} L${x + w} ${top} L${x + w} 208 L${x} 208 Z" fill="#6fae5b"/><path d="M${x} ${top + 34} L${x + w} ${top} L${x + w} ${top + 15} Q${x + w / 2} ${top + 38} ${x} ${top + 49} Z" fill="#f3ecc8"/><path d="M${x + w * .22} ${top + 52} L${x + w * .22} 208" stroke="#9fd088" stroke-width="3"/><path d="M${x} ${top + 96} H${x + w}" stroke="#3f7d3a" stroke-width="3"/>`;
+    const pine = (x, y, r) => { let p = ''; for (let a = -78; a <= 78; a += 12) p += `<path d="M0 0 L0 -40" transform="rotate(${a})"/>`; return `<g transform="translate(${x} ${y}) rotate(${r})" stroke="#1f6b45" stroke-width="3" stroke-linecap="round">${p}</g>`; };
+    const ume = (x, y, s, c) => { let p = ''; for (let i = 0; i < 5; i++) p += `<circle cx="0" cy="-7" r="6.4" transform="rotate(${i * 72})"/>`; return `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${c}">${p}</g><circle r="4" fill="#f5cf5a"/></g>`; };
+    const kado = side => `<svg class="ny-kado ${side}" viewBox="0 0 180 300" aria-hidden="true">
+      ${bamboo(38, 46, 32)}${bamboo(110, 62, 32)}${bamboo(73, 6, 35)}
+      ${pine(34, 206, -34)}${pine(146, 206, 34)}${pine(62, 212, -10)}${pine(118, 212, 10)}${pine(90, 214, 0)}
+      ${ume(46, 192, 1.15, '#d9443a')}${ume(132, 188, 1.15, '#fff')}${ume(90, 200, 1.35, '#d9443a')}${ume(112, 206, .85, '#f3a6a0')}${ume(66, 206, .85, '#fff')}
+      <path d="M34 208 H146 L138 288 H42 Z" fill="#d8b36a"/>
+      <g stroke="#b88f45" stroke-width="2">${[50, 64, 78, 92, 106, 120, 132].map(x => `<path d="M${x} 210 L${x + (90 - x) * .1} 287"/>`).join('')}</g>
+      <path d="M35 224 H145 L144 235 H36 Z M39 262 H141 L140 273 H40 Z" fill="#9b6f2c"/>
+      <path d="M90 230 C70 214 58 226 66 236 C74 242 84 236 90 230 C96 236 106 242 114 236 C122 226 110 214 90 230 Z" fill="#c8322b"/><path d="M88 232 L76 258 M92 232 L104 258" stroke="#c8322b" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="231" r="5" fill="#e9c15b"/>
+    </svg>`;
+    const layer = document.createElement('div'); layer.className = 'ny-layer';
+    layer.innerHTML = scene + kado('l') + kado('r');
+    ls.insertBefore(layer, ls.firstChild);
+    // 梅の花びら（動きを減らす設定のときは降らせない）
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      const fall = document.createElement('div'); fall.className = 'ny-layer'; fall.style.zIndex = '2';
+      const cs = ['#e8736b', '#f6b8b3', '#ffffff', '#e2b84a'];
+      let f = '';
+      for (let i = 0; i < 34; i++) {
+        const w = rnd(7, 13), dur = rnd(12, 24);
+        f += `<i class="ny-petal" style="left:${rnd(-5, 100).toFixed(1)}%;width:${w.toFixed(1)}px;height:${(w * .8).toFixed(1)}px;background:${cs[i % cs.length]};opacity:${rnd(.6, .95).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${rnd(0, dur).toFixed(1)}s;--dx:${rnd(-90, 90).toFixed(0)}px"></i>`;
+      }
+      fall.innerHTML = f;
+      ls.appendChild(fall);
+    }
+    // カード：しめ縄・紙垂・ひつじ・あいさつ
+    const card = ls.querySelector('.login-card');
+    if (card) {
+      let twist = '';
+      for (let x = 16; x < 450; x += 15) { const t = Math.sin((x / 464) * Math.PI), r = 7 + t * 8, y = 16 + t * 5; twist += `<path d="M${x - 5} ${(y + r).toFixed(1)} Q${x + 1} ${y.toFixed(1)} ${x + 9} ${(y - r).toFixed(1)}"/>`; }
+      const shide = x => `<path d="M${x} 32 h13 l-5 13 h11 l-6 13 h11 l-15 21 l3 -14 h-10 l5 -13 h-10 Z" fill="#fff" stroke="#d6cfc0" stroke-width="1"/>`;
+      const sheep = (year % 12 === 11) ? `<svg class="ny-sheep" viewBox="0 0 120 80" aria-hidden="true"><g fill="#fffdf7" stroke="#d9cdb4" stroke-width="1.5"><circle cx="36" cy="50" r="19"/><circle cx="56" cy="37" r="20"/><circle cx="78" cy="42" r="19"/><circle cx="92" cy="57" r="16"/><circle cx="60" cy="60" r="20"/></g><path d="M22 52 h72 v24 h-68 Z" fill="#fffdf7"/><ellipse cx="34" cy="48" rx="15" ry="18" fill="#f3d9bd"/><path d="M20 40 C8 34 4 44 10 52 C17 52 20 48 21 44 Z M48 40 C60 34 64 44 58 52 C51 52 48 48 47 44 Z" fill="#c99a5b"/><g fill="#fffdf7"><circle cx="26" cy="31" r="8"/><circle cx="36" cy="28" r="9"/><circle cx="45" cy="32" r="7"/></g><path d="M27 47 q3 -4 6 0 M38 47 q3 -4 6 0" stroke="#4a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M33 55 q2.5 3 5 0" stroke="#4a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="25" cy="54" r="3" fill="#f0a9a0"/><circle cx="45" cy="54" r="3" fill="#f0a9a0"/><path d="M20 66 Q36 74 52 66" stroke="#c8322b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="72" r="5" fill="#e9c15b"/></svg>` : '';
+      card.insertAdjacentHTML('afterbegin', sheep + `<svg class="ny-shime" viewBox="0 0 464 84" aria-hidden="true">
+        ${shide(82)}${shide(164)}${shide(278)}${shide(360)}
+        <path d="M4 14 Q 232 -6 460 14 L460 22 Q 232 52 4 22 Z" fill="#dcb868"/><g stroke="#b48a3c" stroke-width="2.4" fill="none">${twist}</g>
+        ${ume(232, 21, 1.5, '#d9443a')}${ume(210, 25, .9, '#fff')}${ume(254, 25, .9, '#fff')}
+      </svg>`);
+      const sys = card.querySelector('.login-sys-label');
+      if (sys) sys.insertAdjacentHTML('beforebegin', eve
+        ? '<div class="ny-title eve">よいお年をお迎えください</div>'
+        : `<div class="ny-title">謹賀新年</div><div class="ny-sub">${year}年（令和${year - 2018}年）元旦</div>`);
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
